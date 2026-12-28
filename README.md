@@ -65,7 +65,9 @@ Peça em português, com o nome do modelo e o tema:
 
 Já tem um roteiro? Cole junto. Não sabe qual modelo escolher? Pergunte: *"qual modelo combina com um vídeo sobre café?"*. Mais exemplos e dicas no [guia de uso](skills/guia/GUIA.md).
 
-Você recebe o MP4 (1080×1920, até 60 s), a capa e a legenda em arquivo separado.
+O vídeo pode ter a duração que você quiser. Se o seu roteiro dá dois minutos ou mais, ele sai com dois minutos ou mais, inteiro.
+
+Você recebe o MP4 (1080×1920), a capa e a legenda em arquivo separado.
 
 ## Voz
 
@@ -91,7 +93,7 @@ Depois, abra uma conversa nova. Nada seu se perde: os vídeos ficam na sua pasta
 
 - **A skill, o Node e o FFmpeg** são gratuitos. O vídeo é montado no seu computador.
 - **Claude Code** usa o limite do seu plano. Criar as cenas é a parte que mais consome.
-- **ElevenLabs** só entra em vídeo com voz. Uma narração de 60 s tem de 1.000 a 1.300 caracteres, e o gasto depende da voz e do modelo. O Claude mostra a estimativa antes e só gera de novo se você autorizar.
+- **ElevenLabs** só entra em vídeo com voz. Cada minuto de narração tem de 1.000 a 1.300 caracteres, e o gasto depende da voz e do modelo. O Claude mostra a estimativa antes e só gera de novo se você autorizar.
 
 **Plano gratuito da ElevenLabs não serve para uso comercial.** Isso inclui anúncio, cliente e canal monetizado. Veja os [termos](https://elevenlabs.io/terms-of-use) e os [planos](https://elevenlabs.io/pricing) antes de publicar.
 

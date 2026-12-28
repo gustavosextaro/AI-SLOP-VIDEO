@@ -17,7 +17,7 @@ Entregue um MP4 (1080×1920, 30 fps) com legendas e cenas animadas **feitas para
 
 A pessoa pode usar o nome de qualquer coluna; `--formato` aceita os dois.
 
-| Nome | Formato | Para | Voz | Duração |
+| Nome | Formato | Para | Voz | Duração sugerida |
 |---|---|---|---|---|
 | Pixel explicativo | `pixel-explicativo` | como algo funciona por dentro; sem fala, vira conto curto | sim, ou sem fala | 20 a 60 s; conto, 14 a 20 s |
 | Low-poly retrô | `low-poly-retro` | curiosidade com mascote 3D | sim | 20 a 60 s |
@@ -30,13 +30,21 @@ A pessoa pode usar o nome de qualquer coluna; `--formato` aceita os dois.
 | Comparação de escala | `comparacao-de-escala` | do pequeno ao gigantesco | não, ou pouca fala | 18 a 30 s |
 | Teste de zero a cem | `teste-zero-a-cem` | mesma experiência de 0% a 100% | não, ou pouca fala | 15 a 26 s |
 
+## Duração
+
+Não há duração máxima. A faixa da tabela é só uma sugestão para quando você escreve o roteiro.
+
+- **Roteiro pronto da pessoa:** ele manda, mesmo com dois, cinco ou mais minutos. Não enxugue, corte, divida nem pergunte por causa do tamanho. Só informe a duração prevista, os créditos de voz e que o render demora mais.
+- **Duração pedida pela pessoa:** vale a dela.
+- **Só o tema:** escreva dentro da faixa.
+
 ## Perguntas
 
 Pergunte só o que impede o trabalho, tudo de uma vez: **tema ou roteiro** e **formato**, se não vieram no pedido. Se só faltar o formato, sugira um com o motivo.
 
 **Decida sozinho e avise em uma linha, sem perguntar**, também quando a pessoa pedir só um plano:
 
-- **Duração:** dentro da faixa do modelo na tabela acima; mais que isso, só se a pessoa pedir.
+- **Duração:** pela regra acima.
 - **Idioma:** o do pedido. **Zona:** `organico`; `anuncio` se for peça paga. **Modo de fala:** o padrão do formato.
 - **Conteúdo:** itens, ordem, unidade de comparação, cores, título e frase final. Escolha, diga o que escolheu e siga; a pessoa muda se quiser.
 

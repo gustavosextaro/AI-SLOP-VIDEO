@@ -47,8 +47,8 @@ const { normalizar } = require('../motor/util'),
   add('decodificação', !dec, dec ? dec.slice(0, 200) : 'arquivo inteiro sem erros');
   add(
     'duração',
-    Math.abs(d - V.D) < 0.08 && d <= V.projeto.limite + 0.05 && d >= V.fimVoz,
-    `${d.toFixed(2)} s (previsto ${V.D.toFixed(2)}${V.fimVoz ? `, fala até ${V.fimVoz.toFixed(2)}` : ''}, limite ${V.projeto.limite})`,
+    Math.abs(d - V.D) < 0.08 && d >= V.fimVoz,
+    `${d.toFixed(2)} s (previsto ${V.D.toFixed(2)}${V.fimVoz ? `, fala até ${V.fimVoz.toFixed(2)}` : ''})`,
   );
   const m = await medir(mp4),
     mudo = !isFinite(m.lufs) || m.lufs < -60;
@@ -174,7 +174,7 @@ const { normalizar } = require('../motor/util'),
   ]);
   const arq = fs
       .readdirSync(dir)
-      .sort()
+      .sort((a, b) => a.localeCompare(b, 'en', { numeric: true })) // vídeo longo passa de 99 folhas
       .map(f => path.join(dir, f)),
     ok = R.every(r => r.ok !== false);
   fs.writeFileSync(

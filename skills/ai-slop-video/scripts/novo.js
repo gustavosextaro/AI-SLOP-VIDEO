@@ -43,7 +43,7 @@ if (opt('--roteiro') && !fs.existsSync(opt('--roteiro'))) morre(`não achei ${op
 fs.mkdirSync(P('audio'), { recursive: true });
 fs.writeFileSync(
   P('projeto.json'),
-  JSON.stringify({ nome, formato: f.nome, fala, idioma: opt('--idioma', 'pt-BR'), zona, limite: 60 }, null, 2) + '\n',
+  JSON.stringify({ nome, formato: f.nome, fala, idioma: opt('--idioma', 'pt-BR'), zona }, null, 2) + '\n',
 );
 /* nos modos em que a cena manda, os modelos usam as falas "pergunta" e "conclusao" */
 fs.writeFileSync(

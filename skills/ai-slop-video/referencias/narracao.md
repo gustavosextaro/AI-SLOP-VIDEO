@@ -37,6 +37,24 @@ Alvo: conversa animada, não locução de comercial. Cerca de 2,9 a 3,2 palavras
 - Peça MP3 ou WAV de boa qualidade e salve o original em `audio/`.
 - Guia oficial: https://elevenlabs.io/docs/best-practices/prompting
 
+## Texto muito longo
+Cada modelo tem um máximo de caracteres por pedido, contando as direções entre colchetes. Em 28/12/2026 a [página oficial](https://elevenlabs.io/docs/overview/models#character-limits) informava:
+
+| Modelo | Máximo por pedido | Áudio, aproximado |
+|---|---|---|
+| `eleven_v4` | 100.000 | 100 min |
+| `eleven_flash_v2_5` | 40.000 | 40 min |
+| `eleven_flash_v2` | 30.000 | 30 min |
+| `eleven_multilingual_v2` | 10.000 | 10 min |
+| `eleven_v3` | 5.000 | 5 min |
+
+Confira a página: os números mudam, e a ferramenta conectada pode aceitar menos. Coube? Faça um pedido só. Não coube:
+1. **Avise antes** em quantas partes vai gerar e o gasto somado. A autorização vale para o conjunto; refazer uma parte precisa de outro sim.
+2. Divida entre parágrafos, nunca no meio de uma frase, com folga de uns 10% abaixo do máximo. `roteiro.txt` continua inteiro.
+3. Use em todas a **mesma voz, o mesmo modelo e as mesmas configurações**, e repita a direção de tom no começo de cada uma. Se a ferramenta tiver `previous_text` e `next_text`, mande neles o trecho vizinho, que ajuda a emendar o tom. No `eleven_v3` essa emenda não está disponível.
+4. Salve em ordem: `audio/parte-1.mp3`, `audio/parte-2.mp3`...
+5. `alinhar.js PASTA --audio PASTA/audio/parte-1.mp3 PASTA/audio/parte-2.mp3` junta na ordem dada e confere tudo contra o roteiro. Se for apertar silêncios, passe `editar-voz.js` em cada parte antes. Peça para a pessoa ouvir as emendas.
+
 ## Depois de gerar
 1. Lenta ou com pausas longas? Não gere de novo. Aperte os silêncios:
    `editar-voz.js original.mp3 PASTA/audio/editada.wav --silencio 0.35 --borda 0.12 --atempo 1.04`

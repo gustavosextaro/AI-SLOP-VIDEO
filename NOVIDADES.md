@@ -1,5 +1,12 @@
 # Novidades
 
+## 1.0.2
+
+- **Vídeo do tamanho do seu roteiro:** não existe mais trava de um minuto. Se o texto dá dois minutos ou mais, o vídeo sai inteiro, sem cortes e sem você precisar pedir. Vídeos que você já começou também ficam livres.
+- **Durações dos modelos viraram sugestão:** só valem quando você dá apenas o tema e deixa a IA escrever.
+- **Narração muito longa:** dá para gerar a voz em partes, e a skill junta tudo na ordem.
+- **Prévia de vídeo longo:** sai em várias folhas, cobrindo do começo ao fim.
+
 ## 1.0.1
 
 Correções do primeiro teste de uso.

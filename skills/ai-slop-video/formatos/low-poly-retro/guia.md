@@ -6,7 +6,7 @@ Diorama 3D com cara de console dos anos 90: um mascote de poucos polígonos apre
 Curiosidades, humor leve, séries com personagem fixo, histórias curtas, temas para todas as idades. Funciona quando o assunto cabe em um objeto que possa ser aumentado, aberto ou transformado ao lado do mascote. Evite em tema grave (luto, doença séria, violência) e em detalhes microscópicos com muitas etapas: prefira o pixel explicativo.
 
 ## Estrutura
-De 20 a 60 s.
+Sugestão: 20 a 60 s.
 
 1. **Abertura (0 a 3 s):** mascote e objeto exagerado já em cena; o objeto surge, cai ou se abre no primeiro segundo.
 2. **Demonstração:** o mascote aponta, o objeto se abre e a câmera chega perto.

@@ -31,12 +31,14 @@ Diga cinco coisas. Só o tema é obrigatório; o resto a IA sugere.
 | **Modelo** | Infográfico animado |
 | **Tema ou roteiro** | quanto custa deixar aparelhos na tomada |
 | **Voz** | narrado, pouca fala ou sem fala |
-| **Duração** | uns 30 segundos |
+| **Duração** | uns 30 segundos, 2 minutos, o que precisar |
 | **Final** | desligar o que não usa |
 
 Modelo para copiar:
 
 > Crie um vídeo no modelo **[modelo]** sobre **[tema]**. Voz: **[narrado, pouca fala ou sem fala]**. Duração: **[segundos]**. No final, a pessoa precisa entender que **[ideia]**. Mostre a prévia antes de gravar.
+
+**Já tem o roteiro?** Ele entra inteiro, de qualquer tamanho. A IA só avisa quanto o vídeo vai durar, quanto a voz deve gastar e que gravar um vídeo longo demora mais.
 
 Pedidos prontos:
 

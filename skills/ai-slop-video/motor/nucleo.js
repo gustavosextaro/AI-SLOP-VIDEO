@@ -33,7 +33,6 @@ function lerProjeto(pasta) {
   const projeto = {
     idioma: 'pt-BR',
     zona: 'organico',
-    limite: 60,
     ...JSON.parse(fs.readFileSync(P('projeto.json'), 'utf8')),
   };
   if (!ZONAS[projeto.zona]) throw Error(`zona "${projeto.zona}" não existe: use ${Object.keys(ZONAS).join(' ou ')}`);
@@ -144,10 +143,6 @@ async function montar(pasta, { semCache = false } = {}) {
       roteiro: narrado ? def.tempo && { partes: def.tempo.partes } : def.tempo || {},
     }),
     { D, em } = tempo;
-  if (D > projeto.limite)
-    throw Error(
-      `o vídeo teria ${D.toFixed(1)} s; o limite é ${projeto.limite} s. ${narrado ? 'Enxugue o roteiro' : 'Diminua tempo.duracao'} ou aumente "limite" em projeto.json`,
-    );
   /* ---- simulações: calculadas uma vez, no momento em que alguém pergunta por elas ----
      assim uma fala pode esperar por um evento: falas: { conclusao: 'bolas.estouro+0.5' } */
   const sims = {},

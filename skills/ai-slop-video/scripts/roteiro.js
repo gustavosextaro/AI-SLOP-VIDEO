@@ -24,10 +24,13 @@ const enviado = Object.values(falas).join('\n'),
   fala = limpa(enviado),
   n = conta(enviado),
   r = +opt('--ritmo', 3.05),
-  s = x => (n / x).toFixed(0);
+  s = x => (n / x).toFixed(0),
+  // máximo por pedido na ElevenLabs, do modelo que aceita menos (eleven_v3). Lista completa em referencias/narracao.md
+  MAX_VOZ = 5000;
 if (modo === 'narrado')
   console.log(`Palavras: ${n}
-Duração prevista: ${s(r)} s a ${r} palavras/s (faixa ${s(3.2)}–${s(2.9)} s) + ~1,2 s de final`);
+Duração prevista: ${s(r)} s a ${r} palavras/s (faixa ${s(3.2)}–${s(2.9)} s) + ~1,2 s de final${n / r > 59.5 ? `
+Vídeo de cerca de ${Math.floor(Math.round(n / r) / 60)} min ${Math.round(n / r) % 60} s. O roteiro vale inteiro; só o render demora mais, na proporção da duração.` : ''}`);
 else {
   console.log(`Modo ${modo}: a duração do vídeo vem de "tempo" em cena.js`);
   for (const [k, v] of Object.entries(falas)) console.log(`  ${k}: ${conta(v)} palavras, cerca de ${(conta(v) / (modo === 'sem-fala' ? 2.8 : r)).toFixed(1)} s`);
@@ -36,8 +39,8 @@ if (modo !== 'sem-fala')
   console.log(`Caracteres enviados à voz: ${enviado.length} (com direções entre colchetes)
 Gasto estimado: cerca de ${enviado.length} créditos se a voz/modelo cobrar 1 crédito por caractere. Confira o multiplicador da voz e o saldo antes de gerar.`);
 const al = [];
-if (modo === 'narrado' && n / 3.2 > 58.5)
-  al.push(`passa de 60 s: corte cerca de ${Math.ceil(n - 58 * 3.05)} palavras sem tirar informação, ou combine outro limite`);
+if (modo !== 'sem-fala' && enviado.length > MAX_VOZ)
+  al.push(`${enviado.length} caracteres não cabem num pedido só em todo modelo de voz (o menor máximo é ${MAX_VOZ}): escolha um que aceite o texto inteiro ou gere em ${Math.ceil(enviado.length / (MAX_VOZ * 0.9))} partes. Veja "Texto muito longo" em referencias/narracao.md`);
 const num = fala.match(/\S*\d\S*/g);
 if (num && modo !== 'sem-fala') al.push(`escreva por extenso como deve ser falado: ${[...new Set(num)].join(', ')}`);
 const sig = fala.match(/\b[A-Z]{2,}\b/g);

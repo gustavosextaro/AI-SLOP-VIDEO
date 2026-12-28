@@ -21,7 +21,7 @@ Não use em passo a passo, assunto com nuance, história com personagem ou dado 
 | Clímax | 1 s | meta, meio segundo de pressão, estouro |
 | Volta | fim | arena vazia, contador em 1, uma bolinha: emenda com o começo. A frase final conta a descoberta |
 
-Duração de 15 a 30 s. Se em 5 s o número ainda não passou de 20, aumente `vel` ou `vira`.
+Duração sugerida: 15 a 30 s. Se em 5 s o número ainda não passou de 20, aumente `vel` ou `vira`.
 
 ## Ritmo
 Padrão `sem-fala`: pergunta e conclusão só na tela. Aceita `pouca-fala`, com as mesmas duas frases ditas. Não há modo narrado: voz contínua compete com o contador. Plano único, câmera parada, nenhum corte. Quem muda é a quantidade. Uma etiqueta a cada 3 a 5 s, no máximo quatro.

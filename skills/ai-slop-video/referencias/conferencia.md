@@ -6,7 +6,7 @@
 |---|---|---|
 | formato | 1080×1920, H.264, yuv420p, 30 fps, AAC | renderize sem `--rapido` |
 | decodificação | nenhum erro no arquivo inteiro | renderize de novo; veja espaço em disco |
-| duração | igual à prevista, até o limite, sem cortar a fala | reveja roteiro ou `limite` |
+| duração | igual à prevista, qualquer que seja, sem cortar a fala | renderize de novo |
 | volume | -16 LUFS ±1, pico real até -1 dBTP | confira se a voz original não está distorcida |
 | legendas = roteiro | mesmas palavras, mesma ordem | realinhe |
 | fala = roteiro | sem divergência grave pendente | a pessoa ouve e decide |

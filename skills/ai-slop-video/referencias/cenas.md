@@ -85,7 +85,8 @@ Efeitos: `whoosh pop tique sino estalo impacto explosao subida tremor bolhas chi
 2. **Um objeto-herói por cena**, grande, no centro, entre o título e a legenda (em pixels: y de 110 a 325; em 1080 × 1920: 440 a 1300).
 3. **Mostre a causa, não um ícone.** Se a fala diz que a pressão sobe, algo empurra, treme e racha.
 4. Câmera viva: aproxime no detalhe citado, afaste para o contexto. Nenhum enquadramento igual por mais de 3 s.
+   **Vídeo longo mantém esse ritmo até o fim:** crie mais cenas (nos modos sem narração, mais partes), em vez de esticar ou repetir as que já existem.
 5. Personagem inteiro ou inteiramente fora: pela metade na borda parece erro.
 6. O que explica (seta, número, marca) fica na frente de vapor, fumaça e partículas, em cor que não se confunda.
 7. Rótulos: no máximo dois por vez, uma ou duas palavras, com o alvo tocando a coisa certa. Títulos com até uns 18 caracteres.
-8. **Olhe e corrija**: `video.js PASTA --folha` para o conjunto, `--quadros "agua+0.3,casca"` para o detalhe. Espere duas ou três rodadas. Compare com o exemplo do formato: se o seu parecer mais vazio ou chapado, ainda não acabou.
+8. **Olhe e corrija**: `video.js PASTA --folha` para o conjunto (vídeo longo gera várias folhas; olhe todas), `--quadros "agua+0.3,casca"` para o detalhe. Espere duas ou três rodadas. Compare com o exemplo do formato: se o seu parecer mais vazio ou chapado, ainda não acabou.

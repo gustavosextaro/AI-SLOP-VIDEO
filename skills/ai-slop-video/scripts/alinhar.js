@@ -3,6 +3,8 @@
    node alinhar.js PASTA --audio voz.mp3 [--modelo small]        transcreve no próprio computador com whisper.cpp
    node alinhar.js PASTA --audio voz.mp3 --palavras tempos.json  usa tempos prontos ({words:[{text,start,end}]}
                                                                  ou o alinhamento por caractere da ElevenLabs)
+   node alinhar.js PASTA --audio p1.mp3 p2.mp3 p3.mp3            texto longo gerado em partes: junta na ordem dada
+                                                                 (com --palavras, um arquivo de tempos por parte)
    No modo pouca-fala, um áudio com todas as falas na ordem do roteiro é separado sozinho; para trocar só uma,
    use --fala NOME.
    node alinhar.js PASTA --aceitar "motivo"   registra que a pessoa ouviu as divergências e aprovou
@@ -31,8 +33,17 @@ if (opt('--aceitar') && !opt('--audio')) {
   process.exit();
 }
 if (!opt('--audio')) ajuda(__filename);
-const audio = path.resolve(opt('--audio'));
-if (!fs.existsSync(audio)) morre('não achei ' + audio);
+/* tudo que vem depois da opção, até a próxima */
+const varios = k => {
+  const i = av.indexOf(k) + 1,
+    f = av.findIndex((x, j) => j >= i && x.startsWith('--'));
+  return av.slice(i, f < 0 ? undefined : f);
+};
+const audios = varios('--audio').map(f => path.resolve(f)),
+  PAUSA = 0.2; // respiro entre uma parte e outra
+for (const f of audios) if (!fs.existsSync(f)) morre('não achei ' + f);
+if (opt('--palavras') && varios('--palavras').length !== audios.length)
+  morre(`são ${audios.length} áudio(s) e ${varios('--palavras').length} arquivo(s) de tempos: mande um de cada por parte, na mesma ordem`);
 /* trechos: [nome, palavras]. No modo narrado há um só */
 let trechos = [['voz', separar(fs.readFileSync(P('roteiro.txt'), 'utf8'))]];
 if (modo === 'pouca-fala') {
@@ -52,28 +63,52 @@ const esperado = trechos.flatMap(t => t[1]);
 if (!esperado.length) morre('roteiro.txt está vazio');
 fs.mkdirSync(P('audio'), { recursive: true });
 const VOZ = modo === 'narrado' ? P('audio/voz.wav') : path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'falas-')), 'voz.wav');
-if (audio !== path.resolve(VOZ)) sh('ffmpeg', ['-v', 'error', '-nostdin', '-y', '-i', audio, '-ar', '48000', '-ac', '1', VOZ]);
+const duracoes = audios.length > 1 && opt('--palavras') ? audios.map(dur) : [0]; // antes de sobrescrever voz.wav
+if (audios.length > 1) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'partes-')),
+    junto = path.join(tmp, 'voz.wav');
+  sh('ffmpeg', [
+    '-v', 'error', '-nostdin', '-y',
+    ...audios.flatMap(f => ['-i', f]),
+    '-filter_complex',
+    audios.map((_, i) => `[${i}:a]aresample=48000,aformat=sample_fmts=s16:channel_layouts=mono${i < audios.length - 1 ? `,apad=pad_dur=${PAUSA}` : ''}[p${i}]`).join(';') +
+      `;${audios.map((_, i) => `[p${i}]`).join('')}concat=n=${audios.length}:v=0:a=1[o]`,
+    '-map', '[o]', junto,
+  ]);
+  fs.copyFileSync(junto, VOZ); // uma das partes pode ser o próprio voz.wav
+  fs.rmSync(tmp, { recursive: true });
+  console.log(`${audios.length} partes juntadas na ordem: ${audios.map(f => path.basename(f)).join(', ')}`);
+} else if (audios[0] !== path.resolve(VOZ)) sh('ffmpeg', ['-v', 'error', '-nostdin', '-y', '-i', audios[0], '-ar', '48000', '-ac', '1', VOZ]);
 const total = dur(VOZ);
 let ouvido;
 if (opt('--palavras')) {
-  const j = JSON.parse(fs.readFileSync(opt('--palavras'))),
-    a = j.alignment || j;
-  if (a.characters) {
-    const cs = a.characters,
-      s = a.character_start_times_seconds,
-      e = a.character_end_times_seconds,
-      w = [];
-    let k = null;
-    cs.forEach((c, i) => {
-      if (/\s/.test(c)) k = null;
-      else {
-        if (!k) w.push((k = { text: '', start: s[i], end: e[i] }));
-        k.text += c;
-        k.end = e[i];
-      }
-    });
-    ouvido = limparPalavras(w);
-  } else ouvido = limparPalavras(j);
+  let desloca = 0;
+  const ler = arq => {
+    const j = JSON.parse(fs.readFileSync(arq)),
+      a = j.alignment || j;
+    if (a.characters) {
+      const cs = a.characters,
+        s = a.character_start_times_seconds,
+        e = a.character_end_times_seconds,
+        w = [];
+      let k = null;
+      cs.forEach((c, i) => {
+        if (/\s/.test(c)) k = null;
+        else {
+          if (!k) w.push((k = { text: '', start: s[i], end: e[i] }));
+          k.text += c;
+          k.end = e[i];
+        }
+      });
+      return limparPalavras(w);
+    }
+    return limparPalavras(j);
+  };
+  ouvido = varios('--palavras').flatMap((arq, i) => {
+    const w = ler(arq).map(p => ({ ...p, start: p.start + desloca, end: p.end + desloca }));
+    desloca += duracoes[i] + PAUSA;
+    return w;
+  });
 } else {
   const cli = whisper();
   if (!cli) morre(`whisper.cpp não encontrado. Rode: ${cmd('preparar.js', '--voz')}`);

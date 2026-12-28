@@ -8,7 +8,7 @@ Ideia abstrata que fica clara com objeto e quantidade: ciência, dinheiro, consu
 Evite em emoção íntima, depoimento, notícia com pessoas reais e prova física de produto (mostre o produto). Para mergulhar num mecanismo passo a passo, `pixel-explicativo` rende mais. Para opinião com notas, `ranking-em-faixas`.
 
 ## Estrutura
-De 20 a 60 s. Uma ideia por tela, de 5 a 12 telas.
+Sugestão: 20 a 60 s, com 5 a 12 telas. Uma ideia por tela; roteiro maior, mais telas.
 
 | Bloco | Tempo | O que acontece |
 |---|---|---|

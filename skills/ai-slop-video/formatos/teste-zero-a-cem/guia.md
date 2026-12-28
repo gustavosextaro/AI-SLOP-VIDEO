@@ -21,7 +21,7 @@ Não use em história, notícia, lista de itens diferentes entre si ou tema sem 
 
 **A pergunta de abertura precisa ser respondida no final.** O último nível mostra um resultado que não deixa dúvida (a bola aparece do outro lado, a peça quebra, a torre cai) e o texto confirma logo depois: "Quando a bola atravessa?" → "Só a 100%!". Se a imagem termina no meio do caminho, mude a carga, o suporte ou a pergunta; texto não conserta desfecho ambíguo.
 
-Sem despedida: do 100% volta direto ao 0%. Total de 15 a 26 s. **Cada nível precisa de um verbo próprio.** No exemplo: rebate, cospe, prende, quase deixa, atravessa. Dois níveis com o mesmo resultado: tire um ou mude a carga.
+Sem despedida: do 100% volta direto ao 0%. Total sugerido: 15 a 26 s. **Cada nível precisa de um verbo próprio.** No exemplo: rebate, cospe, prende, quase deixa, atravessa. Dois níveis com o mesmo resultado: tire um ou mude a carga.
 
 ## Ritmo
 Padrão `sem-fala`. Aceita `pouca-fala`: a pergunta no 0% e uma frase curta no fim, com voz baixa e só nos intervalos. Não há modo narrado: explicar mata a previsão.

@@ -53,7 +53,7 @@ if (origem) {
       ? 'Troque este texto pelo roteiro do exemplo. Ele só existe para o formato já nascer funcionando.\n'
       : 'pergunta: Troque pela pergunta?\nconclusao: E pela conclusão.\n',
   );
-  grava(P('exemplo', 'projeto.json'), { nome, formato: nome, fala: falas[0], idioma: 'pt-BR', zona: 'organico', limite: 60 });
+  grava(P('exemplo', 'projeto.json'), { nome, formato: nome, fala: falas[0], idioma: 'pt-BR', zona: 'organico' });
 }
 console.log(`Formato começado em ${para} (a partir de ${f.nome}; fala: ${falas.join(', ')})
   O primeiro modo de fala é o padrão.`);

@@ -20,7 +20,7 @@ Não use quando os itens não compartilham medida, quando a diferença é pequen
 | Extremo | 75 a 92% | o maior salto; o começo some; "A CAPIVARA ESTÁ AQUI" muda a perspectiva; frase final |
 | Mergulho | 1,5 s | a câmera volta tudo de uma vez e termina onde começou: emenda |
 
-Ordene de modo que os saltos cresçam ou se alternem (9×, 7×, 10×, 2×, 3×, 11×). Um salto de 2× depois de um grande dá fôlego. Duração de 18 a 30 s.
+Ordene de modo que os saltos cresçam ou se alternem (9×, 7×, 10×, 2×, 3×, 11×). Um salto de 2× depois de um grande dá fôlego. Duração sugerida: 18 a 30 s.
 
 ## Ritmo
 Padrão `sem-fala`. Aceita `pouca-fala`, com a pergunta e a frase final ditas. Não há modo narrado: locução contínua obriga a parar em cada item e mata o embalo. Nenhum corte: o motor é a câmera, que nunca fica totalmente parada.

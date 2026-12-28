@@ -12,8 +12,9 @@
 - `sem-fala`: igual, para frases que só aparecem na tela. Pode ficar vazio.
 
 ## Tamanho no modo narrado
-- Até 60 s de vídeo. Em português, 2,9 a 3,2 palavras por segundo: até cerca de 175 palavras. Meça com `scripts/roteiro.js`.
-- Passou? Enxugue a frase, não a informação: tire repetição, "já", "então", "é importante lembrar que". Se ainda assim faltar espaço, mostre o que sairia e pergunte: cortar, dividir em dois vídeos ou aumentar `"limite"` em `projeto.json`.
+- Não há máximo. Em português são 2,9 a 3,2 palavras por segundo: cerca de 180 palavras por minuto. Meça com `scripts/roteiro.js`.
+- **Roteiro pronto da pessoa entra inteiro.** Não enxugue, corte, divida nem pergunte por causa do tamanho. Informe a duração prevista, os créditos de voz e que o render demora mais, e siga.
+- **Você está escrevendo:** use a duração que a pessoa pediu ou, sem pedido, a faixa sugerida do modelo.
 
 ## Estrutura que segura a atenção
 1. **Gancho (0 a 3 s):** algo concreto e visível que contradiz a expectativa ou abre uma pergunta. Sem "olá" nem "neste vídeo".
@@ -25,7 +26,7 @@
 - Frases curtas, voz ativa, até cerca de 20 palavras. Um termo técnico por frase, explicado na hora.
 - Números, siglas e unidades por extenso, como devem ser falados: "cento e oitenta graus". Na tela, a cena pode mostrar "180 °C".
 - `roteiro.txt` guarda o texto falado final. Direções entre colchetes são ignoradas na legenda.
-- Roteiro da pessoa: preserve fatos, tom e nome próprio. Mostre um resumo do que mudou.
+- Roteiro da pessoa: preserve o texto, os fatos, o tom e os nomes. Mexa só no que a voz leria errado (número, sigla) e mostre o que mudou.
 
 ## Fatos
 Saúde, finanças, direito, segurança, nutrição, ciência e notícias exigem fonte verificada **antes** da narração.

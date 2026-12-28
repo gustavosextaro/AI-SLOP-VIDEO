@@ -71,7 +71,7 @@ Um título ``### `k.peca(a, b = 1)` `` por função, com o que faz, a unidade de
 ## Informações necessárias para um formato novo
 1. Nome neutro, sem marca, e uma frase que o descreva.
 2. Quando usar e quando não usar.
-3. Estrutura em blocos com duração, e o tipo de gancho.
+3. Estrutura em blocos com duração sugerida (nunca um máximo), e o tipo de gancho.
 4. Ritmo e modo de fala: palavras por segundo ou frases por vídeo, tempo entre mudanças, cortes ou plano contínuo.
 5. Visual: cenário, personagem, câmera, paleta, tipografia, texto na tela, textura. De 3 a 5 traços que, se faltarem, descaracterizam.
 6. Áudio: tom da voz, trilha, efeitos e o que os dispara.

@@ -6,7 +6,7 @@ Pixel art detalhado que parte de algo comum, mergulha dentro dele e mostra a cau
 Processos invisíveis: corpo, natureza, física, comida, máquinas, tecnologia. Ótimo quando o roteiro responde "o que acontece por dentro?". Evite em opinião, história pessoal ou lista de dicas sem processo: prefira um formato com personagem.
 
 ## Estrutura
-De 20 a 60 s.
+Sugestão: 20 a 60 s.
 
 1. **Cena externa (0 a 3 s):** o objeto cotidiano em ação, com um acontecimento já no primeiro segundo.
 2. **Mergulho:** a câmera entra no objeto, com riscos de velocidade.

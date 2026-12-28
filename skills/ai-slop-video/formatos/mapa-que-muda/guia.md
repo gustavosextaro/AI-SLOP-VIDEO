@@ -8,7 +8,7 @@ Tudo que muda no espaço com o tempo: divisão de estados, impérios, rios e des
 Evite quando o assunto não tem lugar (use `infografico-animado`), quando cabe numa rua ou bairro (a foto não chega lá) e quando não há fonte para os limites. Em disputa atual de território, diga quem afirma o quê ou não faça.
 
 ## Estrutura
-De 15 a 50 s, com 3 a 7 datas.
+Sugestão: 15 a 50 s, com 3 a 7 datas. Roteiro maior leva mais datas.
 
 | Bloco | Tempo | O que acontece |
 |---|---|---|

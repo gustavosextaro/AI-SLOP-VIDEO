@@ -1,6 +1,6 @@
 {
   "name": "ai-slop-video",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Cria vídeos verticais em 10 modelos a partir de um tema ou roteiro, com legendas, trilha e narração opcional.",
   "author": {
     "name": "gustavosextaro"

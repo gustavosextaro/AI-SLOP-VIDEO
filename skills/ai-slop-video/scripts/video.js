@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Gera o vídeo de um projeto.
    node video.js PASTA --info                       marcos, cenas e legendas com tempos
-   node video.js PASTA --folha [n]                  folha de quadros rápida (padrão 30), sem MP4
+   node video.js PASTA --folha [n]                  folhas de quadros rápidas, sem MP4: 30 quadros, ou 1 a cada 2 s em
+                                                    vídeo longo (folha.png, folha-2.png...)
    node video.js PASTA --quadros "1.2,agua+0.3"     instantes escolhidos, ampliados (aceita marcos)
    node video.js PASTA [--jobs N] [--rapido]        render completo: MP4, SRT, capa e folha
    --rapido: 540×960, para rascunho. --jobs 1 em máquinas fracas.
@@ -149,12 +150,16 @@ const run = (c, a) =>
     proximo('olhe a imagem, corrija cena.js e, quando estiver bom, renderize:', cmd('video.js', V.pasta));
     return;
   }
-  const n = +opt('--folha', 30),
+  /* 30 quadros por folha. Vídeo longo ganha mais folhas, para nenhuma cena ficar de fora */
+  const POR = 30,
+    n = Math.max(1, Math.round(+opt('--folha', 0)) || Math.max(POR, Math.ceil(D / 2))),
+    nome = i => O(i ? `folha-${i + 1}.png` : 'folha.png'),
     meio = [...Array(n)].map((_, i) => ((i + 0.5) * D) / n);
+  for (const f of fs.readdirSync(saida)) if (/^folha(-\d+)?\.png$/.test(f)) fs.rmSync(O(f));
   if (has('--folha')) {
-    await folha(meio, 6, 270, O('folha.png'));
+    for (let i = 0; i * POR < n; i++) await folha(meio.slice(i * POR, (i + 1) * POR), 6, 270, nome(i));
     avisa();
-    proximo('olhe a imagem. Para ampliar um instante:', cmd('video.js', V.pasta, '--quadros', '1.2,3'), 'quando estiver bom, renderize:', cmd('video.js', V.pasta));
+    proximo(n > POR ? 'olhe todas as folhas. Para ampliar um instante:' : 'olhe a imagem. Para ampliar um instante:', cmd('video.js', V.pasta, '--quadros', '1.2,3'), 'quando estiver bom, renderize:', cmd('video.js', V.pasta));
     return;
   }
   fs.writeFileSync(O('legendas.srt'), require('../motor/legendas').srt(V.srt));
@@ -225,7 +230,8 @@ const run = (c, a) =>
       '+faststart',
       mp4,
     ]);
-    await run('ffmpeg', ['-v', 'error', '-nostdin', '-y', '-i', mp4, '-vf', `fps=${(30 / D).toFixed(5)},scale=270:-2,tile=6x5`, '-frames:v', '1', O('folha.png')]);
+    await run('ffmpeg', ['-v', 'error', '-nostdin', '-y', '-i', mp4, '-vf', `fps=${(n / D).toFixed(5)},scale=270:-2,tile=6x5`, '-frames:v', String(Math.ceil(n / POR)), path.join(tmp, 'folha%d.png')]);
+    for (let i = 0; i * POR < n; i++) if (fs.existsSync(path.join(tmp, `folha${i + 1}.png`))) fs.copyFileSync(path.join(tmp, `folha${i + 1}.png`), nome(i));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

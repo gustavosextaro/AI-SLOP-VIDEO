@@ -17,7 +17,7 @@ Valem mais que o estilo.
 6. Assunto que pede médico (remédio, gravidez, dor, jejum longo): mande procurar um, na fala.
 
 ## Estrutura
-De 20 a 60 s, com 3 a 6 marcas de tempo.
+Sugestão: 20 a 60 s, com 3 a 6 marcas de tempo. Roteiro maior leva mais marcas.
 
 | Bloco | Tempo | O que acontece |
 |---|---|---|
