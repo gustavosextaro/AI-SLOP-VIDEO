@@ -42,7 +42,8 @@ Trilha `aventura`. `whoosh` a cada viagem, `pop` que sobe uma nota a cada chegad
 - Zoom sem referência: o item anterior sumiu antes de o novo parar.
 - Um item por tela, com corte: vira apresentação de slides.
 - Desenho genérico (retângulo com nome). Se o item tem forma, desenhe a forma.
-- Largura inventada em objeto muito largo (vulcão baixo, continente): troque o item ou use `aviso: { texto: 'LARGURA FORA DE ESCALA' }`.
+- Item muito comprido saindo do quadro (bicho deitado, navio, trem). Use `ocupa: 'cabe'` no item.
+- Largura inventada em objeto muito largo (vulcão baixo, continente): troque o item ou use `aviso: { texto: 'LARGURA FORA DE ESCALA' }` na cena. Ele cai entre a linha de apoio e o item, sem cobrir a medida.
 
 ## Como adaptar um roteiro qualquer
 1. Ache a medida que aparece no roteiro. Se houver várias, fique com uma só.

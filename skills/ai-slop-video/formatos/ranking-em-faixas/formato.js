@@ -412,10 +412,11 @@ module.exports = motor => {
     const a = Math.min(ramp(t, o.a, o.a + 0.2), 1 - ramp(t, o.b - 0.12, o.b)),
       n = 28,
       w = S.medir(o.texto, n) / 2 + 24,
-      pedido = o.y === undefined ? 1276 : o.y,
+      lugar = Math.max(Z.y1 - 224, TAB.y + TAB.linha * FAIXAS.length + 21), // entre a tabela e a legenda
+      pedido = o.y === undefined ? lugar : o.y,
       // com a tabela na tela, a fonte nunca cobre uma faixa: volta para o lugar dela, acima da legenda
       cobre = tabelaEm && Math.abs(tabelaEm[0] - t) < 0.001 && pedido + 25 > tabelaEm[1] && pedido - 25 < tabelaEm[2],
-      y = cobre ? 1276 : pedido;
+      y = cobre ? lugar : pedido;
     S.grupo({ alfa: a }, () => {
       S.ret(CX - w, y - 25, w * 2, 50, { r: 10, cor: '#17131cd9' });
       S.texto(o.texto, CX, y + 10, { tam: n, al: 'c', cor: '#ffffff' });

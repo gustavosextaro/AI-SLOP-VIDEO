@@ -9,6 +9,7 @@ module.exports = motor => {
     Z = motor.zonaEm(1),
     CX = (Z.x0 + Z.x1) / 2,
     base = motor.editorial2d(S, {
+      avisoY: Z.y0 + 200, // abaixo do título de duas linhas e da contagem de dias
       cor: { tinta: COR.fundo, papel: COR.texto, forte: COR.luz, apoio: COR.luz }, titulo: 'limpo', legenda: 'contorno',
       tam: { titulo: 64, sub: 34, legenda: 52, rotulo: 38 },
     });

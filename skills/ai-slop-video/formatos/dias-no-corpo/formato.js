@@ -648,14 +648,13 @@ module.exports = motor => {
   }
 
   /* ---------- camada editorial ---------- */
-  const base = motor.editorial2d(S, { cor: { tinta: '#150509', papel: '#ffffff', forte: COR.amarelo, apoio: COR.amarelo }, fonte: { texto: 'titulo' }, legenda: 'contorno', titulo: 'limpo', tam: { legenda: 58, rotulo: 40 } });
+  const base = motor.editorial2d(S, { avisoY: Z.y1 - 236, cor: { tinta: '#150509', papel: '#ffffff', forte: COR.amarelo, apoio: COR.amarelo }, fonte: { texto: 'titulo' }, legenda: 'contorno', titulo: 'limpo', tam: { legenda: 58, rotulo: 40 } });
   function titulo(o, t) {
     const u = back(lin(t, o.a, o.a + 0.22)) * (1 - ramp(t, o.b - 0.1, o.b)), y = o.y || 432, n = Math.min(60, (60 * 820) / S.medir(o.texto, 60, 'titulo')), w = S.medir(o.texto, n, 'titulo');
     if (u <= 0.02) return;
     S.grupo({ x: CX, y, esc: u }, () => S.texto(o.texto, 0, n * 0.36, { tam: n, fonte: 'titulo', al: 'c', cor: o.cor || COR.amarelo, contorno: '#150509', larg: 15 }));
     if (u > 0.95) motor.registrar('título', CX - w / 2, y - n * 0.45, CX + w / 2, y + n * 0.45, o.texto);
   }
-  const aviso = (o, t) => base.aviso({ ...o, y: o.y === undefined ? 1264 : o.y }, t);
   function capa(linhas) {
     let y = 1130;
     ctx.fillStyle = S.degrade(0, 900, 0, 1920, ['#12020a00', '#12020af0']);
@@ -668,5 +667,5 @@ module.exports = motor => {
     });
   }
   const kit = { ...S, S, ...motor.util, COR, CX, zona: Z, tunel, tecido, estudio, volume, tubo, coracao, pulmoes, orgao, corpo, figura, perfil, caminho, fluxo, hemacia, sangue, esfera, molecula, vaso, lente, camera, seta, medidor, tempo };
-  return { ...base, titulo, aviso, capa, kit, entrada: 'corte', trilha: 'tensa' };
+  return { ...base, titulo, capa, kit, entrada: 'corte', trilha: 'tensa' };
 };

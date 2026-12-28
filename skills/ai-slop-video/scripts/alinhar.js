@@ -12,7 +12,8 @@ const fs = require('fs'),
   os = require('os'),
   { av, opt, ajuda, morre, falhou, sh, dur, projeto, cmd, proximo, MODELOS, whisper } = require('./comum'),
   { normalizar } = require('../motor/util'),
-  { limparPalavras, lerFalas, separar } = require('../motor/tempo');
+  { limparPalavras, lerFalas, separar } = require('../motor/tempo'),
+  { abrirNumeros } = require('./numeros');
 if (!av[0]) ajuda(__filename);
 const P = f => path.join(av[0], f),
   FID = P('audio/fidelidade.json'),
@@ -125,6 +126,9 @@ if (opt('--palavras')) {
     .filter(s => /[\p{L}\p{N}]/u.test(s.text));
   fs.rmSync(tmp, { recursive: true });
 }
+const ouvidas = ouvido.length;
+// "135" vira "cento e trinta e cinco" quando é isso que o roteiro diz
+if (idioma.slice(0, 2).toLowerCase() === 'pt') ouvido = abrirNumeros(ouvido, esperado, normalizar);
 // alinhamento global (custo mínimo) entre o texto esperado e o ouvido
 const dist = (a, b) => {
   const d = [...Array(b.length + 1).keys()];
@@ -235,7 +239,7 @@ const graves = div.filter(d => d.grave),
   fid = {
     fonte: opt('--palavras') ? 'tempos fornecidos' : 'whisper.cpp local, sem ver o roteiro',
     palavras: n,
-    ouvidas: m,
+    ouvidas,
     divergencias: div,
     revisar: graves.length > 0,
     aceito: opt('--aceitar'),

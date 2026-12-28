@@ -17,22 +17,30 @@ Entregue um MP4 (1080×1920, 30 fps) com legendas e cenas animadas **feitas para
 
 A pessoa pode usar o nome de qualquer coluna; `--formato` aceita os dois.
 
-| Nome | Formato | Para | Voz |
-|---|---|---|---|
-| Pixel explicativo | `pixel-explicativo` | como algo funciona por dentro; sem fala, vira conto curto | sim, ou sem fala |
-| Low-poly retrô | `low-poly-retro` | curiosidade com mascote 3D | sim |
-| Infográfico animado | `infografico-animado` | dados, dinheiro, ciência, produto | sim, pouca ou sem fala |
-| Ranking em faixas | `ranking-em-faixas` | lista com notas de S a F | sim, ou pouca fala |
-| Mapa que muda | `mapa-que-muda` | história e geografia por datas | sim, ou sem fala |
-| Dias no corpo | `dias-no-corpo` | o que muda no corpo com o tempo | sim |
-| Bolinhas com contador | `bolinhas-com-contador` | número que cresce até estourar | não, ou pouca fala |
-| Boneco em metáfora | `boneco-em-metafora` | ideia ou hábito contado com o corpo | não, ou pouca fala |
-| Comparação de escala | `comparacao-de-escala` | do pequeno ao gigantesco | não, ou pouca fala |
-| Teste de zero a cem | `teste-zero-a-cem` | mesma experiência de 0% a 100% | não, ou pouca fala |
+| Nome | Formato | Para | Voz | Duração |
+|---|---|---|---|---|
+| Pixel explicativo | `pixel-explicativo` | como algo funciona por dentro; sem fala, vira conto curto | sim, ou sem fala | 20 a 60 s; conto, 14 a 20 s |
+| Low-poly retrô | `low-poly-retro` | curiosidade com mascote 3D | sim | 20 a 60 s |
+| Infográfico animado | `infografico-animado` | dados, dinheiro, ciência, produto | sim, pouca ou sem fala | 20 a 60 s |
+| Ranking em faixas | `ranking-em-faixas` | lista com notas de S a F | sim, ou pouca fala | 25 a 60 s |
+| Mapa que muda | `mapa-que-muda` | história e geografia por datas | sim, ou sem fala | 15 a 50 s |
+| Dias no corpo | `dias-no-corpo` | o que muda no corpo com o tempo | sim | 20 a 60 s |
+| Bolinhas com contador | `bolinhas-com-contador` | número que cresce até estourar | não, ou pouca fala | 15 a 30 s |
+| Boneco em metáfora | `boneco-em-metafora` | ideia ou hábito contado com o corpo | não, ou pouca fala | 15 a 30 s |
+| Comparação de escala | `comparacao-de-escala` | do pequeno ao gigantesco | não, ou pouca fala | 18 a 30 s |
+| Teste de zero a cem | `teste-zero-a-cem` | mesma experiência de 0% a 100% | não, ou pouca fala | 15 a 26 s |
 
 ## Perguntas
 
-Pergunte só o que impede o trabalho, tudo de uma vez: **tema ou roteiro** e **formato**, se não vieram no pedido. Se só faltar o formato, sugira um com o motivo. Decida sozinho e avise: idioma igual ao do pedido, até 60 s, zona `organico` (use `anuncio` se for peça paga) e modo de fala padrão do formato.
+Pergunte só o que impede o trabalho, tudo de uma vez: **tema ou roteiro** e **formato**, se não vieram no pedido. Se só faltar o formato, sugira um com o motivo.
+
+**Decida sozinho e avise em uma linha, sem perguntar**, também quando a pessoa pedir só um plano:
+
+- **Duração:** dentro da faixa do modelo na tabela acima; mais que isso, só se a pessoa pedir.
+- **Idioma:** o do pedido. **Zona:** `organico`; `anuncio` se for peça paga. **Modo de fala:** o padrão do formato.
+- **Conteúdo:** itens, ordem, unidade de comparação, cores, título e frase final. Escolha, diga o que escolheu e siga; a pessoa muda se quiser.
+
+Antes de propor um plano ou roteiro, leia o `guia.md` do formato.
 
 ## Modos de fala
 
@@ -53,6 +61,7 @@ Cada formato aceita um ou mais; `novo.js --formatos` mostra quais.
 5. **Voz** (pule em `sem-fala`: não peça conta, conexão nem transcrição). `preparar.js --voz` confere transcrição. Siga [conexao-elevenlabs.md](referencias/conexao-elevenlabs.md) e [narracao.md](referencias/narracao.md): estimativa de gasto antes, **uma geração**, e pergunte antes de qualquer outra. Áudio da própria pessoa também serve.
 6. **Alinhamento** (pule em `sem-fala`). `alinhar.js PASTA --audio <arquivo>`. Saída 2 significa que a fala pode divergir do roteiro: mostre os trechos e peça para a pessoa ouvir.
 7. **Cenas.** Leia [cenas.md](referencias/cenas.md) e o `exemplo/cena.js` do formato. Reescreva `PASTA/cena.js` para este tema. As funções de desenho estão no `kit.md` e nas referências que ele indica: não é preciso abrir `motor/` nem `formato.js`. Veja e corrija com `video.js PASTA --info`, `--folha` e `--quadros` antes de renderizar.
+   - **Prévia.** Com a folha boa, mostre-a à pessoa (o caminho do arquivo e o que acontece em cada parte) e **espere o "pode gravar"**. Se ela pediu para fazer direto ou até o fim, ou se não há ninguém acompanhando, siga para o render e diga isso na entrega.
 8. **Render.** `video.js PASTA`. Em máquina fraca, `--jobs 1`; para rascunho, `--rapido`.
 9. **Conferência obrigatória.** `conferir.js PASTA`; abra **todas** as folhas em `saida/conferencia/` e faça a revisão de exatidão de [conferencia.md](referencias/conferencia.md). Corrija e repita até passar.
 10. **Entrega.** Informe os caminhos de MP4, capa e SRT; duração; voz e créditos gastos; fontes; pontos fracos; e, se houver voz: "Conferi por medição e transcrição; não ouvi o áudio. Ouça antes de publicar."

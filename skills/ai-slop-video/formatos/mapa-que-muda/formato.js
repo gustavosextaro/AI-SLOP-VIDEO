@@ -413,7 +413,7 @@ module.exports = async motor => {
   }
 
   /* ---------- camada editorial ---------- */
-  const base = motor.editorial2d(S, { cor: { tinta: '#050b18', papel: '#ffffff', forte: COR.ouro, apoio: COR.ciano }, legenda: 'contorno', titulo: 'limpo', tam: { legenda: 58, rotulo: 44 } });
+  const base = motor.editorial2d(S, { avisoY: Z.y1 - 236, cor: { tinta: '#050b18', papel: '#ffffff', forte: COR.ouro, apoio: COR.ciano }, legenda: 'contorno', titulo: 'limpo', tam: { legenda: 58, rotulo: 44 } });
   /* título: topônimo colorido logo abaixo do ano */
   function titulo(o, t) {
     const u = back(lin(t, o.a, o.a + 0.28)) * (1 - ramp(t, o.b - 0.12, o.b)),
@@ -444,7 +444,6 @@ module.exports = async motor => {
     });
     if (u > 0.95) motor.registrar('rótulo', x, y - 36, x + w, y + 36, o.texto);
   }
-  const aviso = (o, t) => base.aviso({ ...o, y: o.y === undefined ? 1264 : o.y }, t);
   function capa(linhas) {
     ctx.fillStyle = S.degrade(0, 0, 0, 900, ['#030918e0', '#03091800']);
     ctx.fillRect(0, 0, W, 900);
@@ -462,5 +461,5 @@ module.exports = async motor => {
     ...S, S, ...motor.util, COR, CX, zona: Z, terra, enquadra, entre, voo, territorio, transforma, fronteiras, bandeira, ponto, nome, pulso, alfinete, rota,
     anoEm, ano, linhaDoTempo,
   };
-  return { ...base, titulo, rotulo, aviso, capa, kit, entrada: 'corte', trilha: 'aventura' };
+  return { ...base, titulo, rotulo, capa, kit, entrada: 'corte', trilha: 'aventura' };
 };

@@ -12,6 +12,8 @@ module.exports = motor => {
     Z = motor.zonaEm(1),
     CX = (Z.x0 + Z.x1) / 2,
     base = motor.editorial2d(S, {
+      // entre o contador (com a unidade) e a arena
+      avisoY: Math.round(Z.y0 + (Z.y1 - Z.y0) * 0.234 + 68),
       cor: { tinta: CORES.fundo, papel: CORES.luz, forte: CORES.forte, apoio: '#36c5ff' },
       titulo: 'limpo',
       legenda: 'contorno',

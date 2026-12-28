@@ -8,7 +8,7 @@ Listas de coisas comparáveis em que todo mundo tem opinião: ferramentas, hábi
 Evite em tema sensível (doença, tragédia, corpo, religião, pessoas reais), em opções que não se comparam e em assunto de uma resposta só. Se a pessoa quer entender um processo, use `infografico-animado` ou `pixel-explicativo`.
 
 ## Estrutura
-De 25 a 75 s, com 4 a 8 itens.
+De 25 a 60 s, com 4 a 8 itens. Passe disso, até 75 s, só se a pessoa pedir; então aumente `limite` em `projeto.json`.
 
 | Bloco | Tempo | O que acontece |
 |---|---|---|

@@ -15,9 +15,13 @@ const naFolha = (fn, x = 540, alto = 700) => k.grupo({ x, y: k.BASE, esc: alto /
 ### `k.escalada(o)` → passeio
 Monta câmera, cenário, pilha e textos a partir da lista. Os itens vão do menor para o maior; valor fora de ordem para o vídeo com aviso.
 
-- `itens`: `{ id, nome, valor, texto, sub, desenhar, peso, ceu, chao, nuvens, estrelas, dx, ocupa }`. `valor` na mesma unidade para todos; `texto` troca o número escrito ("100 km"); `sub` diz o que foi medido; `peso` é a duração relativa; `ceu` e `chao` = `[cor de cima, cor de baixo]`; `nuvens` e `estrelas` de 0 a 1; `dx` desloca em pixels; `ocupa` muda a altura na tela (1 = `k.ALTURA`).
-- `unidade`: `{ valor, nome, desenhar, larg, cor }`, a coisa que se empilha como régua. `nome` faz plural com "s"; para outro plural, `['pessoa', 'pessoas']`. `larg` é largura ÷ altura. Com unidade, o primeiro item é ela mesma e não precisa de `desenhar`.
+- `itens`: `{ id, nome, valor, texto, sub, desenhar, peso, ceu, chao, nuvens, estrelas, dx, ocupa }`. `valor` na mesma unidade para todos; `texto` troca o número escrito ("100 km"); `sub` diz o que foi medido; `peso` é a duração relativa; `ceu` e `chao` = `[cor de cima, cor de baixo]`; `nuvens` e `estrelas` de 0 a 1; `ocupa` é a altura na tela (1 = `k.ALTURA`, o padrão; `'cabe'` ajusta pela largura); `dx` desloca em pixels para a direita.
+- `unidade`: `{ valor, nome, desenhar, larg, cor }`, a coisa que se empilha como régua. `nome` faz plural com "s"; para outro plural, `['pessoa', 'pessoas']`. `larg` é largura ÷ altura. `casa` é o número de casas decimais da contagem abaixo de 10; sem ela, aparece uma casa só quando arredondar mudaria a conta em mais de 5% (1,35 vira "= 1,4 galinha"; 9,17 continua "= 9 capivaras"). `casa: 0` força o inteiro. Com unidade, o primeiro item é ela mesma e não precisa de `desenhar`.
 - `un` (padrão `'m'`), `volta` (nome da parte em que a câmera mergulha de volta ao começo), `depois` (partes após os itens), `viaja` (fração de cada parte gasta em movimento, 0.5), `regua` (`false` tira as marcas; `{ formato }` troca o texto delas), `fundo` (função `(c, e)` para pintar algo no céu), `ancora`, `meio`, `inicio` (x em pixels do primeiro item, do item em foco e da abertura).
+
+**Item mais largo que alto** (bicho deitado, carro, navio, ponte): use `ocupa: 'cabe'`. O desenho é medido e aparece inteiro, da pilha até a borda direita, sem precisar de `dx`. À mão: `ocupa` = 1,07 ÷ (largura ÷ altura do desenho). Para um bicho 2 vezes mais largo que alto, perto de 0.5; 2,5 vezes, 0.43; 3 vezes, 0.36. Depois, `dx` entre -90 e 40 para centralizar.
+
+**Nome e medida** trocam sozinhos quando o corpo do item novo toma um quarto da tela, na ida e na volta.
 
 Devolve `partes` (para `tempo.partes`), `desenhar(c)` (pinta tudo e devolve o estado), `ficha(c, { conta })` (nome, medida e contagem; `conta: false` esconde a contagem quando há legenda), `estado(c)` = `{ p, esc, ox, n, foco, x(m), y(m) }` e `fator(i)` (quantas vezes o primeiro item).
 ```js
@@ -109,7 +113,7 @@ k.ficha('GIRAFA', '5,5 m', 'de altura');
 ```
 
 ### `k.contagem(n, nome, o = {})`
-"= 63 capivaras", no chão. `nome` como em `unidade`. Opções: `y`, `casa` (casas decimais abaixo de 10).
+"= 63 capivaras", no chão. `nome` como em `unidade`. Opções: `y`, `casa` (como em `unidade`).
 ```js
 k.contagem(63, 'capivara');
 ```

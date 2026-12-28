@@ -16,7 +16,9 @@ Comece por um modelo sem voz, que é o caminho mais rápido:
 
 1. **Roteiro:** você lê o texto e os números, com as fontes.
 2. **Prévia:** uma folha com vários momentos do vídeo. Diga o que mudar, uma ou duas coisas por vez.
-3. **Vídeo:** quando gostar, responda *"pode gravar"*. Leva alguns minutos.
+3. **Vídeo:** a IA espera você responder *"pode gravar"*. Leva alguns minutos.
+
+Não quer acompanhar? Escreva *"faça direto até o fim"* no pedido, e ela só mostra o vídeo pronto.
 
 Os arquivos ficam na sua pasta de trabalho, em `videos/nome-do-video/saida`: o vídeo em MP4, a capa em PNG e a legenda em SRT.
 

@@ -586,7 +586,7 @@ module.exports = motor => {
     const a = Math.min(ramp(t, o.a, o.a + 0.25), 1 - ramp(t, o.b - 0.15, o.b)),
       n = 28,
       w = S.medir(o.texto, n) / 2 + 40,
-      y = o.y === undefined ? 1284 : o.y;
+      y = o.y === undefined ? Z.y1 - 216 : o.y;
     S.grupo({ x: CX, y, alfa: a }, () => {
       S.area([[-w, 0], [-w + 26, -26], [w - 26, -26], [w, 0], [w - 26, 26], [-w + 26, 26]], { cor: '#21104ae6' });
       S.texto(o.texto, 0, 10, { tam: n, al: 'c', cor: '#ffffff' });

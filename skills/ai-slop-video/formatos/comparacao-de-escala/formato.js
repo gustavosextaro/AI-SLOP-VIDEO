@@ -13,6 +13,7 @@ module.exports = motor => {
     BASE = Z.y1 - 205,
     ALTURA = BASE - Z.y0 - 395,
     base = motor.editorial2d(S, {
+      avisoY: Z.y0 + 278, // entre a linha de apoio da ficha e o topo do item em foco
       cor: { tinta: CORES.tinta, papel: CORES.papel, forte: CORES.forte, apoio: CORES.apoio },
       fonte: { titulo: 'redonda', texto: 'texto' }, titulo: 'limpo', legenda: 'contorno',
       tam: { titulo: 92, sub: 38, legenda: 54, rotulo: 40 },
@@ -256,6 +257,30 @@ module.exports = motor => {
     for (let y = BASE - 10; y > BASE - h; y -= 12) S.ret(x - w / 2, y, w, 3, { cor: '#00000040' });
   }
 
+  /* mede um desenho na folha de 1000 de altura: [esquerda, direita, onde começa o corpo]. Corpo é a coluna preenchida
+     em pelo menos um quarto da altura: cabo, cauda e chifre não contam. Pinta uma vez, fora do vídeo */
+  const LARGO = 740, MEIO_LARGO = 670;
+  function medirFolha(desenhar) {
+    const esc = 0.18, w = S.canvas.width, h = S.canvas.height, topo = Math.floor(((1200 - 1000 * esc) * h) / 1920), linhas = Math.ceil((1000 * esc * h) / 1920);
+    let d;
+    g.save(); g.clearRect(0, 0, w, h);
+    try {
+      S.grupo({ x: 540, y: 1200, esc }, () => desenhar(g, { t: 0, alto: 1000 * esc, foco: true }));
+      d = g.getImageData(0, topo, w, linhas).data;
+    } catch { d = null; } // desenho que só funciona dentro do vídeo: fica sem medida
+    g.clearRect(0, 0, w, h); g.restore();
+    if (!d) return null;
+    const naFolha = x => ((x * 1080) / w - 540) / esc;
+    let a = w, b = -1, corpo = null;
+    for (let x = 0; x < w; x++) {
+      let n = 0;
+      for (let y = 0; y < linhas; y++) if (d[(y * w + x) * 4 + 3] > 60) n++;
+      if (n) { a = Math.min(a, x); b = x; }
+      if (corpo === null && n > linhas / 4) corpo = naFolha(x);
+    }
+    return b < a ? null : [naFolha(a), naFolha(b + 1), corpo];
+  }
+
   /* ================= o passeio completo ================= */
   function escalada(o) {
     const I = o.itens, un = o.unidade || null, viaja = o.viaja || 0.5, ANC = o.ancora === undefined ? 180 : o.ancora, MEIO = o.meio === undefined ? 640 : o.meio, volta = o.volta;
@@ -264,8 +289,27 @@ module.exports = motor => {
       for (const q of ['id', 'nome', 'valor']) if (x[q] === undefined) throw Error(`item ${i + 1} sem "${q}"`);
       if (i && !(x.valor > I[i - 1].valor)) throw Error(`"${x.nome}" precisa ser maior que "${I[i - 1].nome}": os itens vão do menor para o maior`);
     });
-    const LE = I.map((x, i) => Math.log((ALTURA * (x.ocupa || (i ? 1 : 0.62))) / x.valor)), escDe = i => Math.exp(LE[i]),
-      X = I.map((x, i) => (i ? (MEIO + (x.dx || 0) - ANC) / escDe(i) : 0));
+    /* ocupa: 'cabe' mede o desenho e escolhe o tamanho e o lugar para ele caber deitado, da pilha até a borda direita */
+    const corpos = I.map((x, i) => (i && x.desenhar ? medirFolha(x.desenhar) : null)), medidas = I.map((x, i) => (x.ocupa === 'cabe' ? corpos[i] : null)),
+      OC = I.map((x, i) => (medidas[i] ? Math.min(1, LARGO / (((medidas[i][1] - medidas[i][0]) / 1000) * ALTURA)) : (x.ocupa !== 'cabe' && x.ocupa) || (i ? 1 : 0.62))),
+      DX = I.map((x, i) => x.dx || (medidas[i] ? MEIO_LARGO - MEIO - (((medidas[i][0] + medidas[i][1]) / 2000) * OC[i] * ALTURA) : 0));
+    const LE = I.map((x, i) => Math.log((ALTURA * OC[i]) / x.valor)), escDe = i => Math.exp(LE[i]),
+      X = I.map((x, i) => (i ? (MEIO + DX[i] - ANC) / escDe(i) : 0));
+    /* item largo num salto pequeno já estaria em cena antes da viagem: ele entra deslizando pela direita */
+    const entrada = (i, u) => (medidas[i] ? Math.max(0, 1090 - (ANC + X[i] * escDe(i - 1) + (medidas[i][0] / 1000) * I[i].valor * escDe(i - 1))) * (1 - ease(clamp((u - 0.02) / 0.6))) : 0);
+    /* ponto da viagem em que o item seguinte passa a mandar no quadro: o corpo dele já tomou um
+       quarto da tela. Sem corpo para medir (uma linha, um desenho fino), vale o centro. Nunca depois de 40% */
+    const TROCA = I.slice(1).map((x, j) => {
+      const i = j + 1, chegou = u => {
+        const esc = Math.exp(lerp(LE[j], LE[i], u)), meio = ANC + X[i] * esc + entrada(i, u);
+        return corpos[i] && corpos[i][2] !== null ? meio + (corpos[i][2] / 1000) * x.valor * esc < 810 : meio < 1000;
+      };
+      let u = 0.06;
+      while (u < 0.4 && !chegou(u)) u += 0.01;
+      return Math.min(u, 0.4);
+    });
+    /* casa decimal só quando arredondar mudaria a conta: 1,35 vira "1,4", mas 9,17 continua "9" */
+    const CASA = I.map(x => (un ? (un.casa === undefined ? casaDe(x.valor / un.valor) : un.casa) : 0));
     const partes = [...I.map((x, i) => [x.id, x.peso || (i ? 1 : 1.2)]), ...(o.depois || [])];
     /* posição na lista, com fração: 2.4 é 40% do caminho entre o 3º e o 4º item */
     function posicao(c) {
@@ -280,9 +324,9 @@ module.exports = motor => {
       return p;
     }
     const estado = c => {
-      const p = posicao(c), i = Math.min(I.length - 2, Math.floor(p)), u = p - i, esc = Math.exp(lerp(LE[i], LE[i + 1], u)), foco = p % 1 > 0.4 || p === I.length - 1 ? Math.min(I.length - 1, Math.floor(p) + 1) : Math.floor(p),
+      const p = posicao(c), i = Math.min(I.length - 2, Math.floor(p)), u = p - i, esc = Math.exp(lerp(LE[i], LE[i + 1], u)), foco = u > TROCA[i] ? i + 1 : i,
         ox = lerp(X.length && o.inicio !== undefined ? o.inicio : CX, ANC, ease(clamp(p * 1.15))), n = un ? Math.exp(lerp(Math.log(I[i].valor / un.valor), Math.log(I[i + 1].valor / un.valor), clamp((u - 0.06) / 0.86))) : 0;
-      return { p, i, u, esc, ox, foco: p === I.length - 1 ? I.length - 1 : foco, n, x: m => ox + m * esc, y: m => BASE - m * esc };
+      return { p, i, u, esc, ox, foco, n, x: m => ox + m * esc, y: m => BASE - m * esc };
     };
     function desenhar(c) {
       const e = estado(c), A = I[e.i], B = I[e.i + 1], cor = (k, q, pad) => misturaCor((A[k] || pad)[q], (B[k] || pad)[q], e.u), v = (k, pad) => lerp(A[k] === undefined ? pad : A[k], B[k] === undefined ? pad : B[k], e.u);
@@ -294,7 +338,7 @@ module.exports = motor => {
       for (let i = Math.min(I.length - 1, Math.ceil(e.p)); i >= (un ? 1 : 0); i--) {
         const alto = I[i].valor * e.esc;
         if (alto < 3 || !I[i].desenhar || e.p < i - 1 + 0.02) continue;
-        S.grupo({ x: e.x(X[i]), y: BASE, esc: alto / 1000 }, () => I[i].desenhar(g, { t: c.t, c, alto, foco: e.foco === i }));
+        S.grupo({ x: e.x(X[i]) + (i > e.i ? entrada(i, e.u) : 0), y: BASE, esc: alto / 1000 }, () => I[i].desenhar(g, { t: c.t, c, alto, foco: e.foco === i }));
       }
       chao({ esc: e.esc, ox: e.ox, cores: [cor('chao', 0, CHAO), cor('chao', 1, CHAO)] });
       if (o.regua !== false) regua(e.esc, { ...o.regua, linhas: false });
@@ -304,9 +348,9 @@ module.exports = motor => {
     }
     /* nome e medida do item em foco; entra com um salto quando a câmera chega */
     function mostrarFicha(c, { conta = true } = {}) {
-      const e = estado(c), x = I[e.foco], q = e.p - e.foco, k = back(clamp((q + 0.6) / 0.3));
+      const e = estado(c), x = I[e.foco], q = e.foco ? e.p - (e.foco - 1) - TROCA[e.foco - 1] : 1, k = back(clamp(q / 0.3));
       ficha(x.nome, x.texto || numero(x.valor, 2) + ' ' + (o.un || 'm'), x.sub, { u: e.foco || c.t > 0.5 ? (volta && c.t > c.em(volta) ? 1 : k) : 1 });
-      if (un && conta && e.p > 0.5) contagem(Math.max(1, e.n), un.nome, { casa: un.casa });
+      if (un && conta && e.p > 0.5) contagem(Math.max(1, e.n), un.nome, { casa: CASA[e.foco] });
     }
     return { itens: I, partes, estado, desenhar, ficha: mostrarFicha, base: BASE, fator: i => I[i].valor / I[0].valor };
   }
@@ -322,9 +366,10 @@ module.exports = motor => {
       if (sub) S.texto(sub, 0, 104, { tam: 36, al: 'c', cor: CORES.sub, contorno: CORES.tinta, larg: 9, max: L });
     });
   }
+  const casaDe = n => (n < 9.95 && Math.abs(Math.round(n) - n) / n > 0.05 ? 1 : 0);
   /* "= 63 capivaras": quanto o item vale na unidade da pilha */
   function contagem(n, nome, o = {}) {
-    const { y = BASE + 112, casa = 0 } = o, um = Math.abs(n - 1) < 0.5, [s1, s2] = Array.isArray(nome) ? nome : [nome, nome + 's'], a = '= ' + numero(n < 10 && casa ? n : Math.round(n), casa) + ' ', b = um ? s1 : s2, w = S.medir(a, 66, 'redonda'), z = S.medir(b, 66, 'redonda'), k = Math.min(1, (Z.x1 - Z.x0 - 30) / (w + z));
+    const { y = BASE + 112, casa = casaDe(n) } = o, um = casa ? n < 1.95 : Math.abs(n - 1) < 0.5, [s1, s2] = Array.isArray(nome) ? nome : [nome, nome + 's'], a = '= ' + numero(n < 10 && casa ? n : Math.round(n), casa) + ' ', b = um ? s1 : s2, w = S.medir(a, 66, 'redonda'), z = S.medir(b, 66, 'redonda'), k = Math.min(1, (Z.x1 - Z.x0 - 30) / (w + z));
     S.grupo({ x: CX - ((w + z) * k) / 2, y, esc: k }, () => {
       S.texto(a, 0, 0, { tam: 66, fonte: 'redonda', cor: CORES.forte, contorno: CORES.tinta, larg: 14 });
       S.texto(b, w, 0, { tam: 66, fonte: 'redonda', cor: '#ffffff', contorno: CORES.tinta, larg: 14 });

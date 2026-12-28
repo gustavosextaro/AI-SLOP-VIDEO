@@ -2,7 +2,8 @@
    Já respeita a zona segura e avisa a conferência. O formato troca cores, fontes e estilo, ou substitui só a peça
    que quiser: return { ...motor.editorial2d(S, { ... }), titulo: minhaFuncao }.
    Opções: cor {tinta, papel, forte, apoio}, fonte {titulo, texto},
-           titulo 'placa' | 'limpo', legenda 'placa' | 'contorno' | 'nenhuma', tam {titulo, legenda, rotulo} */
+           titulo 'placa' | 'limpo', legenda 'placa' | 'contorno' | 'nenhuma', tam {titulo, legenda, rotulo},
+           avisoY: altura do aviso, num lugar que o formato deixa livre (padrão: logo abaixo do título) */
 module.exports = (motor, S, op = {}) => {
   const { clamp, lin, ramp, back } = motor,
     Z = motor.zonaEm(S.escala),
@@ -11,6 +12,7 @@ module.exports = (motor, S, op = {}) => {
     cor = { tinta: '#1d1d28', papel: '#ffffff', forte: '#ff5a3c', apoio: '#2f6fed', ...op.cor },
     fonte = { titulo: 'titulo', texto: 'texto', ...op.fonte },
     tam = { titulo: 80, sub: 40, legenda: 60, rotulo: 42, ...op.tam },
+    avisoY = op.avisoY === undefined ? Z.y0 + 150 : op.avisoY,
     estilo = { titulo: 'placa', legenda: 'placa', ...op },
     nota = (tipo, x0, y0, x1, y1, s) => motor.registrar(tipo, x0, y0, x1, y1, s);
 
@@ -64,11 +66,11 @@ module.exports = (motor, S, op = {}) => {
     });
     nota('rótulo', x, y0, x + w, y0 + h, o.texto);
   }
-  /* aviso discreto, sempre logo abaixo do lugar do título */
+  /* aviso discreto. Sem "y", vai para o lugar livre do formato; o padrão é logo abaixo do título e do subtítulo */
   function aviso(o, t) {
     const n = 30,
       w = S.medir(o.texto, n, fonte.texto) + 40,
-      y = o.y === undefined ? Z.y0 + 150 : o.y,
+      y = o.y === undefined ? avisoY : o.y,
       a = Math.min(ramp(t, o.a, o.a + 0.25), 1 - ramp(t, o.b - 0.15, o.b));
     S.grupo({ alfa: a }, () => {
       S.ret(CX - w / 2, y, w, 48, { r: 24, cor: '#000000a8' });

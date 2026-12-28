@@ -17,7 +17,9 @@ module.exports = motor => {
     { clamp, lerp, lin, ramp, back } = motor,
     Z = motor.zonaEm(1),
     CX = (Z.x0 + Z.x1) / 2,
-    base = motor.editorial2d(S, { cor: COR, titulo: 'limpo', legenda: 'contorno', tam: { legenda: 58 } });
+    base = motor.editorial2d(S, {
+      avisoY: Z.y0 + 340, // abaixo do valor e das pílulas das rodadas
+      cor: COR, titulo: 'limpo', legenda: 'contorno', tam: { legenda: 58 } });
 
   /* cor de luz que, depois da curva de filme do 3D, aparece como esta cor da tela */
   const naTela = c => [1, 3, 5].map(i => { const y = Math.pow(parseInt(c.slice(i, i + 2), 16) / 255, 2.2); let a = 0, b = 8; for (let k = 0; k < 40; k++) { const x = (a + b) / 2; (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14) < y ? (a = x) : (b = x); } return a; });

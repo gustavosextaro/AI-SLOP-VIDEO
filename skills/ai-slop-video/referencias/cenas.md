@@ -70,7 +70,7 @@ A cena vai de `de` até a próxima; a primeira começa em 0. `entra`: `corte`, `
 
 - **`titulo`** (um) ou **`titulos`** (vários na mesma cena): `{ texto, sub, cor, de, ate }`. Sem `de`/`ate`, dura a cena; quando outro entra, o anterior sai.
 - **`rotulos`**: `{ texto, x, y, alvo, cor, de, ate }`. `alvo` é o ponto apontado, `[x, y]` ou uma função `(c, k) => [x, y]` para algo que se move; `null` esconde. Duram ao menos 0,9 s.
-- **`aviso: 'escala'`** escreve ESQUEMA FORA DE ESCALA no lugar certo do formato. Outro texto ou intervalo: `{ texto: 'IMAGEM ILUSTRATIVA', de, ate }`. Use sempre que o desenho puder ser lido como proporção real.
+- **`aviso: 'escala'`** escreve ESQUEMA FORA DE ESCALA num lugar que o formato deixa livre de título, contador, tabela e legenda. Outro texto ou intervalo: `{ texto: 'IMAGEM ILUSTRATIVA', de, ate }`. Não precisa dizer onde; se a sua cena ocupar justamente aquele lugar, `y` muda a altura (em pixels da superfície). Use sempre que o desenho puder ser lido como proporção real.
 - **Texto escrito pela cena** (número, placa): a conferência enxerga e acusa se sair da zona segura ou cobrir legenda, título, rótulo ou outro texto. Se for só cenário, envolva com `k.decorativo(() => ...)`. Texto dentro de `k.tela`, de sprite ou de textura 3D não é visto: confira no olho.
 
 **Regra de ouro:** o quadro depende só de `c.t`. Nada de `Math.random()`, `Date` ou variável acumulada entre quadros: o render é dividido em processos que começam no meio do vídeo. Para acaso repetível, `k.hash(i)`. Se um passo depende do anterior, use [simulação](simulacao.md).

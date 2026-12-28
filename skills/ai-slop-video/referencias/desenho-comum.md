@@ -241,7 +241,7 @@ const D = motor.criar3dLiso(motor.criarTela2d(), { escala: 0.5 });
 ```
 
 ### `motor.editorial2d(S, o)` → peças
-Título, rótulo, aviso, legenda e capa prontos para a tela 2D. `o` = `{ cor: { tinta, papel, forte, apoio }, fonte: { titulo, texto }, titulo: 'placa' | 'limpo', legenda: 'placa' | 'contorno' | 'nenhuma', tam: { titulo, sub, legenda, rotulo } }`. Use em `formato.js`: `return { ...base, kit }`.
+Título, rótulo, aviso, legenda e capa prontos para a tela 2D. `o` = `{ cor: { tinta, papel, forte, apoio }, fonte: { titulo, texto }, titulo: 'placa' | 'limpo', legenda: 'placa' | 'contorno' | 'nenhuma', tam: { titulo, sub, legenda, rotulo }, avisoY }`. `avisoY` é a altura do aviso: aponte para um lugar que o formato deixe livre (padrão: logo abaixo do título e do subtítulo). Use em `formato.js`: `return { ...base, kit }`.
 ```js
 const base = motor.editorial2d(motor.criarTela2d(), { titulo: 'limpo', legenda: 'contorno' });
 ```
