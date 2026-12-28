@@ -1,4 +1,4 @@
-# AI-SLOOP-VIDEO
+# AI-SLOP-VIDEO
 Uma skill para o Claude Code que transforma um roteiro, ou só um tema, em um vídeo vertical pronto para Reels, TikTok e Shorts.
 
 Criada por [@gustavosextaro](https://github.com/gustavosextaro).
