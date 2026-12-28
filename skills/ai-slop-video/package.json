@@ -1,0 +1,8 @@
+{
+  "name": "ai-slop-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Skill para Claude Code: vídeos verticais em 10 modelos, com cenas geradas por código",
+  "engines": { "node": ">=18" },
+  "dependencies": { "@napi-rs/canvas": "^1.2.1" }
+}

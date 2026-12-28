@@ -1,0 +1,8 @@
+{
+  "titulo": "Comparação de escala",
+  "resumo": "Do pequeno ao gigantesco em um só afastamento de câmera: cada item aparece ao lado do anterior, com nome, medida e uma pilha que serve de régua",
+  "bomPara": "alturas, tamanhos, distâncias, espaço, animais, prédios, dinheiro, tempo: tudo que tenha a mesma unidade",
+  "superficie": "2d",
+  "falas": ["sem-fala", "pouca-fala"],
+  "ritmo": "um item a cada 2 a 2,5 s; câmera contínua, sem cortes"
+}

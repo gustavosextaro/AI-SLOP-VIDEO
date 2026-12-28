@@ -1,0 +1,2 @@
+pergunta: Em quantos segundos lota o Maracanã?
+conclusao: Metade entrou no último segundo.

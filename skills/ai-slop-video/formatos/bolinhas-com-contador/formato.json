@@ -1,0 +1,8 @@
+{
+  "titulo": "Bolinhas com contador",
+  "resumo": "Uma regra na tela, bolinhas de luz numa arena escura e um contador que dispara até o estouro, tudo por simulação de verdade",
+  "bomPara": "crescimento, juros, boato, contágio, probabilidade, disputa entre times, qualquer número que dobra",
+  "superficie": "2d",
+  "falas": ["sem-fala", "pouca-fala"],
+  "ritmo": "plano único; 1 pergunta no começo e 1 frase no fim"
+}

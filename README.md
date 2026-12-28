@@ -1,30 +1,126 @@
 # AI-SLOP-VIDEO
-Uma skill para o Claude Code que transforma um roteiro, ou só um tema, em um vídeo vertical pronto para Reels, TikTok e Shorts.
+
+Uma skill para o Claude Code que cria vídeos verticais para Reels, TikTok e Shorts, só com código. Você dá um tema ou um roteiro, escolhe um dos 10 modelos e recebe o vídeo pronto, com legendas, trilha e capa.
 
 Criada por [@gustavosextaro](https://github.com/gustavosextaro).
 
-> **Em preparação.** Os arquivos da skill ainda não estão aqui, então ainda não dá para instalar. A primeira versão chega em breve nesta página.
+<table>
+<tr><td align="center"><img src="imagens/pixel-explicativo.webp" width="300" alt="Exemplo animado do modelo Pixel explicativo"><br>Pixel explicativo</td><td align="center"><img src="imagens/low-poly-retro.webp" width="300" alt="Exemplo animado do modelo Low-poly retrô"><br>Low-poly retrô</td></tr>
+<tr><td align="center"><img src="imagens/infografico-animado.webp" width="300" alt="Exemplo animado do modelo Infográfico animado"><br>Infográfico animado</td><td align="center"><img src="imagens/ranking-em-faixas.webp" width="300" alt="Exemplo animado do modelo Ranking em faixas"><br>Ranking em faixas</td></tr>
+<tr><td align="center"><img src="imagens/mapa-que-muda.webp" width="300" alt="Exemplo animado do modelo Mapa que muda"><br>Mapa que muda</td><td align="center"><img src="imagens/dias-no-corpo.webp" width="300" alt="Exemplo animado do modelo Dias no corpo"><br>Dias no corpo</td></tr>
+<tr><td align="center"><img src="imagens/bolinhas-com-contador.webp" width="300" alt="Exemplo animado do modelo Bolinhas com contador"><br>Bolinhas com contador</td><td align="center"><img src="imagens/boneco-em-metafora.webp" width="300" alt="Exemplo animado do modelo Boneco em metáfora"><br>Boneco em metáfora</td></tr>
+<tr><td align="center"><img src="imagens/comparacao-de-escala.webp" width="300" alt="Exemplo animado do modelo Comparação de escala"><br>Comparação de escala</td><td align="center"><img src="imagens/teste-zero-a-cem.webp" width="300" alt="Exemplo animado do modelo Teste de zero a cem"><br>Teste de zero a cem</td></tr>
+</table>
 
-## Como vai funcionar
+| Modelo | Para que serve | Usa voz? | Exemplo de pedido |
+|---|---|---|---|
+| **Pixel explicativo** | Mostrar como algo funciona por dentro: ciência, corpo, natureza, máquinas, comida. | Sim. Também sai sem fala, como conto curto. | *"Crie um vídeo no modelo Pixel explicativo sobre como nasce um raio."* |
+| **Low-poly retrô** | Contar curiosidades com um mascote 3D no estilo dos videogames dos anos 90. | Sim. | *"Crie um vídeo no modelo Low-poly retrô com uma coruja explicando por que bocejamos."* |
+| **Infográfico animado** | Explicar dados, dinheiro, ciência ou produto com objetos animados e números grandes. | Sim. Também sai com pouca fala ou sem fala. | *"Crie um vídeo no modelo Infográfico animado sobre quanto custa deixar aparelhos na tomada."* |
+| **Ranking em faixas** | Dar notas de S a F a uma lista, com piada, argumento e veredito de uma capivara juíza. | Sim. Também sai com pouca fala. | *"Crie um vídeo no modelo Ranking em faixas com desculpas para faltar à academia."* |
+| **Mapa que muda** | Mostrar história, geografia, rotas ou expansão mudando no mapa, de uma data para outra. | Sim. Também sai sem fala. | *"Crie um vídeo no modelo Mapa que muda sobre a entrada dos países na União Europeia."* |
+| **Dias no corpo** | Explicar o que muda dentro do corpo em minutos, horas e dias, sempre com fonte. | Sim. | *"Crie um vídeo no modelo Dias no corpo sobre dormir pouco por uma semana."* |
+| **Bolinhas com contador** | Mostrar um número que cresce até estourar: juros, boato, contágio, probabilidade. | Não. Se quiser, aceita duas frases curtas. | *"Crie um vídeo no modelo Bolinhas com contador sobre um boato que se espalha pela cidade."* |
+| **Boneco em metáfora** | Contar uma ideia sobre hábito, trabalho ou dinheiro só com o corpo de um boneco. | Não. Se quiser, aceita uma ou duas frases. | *"Crie um vídeo no modelo Boneco em metáfora sobre guardar dinheiro aos poucos."* |
+| **Comparação de escala** | Comparar tamanhos, distâncias ou valores, do pequeno ao gigantesco. | Não. Se quiser, aceita duas frases curtas. | *"Crie um vídeo no modelo Comparação de escala com dinossauros, começando por uma galinha."* |
+| **Teste de zero a cem** | Repetir a mesma experiência de 0% a 100% e ver o resultado mudar. | Não. Se quiser, aceita duas frases curtas. | *"Crie um vídeo no modelo Teste de zero a cem com uma almofada cada vez mais macia."* |
 
-1. Você manda o link desta página para o seu Claude Code e pede para instalar.
-2. Escolhe um formato e passa o roteiro ou o tema.
-3. Se quiser narração, conecta a sua conta da ElevenLabs. O Claude ajuda nesse passo.
-4. O Claude cria as cenas, as legendas, a trilha e entrega o vídeo pronto.
+No **Pixel explicativo** também dá para pedir *"um conto curto em pixel art, sem fala"*: uma historinha contada só com imagem e música.
 
-## Formatos planejados
+## Instalar
 
-- Pixel explicativo
-- Low-poly retrô
-- Infográfico animado
-- Ranking em faixas
-- Mapa que muda
-- Dias no corpo
-- Bolinhas com contador
-- Comparação de escala
-- Boneco em metáfora
-- Teste de 0% a 100%
+**Pelo jeito mais fácil:** abra o Claude Code e mande esta mensagem:
+
+> Instale a skill de vídeos deste repositório e veja se falta algo no meu computador: https://github.com/gustavosextaro/AI-SLOP-VIDEO
+
+**Ou com os comandos.** No Claude Code, digite uma linha de cada vez:
+
+```
+/plugin marketplace add gustavosextaro/AI-SLOP-VIDEO
+/plugin install ai-slop-video@ai-slop-video
+```
+
+Os dois jeitos fazem a mesma coisa. Depois, abra uma conversa nova e digite:
+
+```
+/ai-slop-video:guia
+```
+
+O guia confere se o seu computador está pronto e mostra por onde começar. Você também pode ler aqui: **[Guia de uso](skills/guia/GUIA.md)**.
+
+É preciso ter o [Claude Code](https://code.claude.com/docs), o [Node](https://nodejs.org/) 18 ou mais novo e o [FFmpeg](https://ffmpeg.org/download.html). O Claude confere e ajuda a instalar o que faltar.
+
+<details>
+<summary>Para o Claude: como instalar a partir do link</summary>
+
+Rode `claude plugin marketplace add gustavosextaro/AI-SLOP-VIDEO` e `claude plugin install ai-slop-video@ai-slop-video`. Peça para a pessoa abrir uma conversa nova e digitar `/ai-slop-video:guia`. Não copie a pasta para outro lugar: assim a atualização continua funcionando.
+
+</details>
+
+## Usar
+
+Peça em português, com o nome do modelo e o tema:
+
+> Crie um vídeo no modelo Comparação de escala com dinossauros, começando por uma galinha.
+
+Já tem um roteiro? Cole junto. Não sabe qual modelo escolher? Pergunte: *"qual modelo combina com um vídeo sobre café?"*. Mais exemplos e dicas no [guia de uso](skills/guia/GUIA.md).
+
+Você recebe o MP4 (1080×1920, até 60 s), a capa e a legenda em arquivo separado.
+
+## Voz
+
+**Quatro modelos não precisam de voz:** Bolinhas com contador, Boneco em metáfora, Comparação de escala e Teste de zero a cem. Infográfico animado, Mapa que muda e Pixel explicativo também saem sem fala, se você pedir.
+
+Para vídeos narrados, há duas opções:
+
+- **Sua própria gravação.** Mande o arquivo de áudio.
+- **ElevenLabs.** Peça *"conecte a ElevenLabs"*. Você entra na sua conta pelo navegador; nunca precisa copiar chave nem passar senha. Passo a passo no [guia](skills/guia/GUIA.md#conectar-a-voz).
+
+## Atualizar
+
+Peça ao Claude: *"atualize a skill de vídeos"*. Ou, no terminal:
+
+```
+claude plugin marketplace update ai-slop-video
+claude plugin update ai-slop-video@ai-slop-video
+```
+
+Depois, abra uma conversa nova. Nada seu se perde: os vídeos ficam na sua pasta de trabalho, e os modelos que você criar ficam em `~/.ai-slop-video`, fora da skill. O que mudou em cada versão está em [NOVIDADES.md](NOVIDADES.md).
+
+## Quanto custa
+
+- **A skill, o Node e o FFmpeg** são gratuitos. O vídeo é montado no seu computador.
+- **Claude Code** usa o limite do seu plano. Criar as cenas é a parte que mais consome.
+- **ElevenLabs** só entra em vídeo com voz. Uma narração de 60 s tem de 1.000 a 1.300 caracteres, e o gasto depende da voz e do modelo. O Claude mostra a estimativa antes e só gera de novo se você autorizar.
+
+**Plano gratuito da ElevenLabs não serve para uso comercial.** Isso inclui anúncio, cliente e canal monetizado. Veja os [termos](https://elevenlabs.io/terms-of-use) e os [planos](https://elevenlabs.io/pricing) antes de publicar.
+
+## Problemas comuns
+
+| O que acontece | O que fazer |
+|---|---|
+| A skill não aparece | Abra uma conversa nova depois de instalar |
+| Diz que falta Node ou FFmpeg | Instale, feche e abra o terminal |
+| O vídeo saiu com "TESTE SEM VOZ" | É um rascunho. Peça a versão com voz |
+| O computador fica lento ao gravar | Peça *"renderize com um processo só"* |
+
+Mais soluções no [guia](skills/guia/GUIA.md#se-der-problema).
+
+## O que vem junto
+
+| Skill | Para que serve |
+|---|---|
+| `guia` | Mostra os primeiros passos, exemplos de pedidos e soluções de problemas. |
+| `ai-slop-video` | Cria os vídeos. Os modelos ficam em [formatos](skills/ai-slop-video/formatos/README.md), cada um com foto e explicação. |
+
+## Bom saber
+
+- Testado no Mac. Windows e Linux ainda não foram testados.
+- O Claude confere o vídeo por quadros e medições, mas não escuta nem assiste como você. Veja o vídeo inteiro antes de publicar.
+- Saúde, dinheiro, direito e ciência pedem fonte. A skill cobra isso, e a responsabilidade final é de quem publica.
 
 ## Uso
 
 Use à vontade para criar seus vídeos, inclusive comerciais. Só não revenda nem redistribua a skill.
+
+Fontes, mapas e bibliotecas de terceiros têm licenças próprias, listadas em [CREDITOS.md](CREDITOS.md). Projeto independente, sem vínculo com Anthropic ou ElevenLabs.

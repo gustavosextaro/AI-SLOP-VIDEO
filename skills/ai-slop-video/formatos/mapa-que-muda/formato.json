@@ -1,0 +1,8 @@
+{
+  "titulo": "Mapa que muda",
+  "resumo": "Mergulho do globo até um lugar visto do espaço, com o ano enorme na tela e o território se transformando de uma data para outra",
+  "bomPara": "história, geografia, clima, migração, rotas, expansão de empresas, qualquer tema que mude no tempo e no espaço",
+  "superficie": "2D sobre imagem de satélite 1080×1920",
+  "falas": ["narrado", "sem-fala"],
+  "ritmo": { "palavrasPorSegundo": [2.4, 3.0], "trocaVisualSegundos": [1.5, 3] }
+}

@@ -1,0 +1,8 @@
+{
+  "titulo": "Esqueleto 2D",
+  "resumo": "base para copiar: vetores, texto, mapas e simulação em 1080×1920",
+  "bomPara": "infográfico, ranking, escala, mapa, bolinhas, corpo em corte",
+  "superficie": "2d",
+  "falas": ["narrado", "pouca-fala", "sem-fala"],
+  "ritmo": "2,9 a 3,2 palavras/s"
+}

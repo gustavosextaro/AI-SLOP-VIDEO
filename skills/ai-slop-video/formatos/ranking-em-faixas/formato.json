@@ -1,0 +1,8 @@
+{
+  "titulo": "Ranking em faixas",
+  "resumo": "Tabela de S a F preenchida item por item por uma capivara juíza, em cartum de traço tremido: piada, argumento, veredito e carimbo",
+  "bomPara": "ferramentas, hábitos, comidas, profissões, erros comuns, produtos e qualquer lista que dê discussão",
+  "superficie": "2D cartum 1080×1920",
+  "falas": ["narrado", "pouca-fala"],
+  "ritmo": { "palavrasPorSegundo": [3.2, 3.9], "trocaVisualSegundos": [0.8, 1.8] }
+}

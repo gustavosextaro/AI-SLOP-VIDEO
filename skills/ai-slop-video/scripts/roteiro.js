@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+/* Mede um roteiro antes de gastar crédito: palavras, duração prevista, caracteres e pontos que a voz costuma errar.
+   node roteiro.js PASTA|arquivo.txt [--ritmo 3.05] */
+const fs = require('fs'),
+  path = require('path'),
+  { av, opt, ajuda, morre, falhou, projeto, cmd, proximo } = require('./comum'),
+  { lerFalas } = require('../motor/tempo');
+if (!av[0]) ajuda(__filename);
+if (!fs.existsSync(av[0])) morre(`não achei ${av[0]}`);
+const pasta = fs.statSync(av[0]).isDirectory() ? av[0] : null,
+  modo = pasta ? projeto(pasta).fala : 'narrado',
+  bruto = fs.readFileSync(pasta ? path.join(pasta, 'roteiro.txt') : av[0], 'utf8').trim();
+if (!bruto && modo !== 'sem-fala') morre('roteiro.txt está vazio: escreva o texto falado nele e rode de novo');
+let falas = { roteiro: bruto };
+if (modo !== 'narrado')
+  try {
+    falas = lerFalas(bruto);
+  } catch (e) {
+    falhou(e);
+  }
+const enviado = Object.values(falas).join('\n'),
+  limpa = s => s.replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim(),
+  conta = s => limpa(s).split(' ').filter(w => /[\p{L}\p{N}]/u.test(w)).length,
+  fala = limpa(enviado),
+  n = conta(enviado),
+  r = +opt('--ritmo', 3.05),
+  s = x => (n / x).toFixed(0);
+if (modo === 'narrado')
+  console.log(`Palavras: ${n}
+Duração prevista: ${s(r)} s a ${r} palavras/s (faixa ${s(3.2)}–${s(2.9)} s) + ~1,2 s de final`);
+else {
+  console.log(`Modo ${modo}: a duração do vídeo vem de "tempo" em cena.js`);
+  for (const [k, v] of Object.entries(falas)) console.log(`  ${k}: ${conta(v)} palavras, cerca de ${(conta(v) / (modo === 'sem-fala' ? 2.8 : r)).toFixed(1)} s`);
+}
+if (modo !== 'sem-fala')
+  console.log(`Caracteres enviados à voz: ${enviado.length} (com direções entre colchetes)
+Gasto estimado: cerca de ${enviado.length} créditos se a voz/modelo cobrar 1 crédito por caractere. Confira o multiplicador da voz e o saldo antes de gerar.`);
+const al = [];
+if (modo === 'narrado' && n / 3.2 > 58.5)
+  al.push(`passa de 60 s: corte cerca de ${Math.ceil(n - 58 * 3.05)} palavras sem tirar informação, ou combine outro limite`);
+const num = fala.match(/\S*\d\S*/g);
+if (num && modo !== 'sem-fala') al.push(`escreva por extenso como deve ser falado: ${[...new Set(num)].join(', ')}`);
+const sig = fala.match(/\b[A-Z]{2,}\b/g);
+if (sig && modo !== 'sem-fala') al.push(`siglas: confirme se a voz deve soletrar ou ler: ${[...new Set(sig)].join(', ')}`);
+const lg = fala.split(/(?<=[.!?…])\s+/).filter(x => x.split(' ').length > 24);
+if (lg.length)
+  al.push(`frases longas demais para ouvir de uma vez: ${lg.map(x => '"' + x.split(' ').slice(0, 6).join(' ') + '..."').join('; ')}`);
+if (/https?:|[*_#]{1,}|\p{Extended_Pictographic}/u.test(fala)) al.push('há link, marcação ou emoji no texto');
+console.log(al.length ? 'Atenção:\n  - ' + al.join('\n  - ') : 'Sem alertas.');
+if (pasta) {
+  const d = path.resolve(pasta);
+  if (modo === 'sem-fala') proximo('este modo não usa voz. Escreva as cenas e veja os tempos com:', cmd('video.js', d, '--info'));
+  else
+    proximo(
+      'com voz: siga referencias/narracao.md e depois rode',
+      cmd('alinhar.js', d, '--audio', 'ARQUIVO'),
+      'para testar sem voz (substitui a narração e o alinhamento):',
+      cmd('teste-audio.js', d),
+    );
+}

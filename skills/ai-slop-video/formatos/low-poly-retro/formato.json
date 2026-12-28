@@ -1,0 +1,19 @@
+{
+  "titulo": "Low-poly retrô",
+  "resumo": "Mascote 3D de poucos polígonos, com cara de console dos anos 90, apresenta o assunto num pequeno diorama",
+  "bomPara": "curiosidades, humor leve, histórias curtas, séries com personagem fixo, explicações para todas as idades",
+  "superficie": "3D em software, 270×480 (4×)",
+  "falas": [
+    "narrado"
+  ],
+  "ritmo": {
+    "palavrasPorSegundo": [
+      2.9,
+      3.2
+    ],
+    "trocaVisualSegundos": [
+      1.5,
+      3
+    ]
+  }
+}

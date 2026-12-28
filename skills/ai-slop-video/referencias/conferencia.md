@@ -1,0 +1,43 @@
+# Conferência antes de entregar
+
+`conferir.js PASTA` mede o MP4 pronto. Qualquer `FALHOU` impede a entrega.
+
+| Item | Regra | Se falhar |
+|---|---|---|
+| formato | 1080×1920, H.264, yuv420p, 30 fps, AAC | renderize sem `--rapido` |
+| decodificação | nenhum erro no arquivo inteiro | renderize de novo; veja espaço em disco |
+| duração | igual à prevista, até o limite, sem cortar a fala | reveja roteiro ou `limite` |
+| volume | -16 LUFS ±1, pico real até -1 dBTP | confira se a voz original não está distorcida |
+| legendas = roteiro | mesmas palavras, mesma ordem | realinhe |
+| fala = roteiro | sem divergência grave pendente | a pessoa ouve e decide |
+| trechos parados | nada parado por 1 s ou mais, nem tela preta | dê vida à câmera, ao personagem ou ao fundo |
+| zona segura, sobreposição | nenhum texto fora ou em cima de outro, inclusive os que a cena escreve com `k.texto` | mova `x`/`y`, encurte ou, se for só cenário, use `k.decorativo` |
+| personagem cortado | aviso quando passa mais de 0,75 s pela metade na borda | abra a câmera ou tire-o inteiro do quadro |
+| exatidão da imagem | aviso até a tabela de `fontes.md` ser preenchida | faça a revisão abaixo |
+
+## Olhar os quadros
+Abra todas as folhas de `saida/conferencia/` (1 quadro por segundo, tirados do MP4) e a capa. Verifique um a um:
+- o que aparece é o que está sendo dito naquele segundo;
+- o objeto principal é reconhecível sem a legenda;
+- rótulo aponta para a coisa certa; nada importante coberto por título ou legenda;
+- nada cortado, preto, vazado, flutuando ou atravessando outro objeto;
+- textos com acento correto; mãos, olhos e partes do corpo no lugar;
+- nenhum elemento sobrou do exemplo do formato;
+
+Na dúvida, amplie: `--quadros "12.4,casca+0.2"`. Corrija, renderize e confira outra vez.
+
+## Revisão de exatidão
+O desenho também afirma coisas, e nenhum script percebe quando ele mente. Para cada cena que explica algo real, escreva em `fontes.md`, na tabela "Exatidão da imagem", o que a imagem diz **sem ler o texto** e compare com a fonte. Olhe um quadro ampliado e pergunte:
+
+- **Forma e partes:** quantas são, onde ficam, o que está ligado a quê?
+- **Direção e ordem:** o que aponta, entra, sai ou vem antes?
+- **Quantidade e proporção:** números, tamanhos e velocidades conferem? Se não, há `aviso: 'escala'`?
+- **Causa:** o que se move é mesmo o que provoca o efeito?
+- **O que falta:** alguma simplificação faz a pessoa concluir algo falso?
+
+**Caso real: moléculas do gelo.** A narração estava certa, mas o desenho mostrava hidrogênio encostado em hidrogênio. No gelo, cada molécula de água tem um oxigênio e dois hidrogênios, e **o hidrogênio aponta para o oxigênio da vizinha**. Entre dois oxigênios vizinhos há um só hidrogênio, preso a um deles. O conjunto forma anéis de seis moléculas com um vazio no meio, e é esse vazio que faz o gelo ocupar mais espaço. Para conferir: siga cada hidrogênio e veja onde ele termina. Se encontrar outro hidrogênio, ou dois entre o mesmo par, o desenho está errado.
+
+Não achou na fonte como a coisa é? Procure outra ou desenhe algo menos específico. Não invente o detalhe.
+
+## O que dizer
+Diga o que foi medido e o que não foi. A conferência não ouve o áudio: pronúncia, emoção e sotaque ficam para a pessoa. Margens dos aplicativos mudam: sugira ver a prévia no Instagram, TikTok ou YouTube antes de publicar, e usar `"zona": "anuncio"` em peças pagas.

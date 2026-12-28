@@ -1,0 +1,2 @@
+pergunta: Quantas capivaras até o espaço?
+conclusao: São 166.667 capivaras empilhadas.

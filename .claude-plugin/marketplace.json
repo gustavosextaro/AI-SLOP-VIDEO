@@ -1,0 +1,14 @@
+{
+  "name": "ai-slop-video",
+  "description": "Skill para criar vídeos verticais a partir de um tema ou roteiro.",
+  "owner": {
+    "name": "gustavosextaro"
+  },
+  "plugins": [
+    {
+      "name": "ai-slop-video",
+      "source": "./",
+      "description": "Vídeos para Reels, TikTok e Shorts em 10 modelos, feitos só com código."
+    }
+  ]
+}

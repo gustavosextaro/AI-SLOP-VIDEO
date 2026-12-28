@@ -1,0 +1,8 @@
+{
+  "titulo": "Infográfico animado",
+  "resumo": "Ilustração vetorial chapada e saturada em que cada frase vira um objeto com vida, um número gigante ou uma comparação em movimento",
+  "bomPara": "ciência, finanças, consumo, produto, processos, dados e curiosidades com números",
+  "superficie": "2D vetorial 1080×1920",
+  "falas": ["narrado", "pouca-fala", "sem-fala"],
+  "ritmo": { "palavrasPorSegundo": [2.8, 3.4], "trocaVisualSegundos": [0.8, 2.5] }
+}

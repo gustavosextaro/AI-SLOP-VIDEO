@@ -1,0 +1,54 @@
+# Narração
+
+Só para `narrado` e `pouca-fala`. Rode `preparar.js --voz` antes: ele confere a transcrição, que os vídeos sem fala não usam. Para montar as cenas antes de gastar, `teste-audio.js PASTA` substitui esta página inteira.
+
+**Palavras que aparecem aqui**
+
+| Termo | Em uma linha |
+|---|---|
+| crédito | a moeda da ElevenLabs; cada texto falado gasta alguns |
+| modelo | a versão da inteligência que fala; muda o som e o preço |
+| `stability` (estabilidade) | baixa: voz mais expressiva e variável; alta: mais uniforme |
+| `style` (estilo) | quanto exagera o jeito da voz; muito alto soa forçado |
+| `speed` (velocidade) | 1 é o normal; 1,1 fala 10% mais rápido |
+| transcrição | o computador ouve o áudio e escreve o que entendeu, para comparar com o roteiro |
+| alinhamento | saber em que instante cada palavra é dita; é o que move legenda e cena |
+| `--atempo` | acelera o áudio pronto sem mudar o tom; 1.04 = 4% |
+| `--silencio` | maior pausa permitida, em segundos |
+| LUFS | medida de volume percebido; a skill ajusta sozinha para -16 |
+
+## Antes de gerar
+1. Rode `scripts/roteiro.js` e resolva os alertas (números, siglas, frases longas).
+2. **Diga o gasto estimado e o saldo**, se a ferramenta mostrar. Como ordem de grandeza, cerca de 1 crédito por caractere; vozes da biblioteca podem ter multiplicador e modelos podem cobrar diferente. Vale o número que a ferramenta informar.
+3. Se o uso for comercial, avise sobre o plano ([direitos de uso](conexao-elevenlabs.md#direitos-de-uso)).
+4. Faça **uma** geração. Qualquer nova tentativa, mesmo por erro, precisa do sim da pessoa. Se a ferramenta gerar várias opções por padrão, peça só uma.
+
+Se a pessoa já autorizou voz e gasto no pedido, não pergunte de novo: informe e gere.
+
+## Voz
+- Nativa do idioma **e da região** do roteiro. Para o Brasil, filtre por português do Brasil; voz estrangeira multilíngue costuma trazer sotaque.
+- Combine com o guia do formato (energia, idade, tom). Ofereça 2 ou 3 nomes com uma linha de descrição, ou escolha uma e avise.
+- Registre em `audio/origem.json`: serviço, voz, modelo, configurações e créditos. Não grave dado da conta.
+
+## Direção
+Alvo: conversa animada, não locução de comercial. Cerca de 2,9 a 3,2 palavras por segundo em português; velocidade dita junto da emoção.
+- Modelos que aceitam direção entre colchetes (v3 e v4): uma no começo e uma a cada virada, em inglês. Ex.: `[curious] [speaking quickly]`, `[surprised]`, `[warmly]`. Eles não aceitam a marca `<break>`; use pontuação.
+- Modelos sem colchetes: use `speed` até 1,2 (aceita de 0,7 a 1,2; extremos pioram a qualidade), `stability` perto de 0,3 a 0,5 e um pouco de `style`.
+- Peça MP3 ou WAV de boa qualidade e salve o original em `audio/`.
+- Guia oficial: https://elevenlabs.io/docs/best-practices/prompting
+
+## Depois de gerar
+1. Lenta ou com pausas longas? Não gere de novo. Aperte os silêncios:
+   `editar-voz.js original.mp3 PASTA/audio/editada.wav --silencio 0.35 --borda 0.12 --atempo 1.04`
+   A fala não é cortada e a velocidade vai no máximo a 1,06.
+2. `alinhar.js PASTA --audio PASTA/audio/editada.wav`. O whisper.cpp transcreve sem ver o roteiro, então serve de conferência independente. A medição é local e não gasta crédito.
+3. Divergências marcadas como `REVISAR`: diga o instante e o trecho. "Mantenha" ouvido como "mantém" costuma ser erro da transcrição, mas só quem ouve confirma. Com o sim da pessoa: `--aceitar "motivo"`.
+4. Se a ferramenta devolver tempos por palavra ou por caractere, dá para usar com `--palavras tempos.json`.
+
+Não descreva timbre, emoção ou sotaque como se tivesse ouvido. Você só tem medidas e transcrição.
+
+## No modo `pouca-fala`
+Junte as frases, na ordem do arquivo, num único pedido, com uma pausa clara entre elas (ponto final e linha nova), sem os nomes. Uma geração só, e a voz sai igual em todas. Depois, `alinhar.js PASTA --audio arquivo` acha e separa cada frase. Se vier um áudio por frase: `alinhar.js PASTA --fala pergunta --audio pergunta.mp3`, uma vez para cada.
+
+## Áudio da pessoa
+Aceite MP3, WAV, M4A, OGG ou FLAC. O texto de `roteiro.txt` tem de ser o que ela falou; se ela improvisou, ajuste o roteiro, não a fala. Voz clonada de outra pessoa exige autorização dela.

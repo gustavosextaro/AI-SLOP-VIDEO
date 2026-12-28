@@ -1,0 +1,8 @@
+{
+  "titulo": "Esqueleto 3D liso",
+  "resumo": "base para copiar: 3D com luz de estúdio e texto vetorial por cima",
+  "bomPara": "objetos, materiais, bonecos, testes de 0 a 100%",
+  "superficie": "3d-liso",
+  "falas": ["pouca-fala", "sem-fala", "narrado"],
+  "ritmo": "até 1,5 palavra/s nos modos com pouca fala"
+}

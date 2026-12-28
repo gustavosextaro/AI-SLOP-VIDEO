@@ -1,0 +1,20 @@
+{
+  "titulo": "Pixel explicativo",
+  "resumo": "Pixel art detalhado que mergulha dentro das coisas e mostra, passo a passo, como algo funciona",
+  "bomPara": "ciência, corpo humano, natureza, máquinas, comida, processos invisíveis",
+  "superficie": "pixel 270×480 (4×)",
+  "falas": [
+    "narrado",
+    "sem-fala"
+  ],
+  "ritmo": {
+    "palavrasPorSegundo": [
+      2.9,
+      3.2
+    ],
+    "trocaVisualSegundos": [
+      1,
+      2.5
+    ]
+  }
+}

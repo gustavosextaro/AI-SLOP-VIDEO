@@ -1,0 +1,11 @@
+node_modules/
+_testes/
+videos/
+saida/
+.DS_Store
+*.mp4
+*.wav
+*.mp3
+*.m4a
+*.bin
+.env*

@@ -1,0 +1,286 @@
+#!/usr/bin/env node
+/* Importa a narração e mede o tempo de cada palavra, conferindo a fala contra roteiro.txt.
+   node alinhar.js PASTA --audio voz.mp3 [--modelo small]        transcreve no próprio computador com whisper.cpp
+   node alinhar.js PASTA --audio voz.mp3 --palavras tempos.json  usa tempos prontos ({words:[{text,start,end}]}
+                                                                 ou o alinhamento por caractere da ElevenLabs)
+   No modo pouca-fala, um áudio com todas as falas na ordem do roteiro é separado sozinho; para trocar só uma,
+   use --fala NOME.
+   node alinhar.js PASTA --aceitar "motivo"   registra que a pessoa ouviu as divergências e aprovou
+   Saída: áudio em 48 kHz, audio/alinhamento.json e audio/fidelidade.json. Código 2 = precisa de revisão. */
+const fs = require('fs'),
+  path = require('path'),
+  os = require('os'),
+  { av, opt, ajuda, morre, falhou, sh, dur, projeto, cmd, proximo, MODELOS, whisper } = require('./comum'),
+  { normalizar } = require('../motor/util'),
+  { limparPalavras, lerFalas, separar } = require('../motor/tempo');
+if (!av[0]) ajuda(__filename);
+const P = f => path.join(av[0], f),
+  FID = P('audio/fidelidade.json'),
+  { fala: modo, idioma = 'pt-BR' } = projeto(av[0]),
+  depois = () =>
+    proximo('veja os tempos, reescreva cena.js e confira os quadros:', cmd('video.js', path.resolve(av[0]), '--info'), cmd('video.js', path.resolve(av[0]), '--folha'));
+if (modo === 'sem-fala') morre('este projeto é sem fala: não há áudio para alinhar. Vá direto para video.js');
+if (opt('--aceitar') && !opt('--audio')) {
+  if (!fs.existsSync(FID)) morre('ainda não há alinhamento para aceitar: rode com --audio primeiro');
+  const f = JSON.parse(fs.readFileSync(FID));
+  f.aceito = opt('--aceitar');
+  fs.writeFileSync(FID, JSON.stringify(f, null, 1));
+  console.log('Revisão registrada.');
+  depois();
+  process.exit();
+}
+if (!opt('--audio')) ajuda(__filename);
+const audio = path.resolve(opt('--audio'));
+if (!fs.existsSync(audio)) morre('não achei ' + audio);
+/* trechos: [nome, palavras]. No modo narrado há um só */
+let trechos = [['voz', separar(fs.readFileSync(P('roteiro.txt'), 'utf8'))]];
+if (modo === 'pouca-fala') {
+  let F;
+  try {
+    F = lerFalas(fs.readFileSync(P('roteiro.txt'), 'utf8'));
+  } catch (e) {
+    falhou(e);
+  }
+  const so = opt('--fala');
+  if (so && !F[so]) morre(`a fala "${so}" não está em roteiro.txt. Falas: ${Object.keys(F).join(', ')}`);
+  trechos = Object.entries(F)
+    .filter(([k]) => !so || k === so)
+    .map(([k, s]) => [k, separar(s)]);
+}
+const esperado = trechos.flatMap(t => t[1]);
+if (!esperado.length) morre('roteiro.txt está vazio');
+fs.mkdirSync(P('audio'), { recursive: true });
+const VOZ = modo === 'narrado' ? P('audio/voz.wav') : path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'falas-')), 'voz.wav');
+if (audio !== path.resolve(VOZ)) sh('ffmpeg', ['-v', 'error', '-nostdin', '-y', '-i', audio, '-ar', '48000', '-ac', '1', VOZ]);
+const total = dur(VOZ);
+let ouvido;
+if (opt('--palavras')) {
+  const j = JSON.parse(fs.readFileSync(opt('--palavras'))),
+    a = j.alignment || j;
+  if (a.characters) {
+    const cs = a.characters,
+      s = a.character_start_times_seconds,
+      e = a.character_end_times_seconds,
+      w = [];
+    let k = null;
+    cs.forEach((c, i) => {
+      if (/\s/.test(c)) k = null;
+      else {
+        if (!k) w.push((k = { text: '', start: s[i], end: e[i] }));
+        k.text += c;
+        k.end = e[i];
+      }
+    });
+    ouvido = limparPalavras(w);
+  } else ouvido = limparPalavras(j);
+} else {
+  const cli = whisper();
+  if (!cli) morre(`whisper.cpp não encontrado. Rode: ${cmd('preparar.js', '--voz')}`);
+  const pedido = opt('--modelo', 'small'),
+    m = [pedido, 'small', 'base'].find(x => fs.existsSync(path.join(MODELOS, `ggml-${x}.bin`)));
+  if (!m) morre(`falta o modelo de transcrição. Rode: ${cmd('preparar.js', '--baixar-modelo', 'small')}`);
+  if (m !== pedido) console.log(`Aviso: usando o modelo ${m}`);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'alinhar-')),
+    w16 = path.join(tmp, 'v.wav');
+  sh('ffmpeg', [
+    '-v',
+    'error',
+    '-nostdin',
+    '-y',
+    '-i',
+    VOZ,
+    '-ar',
+    '16000',
+    '-ac',
+    '1',
+    '-c:a',
+    'pcm_s16le',
+    w16,
+  ]);
+  console.log(`Transcrevendo ${total.toFixed(1)} s (${m})...`);
+  // sem mostrar o roteiro ao modelo: assim a transcrição é uma conferência independente
+  sh(cli, [
+    '-m',
+    path.join(MODELOS, `ggml-${m}.bin`),
+    '-f',
+    w16,
+    '-l',
+    idioma.slice(0, 2),
+    '-t',
+    String(Math.max(2, Math.min(4, os.cpus().length - 2))),
+    '-bs',
+    '5',
+    '-dtw',
+    m,
+    '-nfa',
+    '-ml',
+    '1',
+    '-sow',
+    '-oj',
+    '-of',
+    path.join(tmp, 't'),
+  ]);
+  ouvido = JSON.parse(fs.readFileSync(path.join(tmp, 't.json')))
+    .transcription.map(s => ({ text: s.text.trim(), start: s.offsets.from / 1000, end: s.offsets.to / 1000 }))
+    .filter(s => /[\p{L}\p{N}]/u.test(s.text));
+  fs.rmSync(tmp, { recursive: true });
+}
+// alinhamento global (custo mínimo) entre o texto esperado e o ouvido
+const dist = (a, b) => {
+  const d = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    let p = d[0];
+    d[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const q = d[j];
+      d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] !== b[j - 1]));
+      p = q;
+    }
+  }
+  return d[b.length] / Math.max(a.length, b.length, 1);
+};
+const E = esperado.map(normalizar),
+  O = ouvido.map(w => normalizar(w.text)),
+  n = E.length,
+  m = O.length,
+  C = Array.from({ length: n + 1 }, () => new Float64Array(m + 1));
+for (let i = n; i >= 0; i--)
+  for (let j = m; j >= 0; j--) {
+    if (i === n && j === m) continue;
+    let c = 1e9;
+    if (i < n) c = Math.min(c, C[i + 1][j] + 0.8);
+    if (j < m) c = Math.min(c, C[i][j + 1] + 0.8);
+    if (i < n && j < m) c = Math.min(c, C[i + 1][j + 1] + dist(E[i], O[j]) * 1.3);
+    C[i][j] = c;
+  }
+const tempo = Array(n).fill(null),
+  div = [];
+{
+  let i = 0,
+    j = 0,
+    bloco = null;
+  const fecha = () => {
+    if (!bloco) return;
+    const { e, o } = bloco;
+    bloco = null;
+    const te = e.map(x => esperado[x]).join(' '),
+      to = o.map(x => ouvido[x].text).join(' ');
+    const num = /\d/.test(to) || /\d/.test(te),
+      junto = dist(e.map(x => E[x]).join(''), o.map(x => O[x]).join(''));
+    if (o.length && e.length) {
+      const a = ouvido[o[0]].start,
+        b = ouvido[o.at(-1)].end,
+        tot = e.reduce((s, x) => s + E[x].length + 1, 0);
+      let t = a;
+      for (const x of e) {
+        const d = ((b - a) * (E[x].length + 1)) / tot;
+        tempo[x] = [t, t + d];
+        t += d;
+      }
+    }
+    div.push({
+      esperado: te,
+      ouvido: to,
+      em: o.length ? ouvido[o[0]].start : null,
+      tipo: num
+        ? 'número escrito de outro jeito (confira)'
+        : !o.length
+          ? 'possível omissão'
+          : !e.length
+            ? 'possível acréscimo'
+            : junto <= 0.34
+              ? 'provável grafia da transcrição'
+              : 'possível troca',
+      grave: !num && junto > 0.34,
+    });
+  };
+  const abre = () => bloco || (bloco = { e: [], o: [] });
+  while (i < n || j < m) {
+    if (i < n && j < m && E[i] === O[j] && Math.abs(C[i][j] - C[i + 1][j + 1]) < 1e-9) {
+      fecha();
+      tempo[i] = [ouvido[j].start, ouvido[j].end];
+      i++;
+      j++;
+    } else if (i < n && j < m && Math.abs(C[i][j] - C[i + 1][j + 1] - dist(E[i], O[j]) * 1.3) < 1e-9) {
+      abre().e.push(i++);
+      bloco.o.push(j++);
+    } else if (i < n && Math.abs(C[i][j] - C[i + 1][j] - 0.8) < 1e-9) abre().e.push(i++);
+    else abre().o.push(j++);
+  }
+  fecha();
+}
+for (let i = 0; i < n; i++)
+  if (!tempo[i]) {
+    let j = i;
+    while (j < n && !tempo[j]) j++;
+    const a = i ? tempo[i - 1][1] : 0,
+      b = j < n ? tempo[j][0] : total,
+      d = Math.max(0.02, (b - a) / (j - i));
+    for (let q = i; q < j; q++) tempo[q] = [a + d * (q - i), a + d * (q - i + 1)];
+  }
+for (let i = 0; i < n; i++) {
+  if (i && tempo[i][0] < tempo[i - 1][0] + 0.02) tempo[i][0] = tempo[i - 1][0] + 0.02;
+  if (tempo[i][1] < tempo[i][0] + 0.04)
+    tempo[i][1] = Math.min(i + 1 < n ? Math.max(tempo[i + 1][0], tempo[i][0] + 0.04) : total, tempo[i][0] + 0.12);
+}
+const words = esperado.map((text, i) => ({
+  text,
+  type: 'word',
+  start: +tempo[i][0].toFixed(3),
+  end: +Math.max(tempo[i][0] + 0.02, tempo[i][1]).toFixed(3),
+}));
+limparPalavras(words);
+const graves = div.filter(d => d.grave),
+  fala = words.at(-1).end - words[0].start,
+  fid = {
+    fonte: opt('--palavras') ? 'tempos fornecidos' : 'whisper.cpp local, sem ver o roteiro',
+    palavras: n,
+    ouvidas: m,
+    divergencias: div,
+    revisar: graves.length > 0,
+    aceito: opt('--aceitar'),
+    aviso: 'Comparação automática. Ninguém ouviu o áudio.',
+  };
+if (modo === 'narrado')
+  fs.writeFileSync(P('audio/alinhamento.json'), JSON.stringify({ words, spoken_duration_secs: words.at(-1).end }, null, 1));
+else {
+  /* corta o áudio no meio do silêncio entre uma fala e outra; os tempos passam a contar do início de cada corte */
+  const F = P('audio/alinhamento.json'),
+    velho = fs.existsSync(F) ? JSON.parse(fs.readFileSync(F)) : {},
+    J = { falas: velho.falas && !velho.teste ? velho.falas : {} };
+  let i = 0;
+  trechos.forEach(([nome, ps]) => {
+    const ws = words.slice(i, i + ps.length),
+      antes = words[i - 1],
+      seg = words[i + ps.length],
+      a = Math.max(0, antes ? (antes.end + ws[0].start) / 2 : ws[0].start - 0.12, ws[0].start - 0.12),
+      b = Math.min(total, seg ? (seg.start + ws.at(-1).end) / 2 : total, ws.at(-1).end + 0.35);
+    i += ps.length;
+    sh('ffmpeg', ['-v', 'error', '-nostdin', '-y', '-i', VOZ, '-ss', a.toFixed(3), '-to', b.toFixed(3), '-ar', '48000', '-ac', '1', P(`audio/fala-${nome}.wav`)]);
+    J.falas[nome] = {
+      arquivo: `fala-${nome}.wav`,
+      words: ws.map(w => ({ ...w, start: +(w.start - a).toFixed(3), end: +(w.end - a).toFixed(3) })),
+    };
+    console.log(`  fala ${nome}: ${(b - a).toFixed(2)} s`);
+  });
+  fs.writeFileSync(F, JSON.stringify(J, null, 1));
+  fs.rmSync(path.dirname(VOZ), { recursive: true, force: true });
+  // trocar uma fala não apaga a revisão das outras
+  const v = fs.existsSync(FID) ? JSON.parse(fs.readFileSync(FID)) : {};
+  const partes = { ...(v.partes || {}), [opt('--fala') || 'todas']: { palavras: n, divergencias: div, revisar: fid.revisar } };
+  if (!opt('--fala')) for (const k in partes) if (k !== 'todas') delete partes[k];
+  fid.partes = partes;
+  fid.divergencias = Object.values(partes).flatMap(p => p.divergencias);
+  fid.revisar = Object.values(partes).some(p => p.revisar);
+}
+fs.writeFileSync(FID, JSON.stringify(fid, null, 1));
+console.log(`${n} palavras alinhadas, ${(n / fala).toFixed(2)} palavras/s, fala até ${words.at(-1).end.toFixed(2)} s`);
+for (const d of div)
+  console.log(
+    `  ${d.grave ? 'REVISAR' : 'ok     '} ${d.em === null ? '' : d.em.toFixed(2) + ' s '}"${d.esperado}" → "${d.ouvido}" (${d.tipo})`,
+  );
+if (!div.length) console.log('  Transcrição idêntica ao roteiro.');
+if (graves.length && !fid.aceito) {
+  proximo('peça para a pessoa ouvir os pontos marcados REVISAR. Se estiverem certos:', cmd('alinhar.js', path.resolve(av[0]), '--aceitar', 'motivo'));
+  process.exitCode = 2;
+} else depois();

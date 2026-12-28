@@ -1,0 +1,8 @@
+{
+  "titulo": "Esqueleto de pixels",
+  "resumo": "base para copiar: pixel art 270×480, com ou sem 3D de poucos polígonos",
+  "bomPara": "jogos antigos, contos em pixel art, dioramas",
+  "superficie": "pixel",
+  "falas": ["narrado", "pouca-fala", "sem-fala"],
+  "ritmo": "2,9 a 3,2 palavras/s"
+}

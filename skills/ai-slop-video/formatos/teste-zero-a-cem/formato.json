@@ -1,0 +1,11 @@
+{
+  "titulo": "Teste de zero a cem",
+  "resumo": "A mesma cena repetida em 4 a 6 rodadas com um único parâmetro subindo de 0% a 100%, com corpo mole calculado e bola de aço",
+  "bomPara": "física, materiais, comida, textura, qualidade, qualquer \"quanto mais X\"",
+  "superficie": "3d",
+  "falas": [
+    "sem-fala",
+    "pouca-fala"
+  ],
+  "ritmo": "rodadas iguais de 3 a 5 s; câmera fixa; a última é a mais estranha"
+}

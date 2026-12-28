@@ -1,0 +1,8 @@
+{
+  "titulo": "Dias no corpo",
+  "resumo": "Viagem por dentro do corpo com o tempo sempre na tela: garganta, sangue, órgãos em corte e o que muda em minutos, horas e dias",
+  "bomPara": "saúde explicada com fonte, hábitos, sono, exercício, água, café, o que acontece quando você para ou começa algo",
+  "superficie": "2D orgânico 1080×1920",
+  "falas": ["narrado"],
+  "ritmo": { "palavrasPorSegundo": [2.8, 3.7], "trocaVisualSegundos": [1.2, 2.5] }
+}
