@@ -55,4 +55,12 @@ async function varrer(V, passo = 0.2) {
   if (ini !== null && V.D - ini > 0.75) cortado.push([ini, V.D]);
   return { fora, sobre, cortado, decorativos };
 }
-module.exports = { revisar, varrer, visivel };
+/* textos da tela que somem antes de dar tempo de ler: 0,5 s para achar o texto e 0,3 s por palavra */
+const leitura = s => 0.5 + 0.3 * String(s).split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+const corridos = V =>
+  V.cenas.flatMap(c =>
+    [['título', c.T], ['rótulo', c.R], ['aviso', c.V]].flatMap(([tipo, L]) =>
+      L.map(x => ({ tipo, texto: [x.texto, x.sub].filter(Boolean).join(' '), t: x.a, dura: x.b - x.a })).filter(x => x.dura < leitura(x.texto) - 0.05),
+    ),
+  );
+module.exports = { corridos, leitura, revisar, varrer, visivel };

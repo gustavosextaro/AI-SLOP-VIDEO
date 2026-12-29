@@ -20,6 +20,7 @@ O passo a passo de crítica e aprovação está em [critica.md](critica.md). Aqu
 | cor reservada | a cor de `reservas` não aparece antes da hora | o aviso dá o instante e o lugar. Copie o tom de um quadro pronto: cor que nunca aparece vira aviso |
 | quadros repetíveis | refeitos fora de ordem, saem iguais | tire valor acumulado; tudo sai de `c.t` |
 | zona segura, sobreposição | nenhum texto fora ou em cima de outro, inclusive os que a cena escreve com `k.texto` | mova `x`/`y`, encurte ou, se for só cenário, use `k.decorativo` |
+| tempo de leitura | aviso quando título, rótulo ou aviso some antes de 0,5 s mais 0,3 s por palavra | encurte o texto, ou deixe-o entrar antes ou sair depois |
 | personagem cortado | aviso quando passa mais de 0,75 s pela metade na borda | abra a câmera ou tire-o inteiro do quadro |
 | exatidão da imagem | aviso até a tabela de `fontes.md` ser preenchida | faça a revisão abaixo |
 
