@@ -46,3 +46,5 @@ lia.quadro(c.t, { pose: 'neutro', para: 'susto', u: 0.6, rosto: 'feliz', rostoPa
 - **rosto:** `neutro feliz triste choro medo susto bravo desconfiado esperto determinado dormindo`; ou números: `{ abre, pupila, sob, bravo, boca, fala, larga, cora, lagrima, dentes, torta }`.
 - **olho:** `bola ponto oval`. `material: (cor, parte) => ...` troca o acabamento (massinha, madeira, metal).
 - **peças para prender coisas:** `lia.partes` tem `grupo quadril tronco cabeca` e, de cada lado (E, D), `ombro cotovelo mao perna joelho`; ponha chapéu, bolsa ou objeto na mão com `.add(malha)`.
+
+**Os valores padrão fazem sempre o mesmo boneco.** Em cada vídeo, decida um elenco com proporção própria (cabeça enorme e pernas de palito? corpo de sino sem pescoço? gigante de cabeça minúscula?), troque `material`, olho e roupa com `extras`, e veja se a silhueta em preto seria reconhecida. Vídeos seguidos com o mesmo tipo de boneco parecem o mesmo vídeo.
