@@ -40,6 +40,7 @@ async function varrer(V, passo = 0.2) {
     ini = null;
   for (let t = 0.05; t < V.D; t += passo) {
     await V.frame(t);
+    V.sup.bytes(); // conclui o desenho: sem isto, os quadros ficam na fila e a memória só cresce
     const r = revisar(V.caixas, V.zona);
     r.fora.forEach(k => fora.has(k) || fora.set(k, t));
     r.sobre.forEach(k => sobre.has(k) || sobre.set(k, t));
