@@ -208,8 +208,8 @@ gl_FragColor=vec4(c,1.);}` }));
     funil: [[0, 0], [0.4, 0.03], [0.55, 0.2], [0.8, 0.55], [1.04, 0.82], [0.7, 0.97], [0, 1]],
     palito: [[0, 0], [0.4, 0.03], [0.46, 0.25], [0.44, 0.7], [0.34, 0.95], [0, 1]],
   };
-  const torno = (p, alt, raio, seg = 28) => { const c = new THREE.SplineCurve(p.map(([r, y]) => new THREE.Vector2(r * raio, y * alt))); const L = c.getPoints(24); L.forEach(q => (q.x = Math.max(0, q.x))); return new THREE.LatheGeometry(L, seg); };
-  const caps = (r, h, q = 1) => { const g = new THREE.CapsuleGeometry(r, h, Math.round(6 * q), Math.round(14 * q)); g.translate(0, -h / 2, 0); return g; };
+  const torno = (p, alt, raio, seg = 48) => { const c = new THREE.SplineCurve(p.map(([r, y]) => new THREE.Vector2(r * raio, y * alt))); const L = c.getPoints(24); L.forEach(q => (q.x = Math.max(0, q.x))); return new THREE.LatheGeometry(L, seg); };
+  const caps = (r, h, q = 1) => { const g = new THREE.CapsuleGeometry(r, h, Math.round(9 * q), Math.round(24 * q)); g.translate(0, -h / 2, 0); return g; };
   /* graus. braco: [para a frente, para o lado, cotovelo] · perna: [para a frente, para o lado, joelho] · tronco e cabeca: [para a frente, para o lado, giro] · y: sobe ou desce (1 = altura do boneco) */
   const POSES = {
     neutro: { bE: [4, 10, 14], bD: [4, 10, 14], pE: [0, 3, 0], pD: [0, 3, 0], tronco: [0, 0, 0], cabeca: [0, 0, 0], y: 0 },
@@ -419,8 +419,8 @@ gl_FragColor=vec4(c,1.);}` }));
         olhos: () => G1([-1, 1].map(s => [esf(0.02, 8, 6), '#17100e', [s * 0.062, 0.72, 0.166]])),
         cabelo: () => G1([[new THREE.SphereGeometry(rc * 1.08, 14, 9, 0, 7, 0, 1.3), null, [0, 0.7, -0.008], [-20, 0, 0]]]),
         ...Object.fromEntries([...new Set(chapeus)].filter(c => c !== 'nada').map(c => ['chapeu_' + c, () => G1(CHAPEUS[c](rc).map(p => [p[0], null, [p[2][0], p[2][1] + 0.7, p[2][2]], p[3], p[4]]))])),
-        bracoE: () => G1([[caps(0.042, 0.2, 0.6), null, [0, 0, 0]]]),
-        bracoD: () => G1([[caps(0.042, 0.2, 0.6), null, [0, 0, 0]]]),
+        bracoE: () => G1([[caps(0.042, 0.2, 0.36), null, [0, 0, 0]]]),
+        bracoD: () => G1([[caps(0.042, 0.2, 0.36), null, [0, 0, 0]]]),
         maos: () => G1([[esf(0.052, 10, 8), null, [0, -0.25, 0]]]),
       },
       malhas = {}, gente = [], m = new THREE.Matrix4(), m2 = new THREE.Matrix4(), q = new THREE.Quaternion(), eu = new THREE.Euler(), z0 = new THREE.Matrix4().makeScale(0, 0, 0), grupo = new THREE.Group(),

@@ -136,7 +136,7 @@ module.exports = async function render(pasta) {
       console.log(`Renderizando ${Nq} quadros${B > 1 ? ` × ${B} de borrão` : ''} em ${J} página(s) do navegador...`);
       const ff = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(30 * B), '-i', 'pipe:0', '-vf',
         `${B > 1 ? `tmix=frames=${B},select='eq(mod(n\\,${B})\\,${B - 1})',setpts=N/30/TB,` : ''}scale=${rapido ? '540:960' : '1080:1920'}:flags=lanczos:in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p`,
-        '-r', '30', '-c:v', 'libx264', '-preset', rapido ? 'ultrafast' : 'medium', '-crf', '17', '-aq-mode', '3', '-maxrate', '24M', '-bufsize', '48M', '-threads', String(Math.max(2, Math.floor(os.cpus().length / 2))), '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', mudo], { stdio: ['pipe', 'inherit', 'inherit'] });
+        '-r', '30', '-c:v', 'libx264', '-preset', rapido ? 'ultrafast' : 'medium', '-crf', '18', '-aq-mode', '3', '-maxrate', '14M', '-bufsize', '28M', '-threads', String(Math.max(2, Math.floor(os.cpus().length / 2))), '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', mudo], { stdio: ['pipe', 'inherit', 'inherit'] });
       const fim = once(ff, 'close'), total = Nq * B, prontos = new Map();
       let prox = 0, escrito = 0, erro = null, ult = Date.now();
       ff.on('error', e => (erro = e));
