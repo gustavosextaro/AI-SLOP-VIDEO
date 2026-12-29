@@ -19,7 +19,7 @@ const x = 200, y = 200;
 
 ## Contexto do quadro: `c`
 
-Valores prontos: `c.t` (segundo do vídeo), `c.tl` (segundos desde o início da cena), `c.p` (0 a 1 ao longo da cena), `c.D` (duração do vídeo), `c.capa` (verdadeiro ao gerar a capa), `c.falando` (há voz agora), `c.legenda` (há legenda na tela agora, com ou sem voz), `c.cena` (a cena atual), `c.sim.NOME` (estado da simulação neste instante).
+Valores prontos: `c.t` (segundo do vídeo), `c.tl` (segundos desde o início da cena), `c.p` (0 a 1 ao longo da cena), `c.D` (duração do vídeo), `c.capa` (verdadeiro ao gerar a capa), `c.falando` (há voz agora), `c.legenda` (há legenda na tela agora, com ou sem voz), `c.fala` (forma da boca para a sílaba de agora: `{ abre, largo }`; `abre` de 0 a 1 e `largo` de -1, bico de "u", a 1, "i"; funciona com voz e com a frase escrita do modo `sem-fala`), `c.cena` (a cena atual), `c.sim.NOME` (estado da simulação neste instante).
 
 ### `c.em(ref)` → segundos
 Transforma uma referência em segundos.
@@ -241,7 +241,7 @@ const D = motor.criar3dLiso(motor.criarTela2d(), { escala: 0.5 });
 ```
 
 ### `motor.editorial2d(S, o)` → peças
-Título, rótulo, aviso, legenda e capa prontos para a tela 2D. `o` = `{ cor: { tinta, papel, forte, apoio }, fonte: { titulo, texto }, titulo: 'placa' | 'limpo', legenda: 'placa' | 'contorno' | 'nenhuma', tam: { titulo, sub, legenda, rotulo }, avisoY }`. `avisoY` é a altura do aviso: aponte para um lugar que o formato deixe livre (padrão: logo abaixo do título e do subtítulo). Use em `formato.js`: `return { ...base, kit }`.
+Título, rótulo, aviso, legenda e capa prontos para a tela 2D. `o` = `{ cor: { tinta, papel, forte, apoio, sub }, fonte: { titulo, texto }, titulo: 'placa' | 'limpo', legenda: 'placa' | 'contorno' | 'nenhuma', tam: { titulo, sub, legenda, rotulo }, avisoY }`. `avisoY` é a altura do aviso: aponte para um lugar que o formato deixe livre (padrão: logo abaixo do título e do subtítulo). Use em `formato.js`: `return { ...base, kit }`.
 ```js
 const base = motor.editorial2d(motor.criarTela2d(), { titulo: 'limpo', legenda: 'contorno' });
 ```

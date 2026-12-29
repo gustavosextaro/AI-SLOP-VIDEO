@@ -78,7 +78,9 @@ A cena vai de `de` até a próxima; a primeira começa em 0. `entra`: `corte`, `
 `desenhar` pode ser `async`, para clipes de vídeo da pessoa.
 
 ## Som
-Efeitos: `whoosh pop tique sino estalo impacto explosao subida tremor bolhas chiado agua mola queda passo erro acerto alerta escrita`. Opções: `f` (tom em Hz), `dur` ou `ate`, `g` (volume, 1 = normal). Trilhas: `curiosa aventura alegre calma tensa nenhuma`, ou `{ bpm, prog, timbre }`. Tudo é criado por código. Com narração, fica bem abaixo da voz; com pouca fala, um pouco abaixo; sem fala, ocupa o volume todo. Um efeito por acontecimento visível; não encha todos os segundos.
+Efeitos: `whoosh pop tique sino estalo impacto explosao subida tremor bolhas chiado agua mola queda passo erro acerto alerta escrita silaba`. Opções: `f` (tom em Hz), `dur` ou `ate`, `g` (volume, 1 = normal). Trilhas: `curiosa aventura alegre calma tensa nenhuma`, ou `{ bpm, prog, timbre }`. Tudo é criado por código. Com narração, fica bem abaixo da voz; com pouca fala, um pouco abaixo; sem fala, ocupa o volume todo. Um efeito por acontecimento visível; não encha todos os segundos.
+
+**Personagem que "fala" sem voz gravada:** `balbucio: true` (ou `{ tom: 175, g: 1 }`, em Hz e volume) na descrição do vídeo toca uma sílaba inventada para cada sílaba da frase, com a mesma vogal, no modo `sem-fala`. Voz grave: perto de 130; aguda: 260. Com voz de verdade ele não toca, então pode ficar no arquivo.
 
 ## Como chegar a um bom resultado
 1. **Planeje antes de programar.** Tabela com frase ou parte, o que se vê, câmera, marco, som. Cada linha muda algo na tela.

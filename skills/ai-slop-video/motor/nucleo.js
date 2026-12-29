@@ -14,6 +14,7 @@ const { RAIZ, FALAS, listarFormatos, acharFormato } = require('./formatos'),
   { criar3dLiso } = require('./liso'),
   { fonteBitmap } = require('./fonte'),
   { simular } = require('./simulacao'),
+  { silabas, boca, balbuciar } = require('./boca'),
   mapas = require('./mapa'),
   editorial2d = require('./editorial2d');
 const FONTES = path.join(__dirname, 'fontes');
@@ -267,8 +268,9 @@ async function montar(pasta, { semCache = false } = {}) {
     });
     words = L.flatMap(f => f.ws);
     tempo.marcar(def.marcos, words);
-    if (modo === 'sem-fala') words = [];
   }
+  const SIL = silabas(words); // também sem voz: o rosto acompanha a frase que está na tela
+  if (modo === 'sem-fala') words = [];
   const fimVoz = words.length ? words.at(-1).end : 0;
   for (const n of Object.keys(defs)) sim(n);
 
@@ -317,6 +319,8 @@ async function montar(pasta, { semCache = false } = {}) {
       .map((x, i) => ({ som: e.som, t: x.t, f: val(e.f, x, i), g: val(e.g, x, i), dur: val(e.dur, x, i) }));
   });
 
+  if (def.balbucio && modo === 'sem-fala') efeitos.push(...balbuciar(SIL, def.balbucio === true ? {} : def.balbucio));
+
   function contexto(c, t, capa) {
     const x = {
       t,
@@ -343,6 +347,7 @@ async function montar(pasta, { semCache = false } = {}) {
         ),
       falando: words.some(w => t >= w.start - 0.02 && t < w.end + 0.03),
       legenda: cues.some(q => t >= q.start && t < q.end),
+      fala: boca(SIL, t),
       sim: {},
       /* eventos dos últimos "janela" segundos, cada um com ha = há quanto tempo aconteceu */
       eventos: (ref, janela = 1) =>
