@@ -4,7 +4,7 @@
    node video.js PASTA --folha [n]                  folhas de quadros rápidas, sem MP4: 30 quadros, ou 1 a cada 2 s em
                                                     vídeo longo (folha.png, folha-2.png...)
    node video.js PASTA --quadros "1.2,agua+0.3"     instantes escolhidos, ampliados (aceita marcos)
-   node video.js PASTA [--jobs N] [--rapido]        render completo: MP4, SRT, capa e folha
+   node video.js PASTA [--jobs N] [--rapido]        render completo: PREVIA-nome.mp4, SRT, capa e folha. Só aprovar.js tira o PREVIA
    --rapido: 540×960, para rascunho. --jobs 1 em máquinas fracas.
    Instantes aceitam marcos, partes ("nivel50:40%") e eventos de simulação ("bolas.colisao"). */
 const fs = require('fs'),
@@ -22,6 +22,7 @@ const run = (c, a) =>
 (async () => {
   if (!av[0] || av[0].startsWith('--')) ajuda(__filename);
   exigeDependencias();
+  if (require('../motor/livre/livre').ehLivre(av[0])) return require('../motor/livre/render')(av[0]);
   // o 3D liso é o único que demora: rascunho e folha usam metade da resolução
   if (has('--rapido') || has('--folha')) process.env.VIDEO_RAPIDO = '1';
   const { montar, trabalhos } = require('../motor/nucleo'),
@@ -176,7 +177,8 @@ const run = (c, a) =>
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'video-')),
     seg = [...Array(J)].map((_, j) => path.join(tmp, j + '.mp4')),
     mix = path.join(tmp, 'mix.m4a'),
-    mp4 = O(`${pre}${V.projeto.nome}.mp4`);
+    entrega = require('../motor/entrega'),
+    mp4 = entrega.nomes(V).previa;
   try {
     console.log(`Renderizando ${N} quadros em ${J} processo(s)...`);
     await Promise.all([
@@ -235,6 +237,8 @@ const run = (c, a) =>
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+  entrega.guardarAnterior(V);
+  entrega.marcarPrevia(V, mp4, has('--rapido'));
   console.log(`Pronto em ${((Date.now() - t0) / 1000).toFixed(0)} s: ${mp4}`);
-  proximo(cmd('conferir.js', V.pasta));
+  proximo('isto é uma PRÉVIA. Confira, olhe as folhas e escreva a crítica:', cmd('conferir.js', V.pasta));
 })().catch(falhou);

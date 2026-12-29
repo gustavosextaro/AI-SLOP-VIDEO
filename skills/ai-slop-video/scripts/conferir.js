@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* Conferência obrigatória antes de entregar. node conferir.js PASTA
-   Mede o MP4 pronto, compara legenda e roteiro, procura trechos parados, textos fora da zona segura ou em cima de
-   outros (inclusive o texto que a própria cena escreveu) e personagem cortado. Depois gera folhas de quadros tiradas
-   do MP4 em saida/conferencia/ para o Claude OLHAR: exatidão e beleza nenhum programa confere. */
+/* Conferência obrigatória da prévia. node conferir.js PASTA
+   Mede o MP4, compara legenda e roteiro, procura trecho parado, texto fora da zona segura ou em cima de outro,
+   personagem cortado e sinais de vídeo genérico. Depois tira folhas de quadros do próprio MP4, em saida/conferencia/,
+   e abre critica/rodada-N.md. Quem aprova é a crítica escrita de quem OLHOU as folhas (aprovar.js), não este programa. */
 const fs = require('fs'),
   path = require('path'),
   { av, ajuda, sh, morre, falhou, exigeDependencias, cmd, proximo } = require('./comum');
@@ -10,17 +10,23 @@ if (!av[0]) ajuda(__filename);
 exigeDependencias();
 const { normalizar } = require('../motor/util'),
   { montar } = require('../motor/nucleo'),
-  { varrer } = require('../motor/textos'),
+  { varrer, revisar } = require('../motor/textos'),
+  { ehLivre, montarLivre } = require('../motor/livre/livre'),
+  { medidas, avisosDe } = require('../motor/medidas'),
+  critica = require('../motor/critica'),
+  entrega = require('../motor/entrega'),
   { medir } = require('../motor/som');
 
 (async () => {
-  const V = await montar(av[0]),
+  const livre = ehLivre(av[0]),
+    V = livre ? await montarLivre(av[0], { escala: 0.25, paginas: 2 }) : await montar(av[0]),
     S = path.join(V.pasta, 'saida'),
-    mp4 = path.join(S, `${V.teste ? 'TESTE-' : ''}${V.projeto.nome}.mp4`),
-    dir = path.join(S, 'conferencia');
-  if (!fs.existsSync(mp4)) morre(`não achei ${mp4}. Rode antes: ${cmd('video.js', V.pasta)}`);
-  fs.rmSync(dir, { recursive: true, force: true });
-  fs.mkdirSync(dir, { recursive: true });
+    mp4 = entrega.atual(V),
+    dir = path.join(S, 'conferencia'),
+    est = entrega.estado(V),
+    rascunho = est.estado === 'rascunho';
+  if (!mp4) morre(`não achei o vídeo deste projeto. Rode antes: ${cmd('video.js', V.pasta)}`);
+  if (est.estado === 'aprovado' && est.sha256 === entrega.sha(mp4)) console.log('Este arquivo já está aprovado. A conferência abaixo não muda isso.');
   const R = [],
     /* ok: true, false ou null (aviso: precisa de olho humano, não reprova) */
     add = (nome, ok, det) => {
@@ -35,13 +41,13 @@ const { normalizar } = require('../motor/util'),
     d = +j.format.duration;
   add(
     'formato',
-    v.width === 1080 &&
-      v.height === 1920 &&
+    v.width === (rascunho ? 540 : 1080) &&
+      v.height === (rascunho ? 960 : 1920) &&
       v.codec_name === 'h264' &&
       v.pix_fmt === 'yuv420p' &&
       v.r_frame_rate === '30/1' &&
       a.codec_name === 'aac',
-    `${v.width}×${v.height} ${v.codec_name} ${v.pix_fmt} ${v.r_frame_rate}, áudio ${a.codec_name}`,
+    `${rascunho ? 'RASCUNHO ' : ''}${v.width}×${v.height} ${v.codec_name} ${v.pix_fmt} ${v.r_frame_rate}, áudio ${a.codec_name}`,
   );
   const dec = sh('ffmpeg', ['-v', 'error', '-nostdin', '-i', mp4, '-f', 'null', '-']).stderr.trim();
   add('decodificação', !dec, dec ? dec.slice(0, 200) : 'arquivo inteiro sem erros');
@@ -129,7 +135,23 @@ const { normalizar } = require('../motor/util'),
       ? `parado em ${par.join(', ') || '-'} s; preto em ${pre.join(', ') || '-'} s`
       : 'nenhum trecho parado (≥1 s) ou preto',
   );
-  const T = await varrer(V),
+  /* no motor livre o navegador diz onde está cada letra. Texto entrando ou saindo não conta: só o que fica 0,4 s */
+  const varrerLivre = async () => {
+    const fora = new Map(), sobre = new Map(), ts = [], achados = [];
+    for (let t = 0.05; t < V.D; t += 0.2) ts.push(t);
+    let n = 0;
+    await Promise.all(V.paginas.map(async p => {
+      while (n < ts.length) {
+        const i = n++;
+        await p.avaliar(t => window.motor.quadro(t), ts[i]);
+        achados[i] = revisar(await p.avaliar(() => window.motor.textos()), V.zona);
+      }
+    }));
+    for (const [k, M] of [['fora', fora], ['sobre', sobre]])
+      achados.forEach((a, i) => a[k].forEach(x => !M.has(x) && achados[i + 1] && achados[i + 2] && achados[i + 1][k].includes(x) && achados[i + 2][k].includes(x) && M.set(x, ts[i])));
+    return { fora, sobre, cortado: [], decorativos: 0 };
+  };
+  const T = livre ? await varrerLivre() : await varrer(V),
     lst = M => [...M].map(([k, t]) => `${k} em ${t.toFixed(1)} s`).join('; ');
   add(
     'zona segura',
@@ -137,6 +159,11 @@ const { normalizar } = require('../motor/util'),
     T.fora.size ? lst(T.fora) : 'todos os textos dentro da zona, inclusive os escritos pela cena',
   );
   add('textos sobrepostos', !T.sobre.size, T.sobre.size ? lst(T.sobre) : 'nenhum');
+  if (livre) {
+    const f = await V.fontesFaltando(), e = V.erros();
+    add('fontes', !f.length, f.length ? `não instaladas: ${f.join(', ')}` : 'todas instaladas');
+    add('erros na página', !e.length, e.length ? e.join(' | ').slice(0, 400) : 'nenhum');
+  }
   if (T.decorativos)
     add(
       'textos decorativos',
@@ -160,47 +187,26 @@ const { normalizar } = require('../motor/util'),
       : 'ainda não revisada. Compare o que cada desenho afirma com a fonte e anote em fontes.md (referencias/conferencia.md)',
   );
 
-  /* ---- quadros para olhar ---- */
-  sh('ffmpeg', [
-    '-v',
-    'error',
-    '-nostdin',
-    '-y',
-    '-i',
-    mp4,
-    '-vf',
-    'fps=1,scale=300:-2,tile=4x3:padding=6',
-    path.join(dir, 'quadros-%02d.png'),
-  ]);
-  const arq = fs
-      .readdirSync(dir)
-      .sort((a, b) => a.localeCompare(b, 'en', { numeric: true })) // vídeo longo passa de 99 folhas
-      .map(f => path.join(dir, f)),
-    ok = R.every(r => r.ok !== false);
-  fs.writeFileSync(
-    path.join(dir, 'conferencia.json'),
-    JSON.stringify(
-      {
-        aprovado_automatico: ok,
-        teste: V.teste,
-        fala: V.modo,
-        itens: R,
-        quadros: arq.map(f => path.basename(f)),
-        aviso: 'Medições automáticas. O áudio não foi ouvido por ninguém; os quadros precisam ser olhados.',
-      },
-      null,
-      1,
-    ),
-  );
-  console.log(
-    `\n${ok ? 'Medições aprovadas.' : 'HÁ FALHAS: corrija e renderize de novo.'} Agora OLHE os quadros (1 por segundo, tirados do MP4):\n  ${arq.join('\n  ')}`,
-  );
-  if (!ok) proximo('corrija cena.js e rode:', cmd('video.js', V.pasta));
-  else if (V.teste)
-    proximo(
-      'olhe os quadros. Isto é um TESTE: para entregar, siga referencias/narracao.md e rode',
-      cmd('alinhar.js', V.pasta, '--audio', 'ARQUIVO'),
-    );
-  else proximo(`olhe os quadros, preencha a exatidão em ${fontes} e entregue ${mp4}`);
+  /* ---- vídeo genérico? ---- */
+  const med = medidas(mp4), avisos = avisosDe(med);
+  add('sinais de vídeo genérico', avisos.length ? null : true, avisos.length ? avisos.map(([k, d]) => `${k}: ${d}`).join('; ') : `detalhe ${med.detalhe}, movimento ${med.movimento}, ${med.composicoes} composições`);
+
+  /* ---- folhas para olhar e crítica ---- */
+  const sha = entrega.sha(mp4), dados = path.join(dir, 'conferencia.json'),
+    velha = fs.existsSync(dados) ? JSON.parse(fs.readFileSync(dados, 'utf8')) : {},
+    mesma = velha.sha256 === sha && velha.codigos && Object.keys(velha.codigos).every(f => fs.existsSync(path.join(dir, f)));
+  let codigos = velha.codigos, arq;
+  if (mesma) arq = Object.keys(codigos).map(f => path.join(dir, f));
+  else {
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.mkdirSync(dir, { recursive: true });
+    ({ codigos, saidas: arq } = await critica.folhas(mp4, V.D, V.cenas, dir));
+  }
+  const ok = R.every(r => r.ok !== false), rod = critica.abrirRodada(V.pasta, sha, codigos, avisos);
+  fs.writeFileSync(dados, JSON.stringify({ medicoes_ok: ok, sha256: sha, rascunho, livre, teste: V.teste, fala: V.modo, duracao: V.D, itens: R, medidas: med, avisos, codigos, aviso: 'Medições automáticas. O áudio não foi ouvido por ninguém. Medição boa não é aprovação.' }, null, 1));
+  if (livre) await V.fechar();
+  console.log(`\n${ok ? 'Medições sem falhas, mas isto ainda NÃO é entrega.' : 'HÁ FALHAS: corrija e renderize de novo.'} Ninguém olhou o vídeo ainda. Abra TODAS estas imagens:\n  ${arq.join('\n  ')}`);
+  if (!ok) proximo('olhe as folhas, corrija cena.js e rode:', cmd('video.js', V.pasta));
+  else proximo(`escreva a crítica em ${rod.arq} (como criticar: referencias/critica.md) e depois:`, cmd('aprovar.js', V.pasta));
   process.exitCode = ok ? 0 : 1;
 })().catch(falhou);

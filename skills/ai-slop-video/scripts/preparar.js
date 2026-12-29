@@ -3,7 +3,7 @@
    Não instala nada sem os sinalizadores abaixo.
    node preparar.js                       confere; termina bem se o obrigatório estiver pronto
    node preparar.js --voz                 antes de narrar: exige também o grupo da voz
-   node preparar.js --instalar            instala a biblioteca de desenho na pasta pessoal (~/.ai-slop-video)
+   node preparar.js --instalar            instala as bibliotecas de desenho e as fontes na pasta pessoal (~/.ai-slop-video, cerca de 75 MB)
    node preparar.js --baixar-modelo small baixa o modelo de transcrição (base 142 MB, small 466 MB) */
 const fs = require('fs'),
   path = require('path'),
@@ -35,7 +35,7 @@ const SHA = {
 };
 (async () => {
   if (has('--instalar')) {
-    console.log('Instalando a biblioteca de desenho (@napi-rs/canvas)...');
+    console.log('Instalando as bibliotecas de desenho (Three.js, canvas, física) e 21 famílias de fontes, todas de licença livre...');
     /* fora da pasta da skill, para continuar valendo depois de atualizar */
     fs.mkdirSync(PESSOAL, { recursive: true });
     for (const f of ['package.json', 'package-lock.json']) copiar(path.join(RAIZ, f), path.join(PESSOAL, f));
@@ -85,16 +85,19 @@ const SHA = {
   if (!f || !p) nao('FFmpeg', COMO.ffmpeg[so]);
   else if (/libx264/.test(enc)) ok('FFmpeg', f.stdout.split(' ').slice(2, 3)[0]);
   else nao('FFmpeg com libx264', COMO.ffmpeg[so]);
+  const nav = require('../motor/livre/navegador'), exe = nav.achar();
+  exe ? ok('navegador que desenha os vídeos', exe) : nao('Chrome, Edge ou Chromium, que desenha os vídeos', nav.comoInstalar());
   let dep = true;
   try {
     require(LIB);
+    dep = fs.existsSync(path.join(PESSOAL, 'node_modules', 'three'));
   } catch {
     dep = false;
   }
   /* uma versão nova da skill pode pedir uma biblioteca mais nova que a já instalada */
   const pede = f => JSON.stringify((fs.existsSync(f) && JSON.parse(fs.readFileSync(f, 'utf8')).dependencies) || null),
     velha = dep && fs.existsSync(path.join(PESSOAL, 'package.json')) && pede(path.join(PESSOAL, 'package.json')) !== pede(path.join(RAIZ, 'package.json'));
-  dep && !velha ? ok('biblioteca de desenho', path.join(PESSOAL, 'node_modules')) : nao(velha ? 'versão nova da biblioteca de desenho' : 'biblioteca de desenho', cmd('preparar.js', '--instalar'));
+  dep && !velha ? ok('bibliotecas de desenho e fontes', path.join(PESSOAL, 'node_modules')) : nao(velha ? 'versão nova das bibliotecas de desenho' : 'bibliotecas de desenho e fontes', cmd('preparar.js', '--instalar'));
 
   grupo = 'voz';
   console.log('\nSó com voz real (vídeo sem fala e teste sem voz não usam):');
@@ -106,12 +109,12 @@ const SHA = {
   console.log('  info   a conexão com a ElevenLabs é conferida pelo Claude: referencias/conexao-elevenlabs.md');
 
   console.log(`\nPasta pessoal (não muda ao atualizar a skill): ${PESSOAL}`);
-  if (dep) console.log(`O render vai usar ${require('../motor/nucleo').trabalhos()} processo(s) nesta máquina.`);
+  if (dep) console.log(`Nos modelos prontos, o render vai usar ${require('../motor/nucleo').trabalhos()} processo(s) nesta máquina.`);
   if (falta.obrigatorio.length || (has('--voz') && falta.voz.length)) {
     console.log(`\nFalta: ${[...falta.obrigatorio, ...(has('--voz') ? falta.voz : [])].join('; ')}. Instale e rode de novo.`);
     process.exitCode = 1;
     return;
   }
   console.log(falta.voz.length ? '\nPronto para criar e testar sem voz. O grupo da voz pode ficar para a hora de narrar.' : '\nTudo pronto.');
-  proximo(cmd('novo.js', '--formatos'));
+  proximo('crie o projeto:', cmd('novo.js', 'videos/NOME', '--pedido', 'o que a pessoa pediu'));
 })().catch(falhou);

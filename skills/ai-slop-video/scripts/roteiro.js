@@ -51,7 +51,16 @@ if (lg.length)
 if (/https?:|[*_#]{1,}|\p{Extended_Pictographic}/u.test(fala)) al.push('há link, marcação ou emoji no texto');
 console.log(al.length ? 'Atenção:\n  - ' + al.join('\n  - ') : 'Sem alertas.');
 if (pasta) {
-  const d = path.resolve(pasta);
+  const d = path.resolve(pasta), faltaH = require('../motor/historia').faltas(d, modo === 'narrado' ? limpa(bruto) : '');
+  if (faltaH.length) {
+    console.log(`Em historia.md, antes de seguir:\n  - ${faltaH.join('\n  - ')}`);
+    proximo('acerte a história e rode de novo:', cmd('roteiro.js', d));
+    process.exit(1);
+  }
+  if (projeto(d).motor === 'livre') {
+    const F = require('../motor/livre/direcao').faltas(d);
+    console.log(F.length ? `Em direcao.md falta:\n  - ${F.join('\n  - ')}` : 'Direção de arte completa.');
+  }
   if (modo === 'sem-fala') proximo('este modo não usa voz. Escreva as cenas e veja os tempos com:', cmd('video.js', d, '--info'));
   else
     proximo(

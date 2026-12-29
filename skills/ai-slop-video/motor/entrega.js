@@ -1,0 +1,34 @@
+/* Estados da entrega, para os dois motores: PREVIA → crítica → aprovação daquele arquivo exato. */
+const fs = require('fs'),
+  path = require('path'),
+  crypto = require('crypto');
+const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+function nomes(V) {
+  const s = path.join(V.pasta, 'saida'), base = `${V.teste ? 'TESTE-' : ''}${V.projeto.nome}`;
+  return { base, previa: path.join(s, `PREVIA-${base}.mp4`), final: path.join(s, `${base}.mp4`), capa: path.join(s, `${V.teste ? 'TESTE-' : ''}capa.png`), estado: path.join(s, 'estado.json') };
+}
+const estado = V => {
+  try {
+    return JSON.parse(fs.readFileSync(nomes(V).estado, 'utf8'));
+  } catch {
+    return {};
+  }
+};
+const gravar = (V, e) => fs.writeFileSync(nomes(V).estado, JSON.stringify(e, null, 2) + '\n');
+/* o vídeo que já estava aprovado não some: sai do caminho para não ser confundido com o novo */
+function guardarAnterior(V) {
+  const { final, base } = nomes(V);
+  if (!fs.existsSync(final)) return;
+  const d = path.join(V.pasta, 'saida', 'anteriores');
+  fs.mkdirSync(d, { recursive: true });
+  let i = 1;
+  while (fs.existsSync(path.join(d, `${base}-${i}.mp4`))) i++;
+  fs.renameSync(final, path.join(d, `${base}-${i}.mp4`));
+}
+const marcarPrevia = (V, f, rascunho) => gravar(V, { estado: rascunho ? 'rascunho' : 'previa', arquivo: path.basename(f), sha256: sha(f), em: new Date().toISOString() });
+/* o arquivo em conferência: a prévia; em projeto feito antes da versão 2, o MP4 que já existia */
+const atual = V => {
+  const { previa, final } = nomes(V);
+  return [previa, final].find(f => fs.existsSync(f)) || null;
+};
+module.exports = { sha, nomes, estado, gravar, guardarAnterior, marcarPrevia, atual };

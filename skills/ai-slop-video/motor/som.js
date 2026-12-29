@@ -355,4 +355,35 @@ async function mixar({ efeitos, trilha, sons = {}, words, D, vozes = [], fala = 
   );
   return m;
 }
-module.exports = { mixar, medir, wav, ff, SONS, TRILHAS };
+/* motor livre: a trilha já vem pronta e em estéreo (Buffer WAV) do navegador; aqui só se junta a voz e acerta o volume */
+async function mixarPronta({ cama, vozes = [], D, fala = 'narrado', pasta, saida }) {
+  const LIM = 'aresample=192000,alimiter=limit=0.78:level=false:attack=3:release=60,aresample=48000',
+    N = Math.ceil(D * SR), c = path.join(pasta, 'cama.wav'), v = path.join(pasta, 'voz.wav');
+  fs.writeFileSync(c, cama || wav(Buffer.alloc(N * 2)));
+  let gv = 6, gc = 0;
+  if (vozes.length) {
+    const b = Buffer.alloc(N * 2);
+    for (const { arquivo, t } of vozes) ler(arquivo).copy(b, Math.max(0, Math.round(t * SR)) * 2);
+    fs.writeFileSync(v, wav(b));
+    for (let i = 0; i < 3; i++) gv += ALVO - (await medir(v, `highpass=f=75,volume=${gv}dB,${LIM},`)).lufs;
+    if (!isFinite(gv)) throw Error('a voz está muda: não dá para calibrar o volume');
+  }
+  const abaixo = { narrado: 14, 'pouca-fala': 4, 'sem-fala': 0 }[fala];
+  if (cama) {
+    if (vozes.length) gc = ALVO - abaixo - (await medir(c)).lufs;
+    else for (let i = 0; i < 4; i++) gc += ALVO - (await medir(c, `volume=${gc}dB,${LIM},`)).lufs;
+    if (!isFinite(gc)) gc = 0;
+  }
+  const junta = geral => ff([...(vozes.length ? ['-i', v] : []), '-i', c, '-filter_complex',
+    (vozes.length ? `[0]aresample=48000,highpass=f=75,volume=${gv}dB,pan=stereo|c0=c0|c1=c0,apad[v];[1]volume=${gc}dB,aformat=channel_layouts=stereo[c];[v][c]amix=inputs=2:normalize=0:duration=longest,` : `[0]volume=${gc}dB,aformat=channel_layouts=stereo,`) + `volume=${geral}dB,${LIM},atrim=0:${D}[o]`,
+    '-map', '[o]', '-c:a', 'aac', '-b:a', '256k', saida]);
+  await junta(0);
+  let m = await medir(saida);
+  if (isFinite(m.lufs) && m.lufs > -60 && Math.abs(m.lufs - ALVO) > 0.4) {
+    await junta(ALVO - m.lufs);
+    m = await medir(saida);
+  }
+  console.log(`Áudio: ${m.lufs} LUFS, pico real ${m.pico} dBTP, ` + (!cama && !vozes.length ? 'SEM SOM: a cena não tem trilha nem efeitos' : vozes.length ? `trilha e efeitos ${abaixo} LU abaixo da voz` : 'só trilha e efeitos'));
+  return m;
+}
+module.exports = { mixar, mixarPronta, medir, wav, ff, SONS, TRILHAS };

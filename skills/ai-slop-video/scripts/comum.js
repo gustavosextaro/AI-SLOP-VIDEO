@@ -53,8 +53,9 @@ const dur = f => +sh('ffprobe', ['-v', 'error', '-show_entries', 'format=duratio
 /* projeto.json + modo de fala, com mensagem clara quando a pasta está errada */
 function projeto(pasta) {
   const f = path.join(pasta, 'projeto.json');
-  if (!fs.existsSync(f)) morre(`${path.resolve(pasta)} não é um projeto de vídeo (falta projeto.json). Crie com: ${cmd('novo.js', 'PASTA', '--formato', 'NOME')}`);
+  if (!fs.existsSync(f)) morre(`${path.resolve(pasta)} não é um projeto de vídeo (falta projeto.json). Crie com: ${cmd('novo.js', 'PASTA')}`);
   const p = JSON.parse(fs.readFileSync(f, 'utf8'));
+  if (p.motor === 'livre') return { ...p, info: { nome: 'livre', titulo: 'Livre', falas: ['narrado', 'pouca-fala', 'sem-fala'] }, fala: p.fala || 'sem-fala' };
   let info;
   try {
     info = acharFormato(p.formato);

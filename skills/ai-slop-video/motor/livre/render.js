@@ -1,0 +1,189 @@
+/* video.js para projetos do motor livre: --info, --folha, --quadros e o render completo. */
+const fs = require('fs'),
+  path = require('path'),
+  os = require('os'),
+  { spawn } = require('child_process'),
+  { once } = require('events'),
+  { createCanvas, loadImage } = require('@napi-rs/canvas'),
+  { montarLivre } = require('./livre'),
+  { conferirDirecao } = require('./direcao'),
+  { mixarPronta } = require('../som'),
+  { srt } = require('../legendas'),
+  { cmd, proximo, opt, has } = require('../../scripts/comum'),
+  entrega = require('../entrega');
+
+/* mais páginas nem sempre rendem mais: em 3D pesado elas disputam a placa de vídeo. Mede com quadros de verdade e fica com o melhor */
+const teto = gpu => Math.max(1, Math.min(/swiftshader|llvmpipe|software/i.test(gpu || '') ? 2 : 4, Math.floor(os.cpus().length / 2), Math.floor(os.totalmem() / 2e9)));
+async function melhorJ(V, mais) {
+  const max = teto(V.gpu), ts = [...Array(8)].map((_, i) => ((i + 0.5) / 8) * V.D);
+  let bom = 1, tempo = Infinity;
+  for (let j = 1; j <= max; j++) {
+    await mais(j);
+    const ps = V.paginas.slice(0, j);
+    await Promise.all(ps.map(p => p.quadro(ts[0])));
+    let n = 0;
+    const t0 = Date.now(), L = j > 1 ? [...ts, ...ts.map(t => t + 0.034)] : ts;
+    await Promise.all(ps.map(async p => { while (n < L.length) await p.quadro(Math.min(V.D - 0.05, L[n++])); }));
+    const q = (Date.now() - t0) / L.length;
+    if (q > tempo * 0.88) break;
+    (bom = j), (tempo = q);
+  }
+  for (const p of V.paginas.splice(bom)) await p.fechar();
+  return bom;
+}
+
+async function folha(V, ts, cols, w, arq) {
+  const h = Math.round((w * 16) / 9),
+    c = createCanvas(cols * w, Math.ceil(ts.length / cols) * h),
+    g = c.getContext('2d');
+  let n = 0;
+  await Promise.all(V.paginas.map(async p => {
+    while (n < ts.length) {
+      const i = n++, x = (i % cols) * w, y = ((i / cols) | 0) * h;
+      g.drawImage(await loadImage(await p.quadro(ts[i])), x, y, w, h);
+      g.fillStyle = '#000b';
+      g.fillRect(x, y, 52, 17);
+      g.fillStyle = '#fff';
+      g.font = '12px sans-serif';
+      g.fillText(ts[i].toFixed(2) + 's', x + 4, y + 13);
+    }
+  }));
+  fs.writeFileSync(arq, c.toBuffer('image/png'));
+  console.log(arq);
+}
+
+/* o mesmo instante precisa dar o mesmo quadro, venha o render de onde vier */
+async function repetivel(V) {
+  const p = V.paginas[0], ruins = [];
+  for (const f of [0.31, 0.72]) {
+    const t = Math.round(V.D * f * 30) / 30, a = await p.quadro(t);
+    await p.quadro(V.D * (f > 0.5 ? 0.05 : 0.93));
+    if (Buffer.compare(a, await p.quadro(t))) {
+      // diferença de um ou outro ponto é da placa de vídeo; o que importa é mudança visível
+      const [x, y] = await Promise.all([a, await p.quadro(t)].map(async b => {
+        const c = createCanvas(108, 192), g = c.getContext('2d');
+        g.drawImage(await loadImage(b), 0, 0, 108, 192);
+        return g.getImageData(0, 0, 108, 192).data;
+      }));
+      let pior = 0;
+      for (let i = 0; i < x.length; i++) pior = Math.max(pior, Math.abs(x[i] - y[i]));
+      if (pior > 14) ruins.push(t.toFixed(2));
+    }
+  }
+  if (ruins.length) throw Error(`o quadro de ${ruins.join(' s e ')} s muda conforme o que foi desenhado antes. No motor livre tudo sai de c.t: troque valores acumulados (x += ...) por contas com c.t, ou use palco.simular`);
+}
+
+module.exports = async function render(pasta) {
+  conferirDirecao(pasta);
+  const rapido = has('--rapido'), mini = has('--folha');
+  const V = await montarLivre(pasta, { escala: rapido || mini ? 0.5 : 1, paginas: 1 }),
+    saida = path.join(V.pasta, 'saida'), O = f => path.join(saida, f),
+    { D } = V;
+  try {
+    fs.mkdirSync(saida, { recursive: true });
+    const mais = async n => {
+      while (V.paginas.length < n) V.paginas.push(...(await Promise.all([...Array(Math.min(2, n - V.paginas.length))].map(V.nova))));
+    };
+    const avisa = async () => {
+      const f = await V.fontesFaltando();
+      for (const e of [...V.erros(), ...(f.length ? [`fonte não instalada: ${f.join(', ')}. O texto saiu com a fonte padrão do navegador; troque em cena.js`] : [])]) console.log('Aviso: ' + e);
+    };
+    console.log(`Motor livre (${V.modo}): ${V.modo === 'sem-fala' ? '' : `voz até ${V.fimVoz.toFixed(2)} s, `}vídeo ${D.toFixed(2)} s, ${V.cenas.length} cena(s), ${V.cues.length} legenda(s)${V.borrao > 1 ? `, borrão de movimento ${V.borrao}` : ''}${V.teste ? ' [TESTE SEM VOZ]' : ''}`);
+    if (/swiftshader|llvmpipe|software/i.test(V.gpu || '') || !V.gpu) console.log('Aviso: este computador está sem placa de vídeo para o navegador; o 3D funciona, mas demora bem mais.');
+    if (has('--info')) {
+      const s2 = x => x.toFixed(2).padStart(7);
+      for (const [k, p] of Object.entries(V.partes)) console.log(s2(p.a), '→', p.b.toFixed(2), 'parte', k);
+      for (const [k, m] of Object.entries(V.marcos).sort((a, b) => a[1].t - b[1].t)) console.log(s2(m.t), 'marco', k, `(${m.palavra})`);
+      for (const c of V.cenas) console.log(s2(c.a), '→', c.b.toFixed(2), 'cena', c.id);
+      for (const c of V.cues) console.log(s2(c.start), 'legenda', c.lines.join(' / '));
+      await avisa();
+      return proximo('desenhe em cena.js e veja o conjunto com:', cmd('video.js', V.pasta, '--folha'));
+    }
+    if (has('--quadros')) {
+      const ts = [];
+      for (const s of opt('--quadros', '1').split(',')) ts.push(isNaN(s) ? await V.em(s.trim()) : +s);
+      await folha(V, ts, Math.min(ts.length, +opt('--colunas', 3)), +opt('--largura', 540), O('quadros.png'));
+      await avisa();
+      return proximo('olhe a imagem, corrija cena.js e veja de novo; quando o conjunto estiver forte, renderize:', cmd('video.js', V.pasta));
+    }
+    const POR = 30, n = Math.max(1, Math.round(+opt('--folha', 0)) || Math.max(POR, Math.ceil(D / 2))),
+      nome = i => O(i ? `folha-${i + 1}.png` : 'folha.png'),
+      ts = [...Array(n)].map((_, i) => ((i + 0.5) * D) / n),
+      folhas = async () => {
+        for (const f of fs.readdirSync(saida)) if (/^folha(-\d+)?\.png$/.test(f)) fs.rmSync(O(f));
+        for (let i = 0; i * POR < n; i++) await folha(V, ts.slice(i * POR, (i + 1) * POR), 6, 270, nome(i));
+      };
+    if (mini) {
+      await mais(Math.min(2, teto(V.gpu)));
+      await folhas();
+      await avisa();
+      return proximo('olhe todas as folhas e compare com direcao.md. Para ampliar um instante:', cmd('video.js', V.pasta, '--quadros', '1.2,3'), 'quando estiver forte, renderize:', cmd('video.js', V.pasta));
+    }
+
+    /* ---- render completo ---- */
+    const t0 = Date.now(), Nq = Math.round(D * 30), B = rapido ? 1 : V.borrao, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'video-'));
+    try {
+      if (!rapido) await repetivel(V);
+      if (V.cues.length) fs.writeFileSync(O('legendas.srt'), srt(V.cues));
+      else fs.rmSync(O('legendas.srt'), { force: true });
+      const { previa, capa } = entrega.nomes(V);
+      fs.writeFileSync(capa, await V.paginas[0].quadro(V.capa, { capa: true, tipo: 'png' }));
+      const cama = await V.som(), mix = path.join(tmp, 'mix.m4a'), mudo = path.join(tmp, 'v.mp4');
+      const som = mixarPronta({ cama, vozes: V.vozes, D, fala: V.modo, pasta: tmp, saida: mix });
+      som.catch(() => {});
+      const J = has('--jobs') ? Math.max(1, +opt('--jobs', 1)) : await melhorJ(V, mais);
+      await mais(J);
+      console.log(`Renderizando ${Nq} quadros${B > 1 ? ` × ${B} de borrão` : ''} em ${J} página(s) do navegador...`);
+      const ff = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(30 * B), '-i', 'pipe:0', '-vf',
+        `${B > 1 ? `tmix=frames=${B},select='eq(mod(n\\,${B})\\,${B - 1})',setpts=N/30/TB,` : ''}scale=${rapido ? '540:960' : '1080:1920'}:flags=lanczos:in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p`,
+        '-r', '30', '-c:v', 'libx264', '-preset', rapido ? 'ultrafast' : 'medium', '-crf', '17', '-aq-mode', '3', '-maxrate', '24M', '-bufsize', '48M', '-threads', String(Math.max(2, Math.floor(os.cpus().length / 2))), '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', mudo], { stdio: ['pipe', 'inherit', 'inherit'] });
+      const fim = once(ff, 'close'), total = Nq * B, prontos = new Map();
+      let prox = 0, escrito = 0, erro = null, ult = Date.now();
+      ff.on('error', e => (erro = e));
+      ff.stdin.on('error', () => (erro = erro || Error('o ffmpeg parou antes da hora')));
+      const escreve = async () => {
+        while (prontos.has(escrito)) {
+          const b = prontos.get(escrito);
+          prontos.delete(escrito++);
+          if (!ff.stdin.write(b)) await Promise.race([once(ff.stdin, 'drain'), fim]);
+        }
+        if (Date.now() - ult > 20000) {
+          ult = Date.now();
+          console.log(`  ${Math.round((100 * escrito) / total)}%`);
+        }
+      };
+      let vez = Promise.resolve();
+      await Promise.all(V.paginas.slice(0, J).map(async p => {
+        while (prox < total && !erro) {
+          if (prox - escrito > J * 6) {
+            await new Promise(r => setTimeout(r, 5));
+            continue;
+          }
+          const i = prox++;
+          // borrão: fotos espalhadas por meio quadro, como o obturador de uma câmera de cinema
+          const b = await p.quadro(Math.floor(i / B) / 30 + ((i % B) / B) * (0.5 / 30)).catch(e => ((erro = erro || e), null));
+          if (!b) return;
+          prontos.set(i, b);
+          await (vez = vez.then(escreve));
+        }
+      }));
+      ff.stdin.end();
+      const [cod] = await fim;
+      if (erro) throw erro;
+      if (cod) throw Error(`ffmpeg saiu com código ${cod}`);
+      await som;
+      entrega.guardarAnterior(V);
+      const { sh } = require('../../scripts/comum');
+      sh('ffmpeg', ['-v', 'error', '-nostdin', '-y', '-i', mudo, '-i', mix, '-map', '0:v', '-map', '1:a', '-c', 'copy', '-t', D.toFixed(4), '-movflags', '+faststart', previa]);
+      await avisa();
+      console.log(`Pronto em ${((Date.now() - t0) / 1000).toFixed(0)} s: ${previa}`);
+      entrega.marcarPrevia(V, previa, rapido);
+      require('../memoria').anotar(V, 'prévia');
+      proximo(rapido ? 'isto é um RASCUNHO em meia resolução, bom para a primeira crítica:' : 'isto é uma PRÉVIA. Confira, olhe as folhas e escreva a crítica:', cmd('conferir.js', V.pasta));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  } finally {
+    await V.fechar();
+  }
+};
