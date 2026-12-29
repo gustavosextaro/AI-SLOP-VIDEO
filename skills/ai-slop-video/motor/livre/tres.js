@@ -151,7 +151,17 @@ export async function tres(palco, raiz, o = {}) {
       if (pai) pai.add(m);
       return m;
     },
-    textura(canvas, { cor = true, repete = null } = {}) {
+    textura(canvas, { cor = true, repete = null } = {}, desenho, op) {
+      if (typeof canvas === 'number') {
+        // forma curta: T.textura(largura, altura, (g, w, h) => {...}, { cor, repete })
+        const w = canvas, h = arguments[1];
+        canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        desenho(canvas.getContext('2d'), w, h);
+        return T.textura(canvas, op);
+      }
+      if (!(canvas instanceof HTMLCanvasElement || canvas instanceof HTMLImageElement || canvas instanceof OffscreenCanvas || canvas instanceof ImageBitmap)) throw Error('T.textura espera um canvas ou uma imagem, ou (largura, altura, g => {...})');
       const t = new THREE.CanvasTexture(canvas);
       t.colorSpace = cor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       t.anisotropy = 8;

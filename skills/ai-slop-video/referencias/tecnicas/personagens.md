@@ -1,0 +1,33 @@
+# Personagens que atuam
+
+Gente se apega a quem quer alguma coisa. Antes de animar, escreva em cada plano: o que ele quer, o que sente, o que o corpo faz.
+
+- Ficha do elenco (e nunca mude no meio): silhueta reconhecível em preto, uma cor só dele, um traço (cabelo, chapéu, óculos), um jeito de se mexer.
+- Ordem da reação: olhos, depois cabeça, depois corpo, com 2 a 4 quadros entre um e outro. Antes de um gesto grande, um pequeno na direção contrária. Depois dele, sobra e acomoda.
+- Expressão muda no corte ou em até 0,2 s, com uma piscada no meio. Olhar é direção: aponte `olhar` e a cabeça para o que importa.
+- Ninguém fica parado: respira, troca o peso, mexe a mão. Mas só um atua por vez; os outros reagem.
+- `T.boneco` monta, faz pose e rosto (lista em motor-livre.md). Para fugir do padrão: `corpo` com o seu perfil `[[raio, altura], ...]`, `formaCabeca`, `material`, `cabelo` e `chapeu` como funções, `extras`. Bicho, objeto ou monstro: monte grupos com pivô e use a mesma lógica.
+- Em 2D, veja a corredora de ilustracao.md. O resultado não pode lembrar personagem, jogo ou brinquedo de marca.
+
+```js
+// receita: diálogo com reação
+async (raiz, palco) => {
+  const T = await palco.tres(raiz, { lente: 24, foto: { foco: { alvo: [0, 1, 0], abertura: 1, maximo: 26 }, saturacao: 1.15 } });
+  const ceu = T.ceu({ hora: 'tarde', direcao: -40, area: 4, nevoa: [8, 40], nuvens: .5 });
+  T.malha(new THREE.CircleGeometry(40, 48), T.material('calcada', { cor: '#c9a27c', repete: 26 })).rotation.x = -Math.PI / 2;
+  const muro = T.malha(T.uvMundo(T.caixa(9, 1.5, .4, .05), 1.6), T.material('reboco', { cor: '#d98a5e' })); muro.position.set(0, .75, -1.6);
+  const r = palco.acaso(2), folhas = T.fundir([...Array(420)].map((_, i) => [new THREE.SphereGeometry(.05 + r() * .05, 7, 5), ['#4f7f3f', '#6d9a45', '#8ab04c', '#e8587a'][i % 9 === 0 ? 3 : i % 3], [r() * 9 - 4.5, 1.45 + r() * .3 - Math.max(0, r() - .7) * 1.6, -1.42 + r() * .25], null, [1, .55, 1]])); T.malha(folhas, new THREE.MeshStandardMaterial({ roughness: .9 }));
+  const oculos = b => { const m = new THREE.MeshStandardMaterial({ color: '#20222c', roughness: .3 }); for (const s of [-1, 1]) { const o = T.malha(new THREE.TorusGeometry(.062, .009, 12, 36), m, b.partes.forma); o.position.set(s * .072, .006, .176); o.rotation.y = s * .32; } T.malha(new THREE.CylinderGeometry(.007, .007, .04), m, b.partes.forma).position.set(0, .014, .19); };
+  const ana = T.boneco({ corpo: 'sino', cor: '#e8b32f', cabelo: 'cachos', corCabelo: '#2c1a1a', pele: '#9a5f3c', semente: 4, altura: 1.02 }), beto = T.boneco({ corpo: 'funil', cor: '#2f7d86', cabelo: 'topete', corCabelo: '#c2552d', pele: '#f0c39c', largura: 1.1, altura: 1.2, semente: 9, extras: oculos });
+  ana.grupo.position.set(-.36, 0, .1); ana.grupo.rotation.y = .75; beto.grupo.position.set(.36, 0, -.1); beto.grupo.rotation.y = -.7;
+  const carta = T.malha(T.caixa(.2, .14, .012, .005), new THREE.MeshStandardMaterial({ color: '#fdf6e4' }), ana.partes.maoD); carta.position.set(0, -.06, .05);
+  return c => {
+    const t = c.tl, e = (a, d = .25) => palco.ease(palco.clamp((t - a) / d)); ceu.quadro(c.t);
+    // ela mostra a carta (0,5) · ele olha a carta (0,9), entende (1,4), recua (1,55) · ela ri do susto (2,3)
+    ana.quadro(c.t, { pose: 'neutro', para: { bD: [96 - e(2.3) * 30, 6, 12], tronco: [6 - e(2.3) * 14, 0, 0], cabeca: [-6 - e(2.3) * 12, 0, 0] }, u: palco.mola((t - .45) / .5), rosto: 'esperto', rostoPara: 'feliz', uRosto: e(2.3, .15), olhar: [.35, .25], fala: t > .5 && t < 1.2 ? 1 : 0 });
+    beto.quadro(c.t, { pose: 'pensa', para: t < 1.55 ? { ...{ bE: [40, -10, 96], bD: [66, -6, 128] }, tronco: [12, 0, 0], cabeca: [14, 0, 0] } : 'susto', u: t < 1.55 ? e(1) : palco.mola((t - 1.55) / .45), rosto: 'desconfiado', rostoPara: 'susto', uRosto: e(1.4, .1), olhar: [-.4 * e(.85, .12), -.45 * e(.85, .12)] });
+    beto.grupo.position.x = .36 + .08 * palco.mola((t - 1.55) / .5); T.foto.foco.alvo = t < 1.4 ? [-.42, .9, .1] : [.5, 1.1, -.1];
+    const m = palco.mao(c.t, .02); T.olhar([m.x + .16, 1.02 + m.y, 6.7 - c.p * .4], [.02, .78, 0]); T.render(c);
+  };
+}
+```

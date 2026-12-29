@@ -63,7 +63,7 @@ const el = (raiz, marca, attrs = {}) => {
   return e;
 };
 const palco = {
-  W, H, ...util, curvas, acaso, el,
+  W, H, ...util, ...curvas, curvas, acaso, el,
   zona: dados.zona,
   projeto: dados.projeto,
   escala: devicePixelRatio,
@@ -210,7 +210,19 @@ async function montar() {
     quente = new Set(lista(def.destaques).flatMap(s => s.split(/\s+/)).map(util.normalizar)),
     cues = [];
   const poe = ws => {
-    for (const c of legendar(ws, medir, larg)) {
+    // porVez: 1 a 3 palavras por vez, sem atravessar o fim da frase
+    const curta = n => {
+      const o = [];
+      for (let i = 0; i < ws.length; ) {
+        let j = i + 1;
+        while (j < ws.length && j - i < n && !/[.!?…:;,]["”»]?$/.test(ws[j - 1].text) && medir(ws.slice(i, j + 1).map(w => w.text).join(' ')) <= larg) j++;
+        const fim = ws[j - 1].end, prox = ws[j] ? ws[j].start : 1e9;
+        o.push({ de: i, start: ws[i].start, end: prox - fim < 0.45 ? prox : fim + 0.15, lines: [ws.slice(i, j).map(w => w.text).join(' ')] });
+        i = j;
+      }
+      return o;
+    };
+    for (const c of lg && lg.porVez ? curta(lg.porVez) : legendar(ws, medir, larg)) {
       let i = c.de;
       c.palavras = c.lines.map(l => l.split(' ').filter(Boolean).map(texto => {
         const w = ws[i++] || c;
