@@ -2,13 +2,13 @@
 
 `cena.js` roda num navegador de verdade (Chrome, Edge ou Chromium do computador), sem janela. Tudo que uma página faz vale: Three.js, shaders, Canvas, SVG, HTML, CSS. Quadro de 1080×1920.
 
-**Regra única: o quadro depende só de `c.t`.** Os quadros são gerados fora de ordem e em paralelo. Nada de guardar estado entre quadros, `setTimeout` ou `requestAnimationFrame`. Animação CSS, SVG e `Math.random` já obedecem ao tempo. Se um passo depende do anterior (física, trilha), calcule antes com `palco.simular`. Nada vem da internet.
+**Regra única: o quadro depende só de `c.t`.** Os quadros são gerados fora de ordem e em paralelo. Nada de guardar estado entre quadros, `setTimeout` ou `requestAnimationFrame`. Animação CSS, SVG e `Math.random` já obedecem ao tempo. Se um passo depende do anterior (física, trilha), calcule antes com `palco.simular`. Nada vem da internet. Tudo o que você precisa está aqui e nos guias de [tecnicas](tecnicas.md): não é preciso abrir `motor/`.
 
 ## Esqueleto
 ```js
 import * as THREE from 'three';
 export default async palco => ({
-  tempo: { duracao: 24, partes: { calma: 0, queda: 9, fim: 19 } }, // sem-fala e pouca-fala: 'queda' vira nome de instante
+  tempo: { partes: { calma: 9, queda: 10, volta: 5 } }, // sem-fala e pouca-fala: DURAÇÃO de cada parte; o nome vira o instante em que ela começa
   marcos: { gol: 'na trave', fim2: { frase: 'nunca mais', vez: 2 } }, // narrado: palavras do roteiro viram instantes
   falas: { abertura: 'inicio+0.4' },                 // frases de roteiro.txt, quando entram
   destaques: ['trave'],                              // palavras que a legenda realça
@@ -27,7 +27,7 @@ async function rua(raiz, palco) {
   return c => { /* desenhe o instante c.t */ };
 }
 ```
-Instante: segundos, `'inicio'`, `'fim'`, nome de parte ou marco, com `+0.5` ou `-0.5`. Cenas trocam por corte seco. Para transição, `depois: 0.6` mantém a cena que sai e `c.sai` vai de 0 a 1; `porCima: true` a deixa na frente. `fundo` e `frente` são cenas que duram o vídeo todo (grão, moldura, título).
+Instante: segundos, `'inicio'`, `'fim'`, nome de parte ou marco, com `+0.5` ou `-0.5`. Cenas trocam por corte seco. Para transição, `depois: 0.6` mantém a cena que sai e `c.sai` vai de 0 a 1; `porCima: true` a deixa na frente. `fundo` e `frente` são uma cena cada (`frente: async (raiz, palco) => c => {...}`) que dura o vídeo todo: grão, moldura, título.
 
 ## `c`: o instante
 | | |
