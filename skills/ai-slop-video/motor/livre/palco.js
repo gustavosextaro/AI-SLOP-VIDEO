@@ -190,7 +190,7 @@ async function montar() {
   if (!def || !Array.isArray(def.cenas) || !def.cenas.length) throw Error('cena.js não devolveu "cenas"');
   if (def.estilo) el(document.head, 'style').textContent = def.estilo;
   let words = narrado ? limparPalavras(dados.al) : [];
-  const tempo = criarTempo(words, def.marcos, { cauda: def.cauda || 1.2, roteiro: narrado ? def.tempo && { partes: def.tempo.partes } : def.tempo || {} }),
+  const tempo = criarTempo(words, def.marcos, { cauda: def.cauda || 1.2, roteiro: narrado ? def.tempo && { partes: def.tempo.partes } : { partes: { video: 1 }, ...def.tempo } }),
     { D, em } = tempo,
     vozes = narrado ? [{ arquivo: 'voz.wav', t: 0 }] : [];
 

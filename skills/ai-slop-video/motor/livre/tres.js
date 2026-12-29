@@ -7,6 +7,7 @@ import { TTFLoader } from 'three/addons/loaders/TTFLoader.js';
 import { Font } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { glsl } from './ruido.js';
+import { mundo } from './mundo.js';
 
 let R = null;
 const alvos = new Map(),
@@ -64,7 +65,7 @@ gl_FragColor=s/t;}`, { cor: U(null), prof: U(null), perto: U(0), longe: U(0), pi
   raios: passe(`${ruidoIg}uniform sampler2D cor;uniform vec2 pos;uniform float alcance,limiar;
 void main(){vec2 d=(pos-vUv)/48.*alcance;vec2 q=vUv+d*ig(gl_FragCoord.xy);vec3 s=vec3(0.);float w=1.;for(int i=0;i<48;i++){vec3 c=min(texture2D(cor,q).rgb,vec3(8.));s+=max(c-limiar,0.)*w;w*=.965;q+=d;}gl_FragColor=vec4(s/48.,1.);}`, { cor: U(null), pos: U(new THREE.Vector2()), alcance: U(1), limiar: U(0.8) }),
   final: passe(`${ruidoIg}uniform sampler2D cor,raio;uniform float expo,contraste,satur,temp,vinheta,grao,aberr,forcaRaio,t,aspecto,nitidez;uniform int curva;uniform vec3 baixas,medias,altas,corRaio;uniform vec2 px;uniform bool transp;
-vec3 aces(vec3 v){const mat3 i=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777);const mat3 o=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);v=i*v;vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.4329510)+.238081;return clamp(o*(a/b),0.,1.);}
+vec3 aces(vec3 v){const mat3 i=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777);const mat3 o=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);v=i*(v/.6);vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.4329510)+.238081;return clamp(o*(a/b),0.,1.);}
 vec3 agx(vec3 v){const mat3 m=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104);const mat3 n=mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116);
 v=m*max(v,0.);v=clamp((log2(max(v,1e-10))+12.47393)/16.5,0.,1.);vec3 x2=v*v,x4=x2*x2;v=15.5*x4*x2-40.14*x4*v+31.96*x4-6.868*x2*v+.4298*x2+.1191*v-.00232;return pow(max(n*v,0.),vec3(2.2));}
 vec3 le(vec2 q){return texture2D(cor,q).rgb;}
@@ -99,7 +100,7 @@ export async function tres(palco, raiz, o = {}) {
   const T = {
     THREE, cena, camera, tela, renderer: r,
     /* tudo aqui pode mudar a cada quadro */
-    foto: { exposicao: 1, curva: 'aces', contraste: 1, saturacao: 1, temperatura: 0, baixas: [0, 0, 0], medias: [1, 1, 1], altas: [1, 1, 1], vinheta: 0.25, grao: 0.035, aberracao: 0, nitidez: 0, brilho: null, foco: null, oclusao: { forca: 0.8, raio: 0.5 }, raios: null, ...o.foto },
+    foto: { exposicao: 1, curva: 'aces', contraste: 1.04, saturacao: 1.08, temperatura: 0, baixas: [0, 0, 0], medias: [1, 1, 1], altas: [1, 1, 1], vinheta: 0.25, grao: 0.035, aberracao: 0, nitidez: 0, brilho: null, foco: null, oclusao: { forca: 0.8, raio: 0.5 }, raios: null, ...o.foto },
     /* luz de estúdio: caixas de luz que aparecem refletidas nos materiais. fundo = [alto, horizonte, baixo] */
     estudio({ fundo = ['#30343c', '#15171c', '#08090b'], luzes = [], forca = 1, desfoque = 0 } = {}) {
       const s = new THREE.Scene(),
@@ -144,6 +145,7 @@ export async function tres(palco, raiz, o = {}) {
       return l;
     },
     malha(geo, mat, pai = cena) {
+      if (geo.attributes.color && !mat.vertexColors) (mat = mat.clone()).vertexColors = true; // peças de T.fundir
       const m = new THREE.Mesh(geo, mat);
       m.castShadow = m.receiveShadow = true;
       if (pai) pai.add(m);
@@ -208,7 +210,7 @@ export async function tres(palco, raiz, o = {}) {
       ctx.drawImage(r.domElement, 0, 0);
     },
   };
-  return T;
+  return Object.assign(T, mundo(palco, T));
 }
 
 /* ---- palco.shader(raiz, { frag, dados }) : tela inteira calculada por pixel ----
