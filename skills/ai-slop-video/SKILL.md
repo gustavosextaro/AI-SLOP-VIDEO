@@ -72,7 +72,7 @@ Cada formato aceita um ou mais; `novo.js --formatos` mostra quais.
    - **Prévia.** Com a folha boa, mostre-a à pessoa (o caminho do arquivo e o que acontece em cada parte) e **espere o "pode gravar"**. Se ela pediu para fazer direto ou até o fim, ou se não há ninguém acompanhando, siga para o render e diga isso na entrega.
 8. **Render.** `video.js PASTA`. Em máquina fraca, `--jobs 1`; para rascunho, `--rapido`.
 9. **Conferência obrigatória.** `conferir.js PASTA`; abra **todas** as folhas em `saida/conferencia/` e faça a revisão de exatidão de [conferencia.md](referencias/conferencia.md). Corrija e repita até passar.
-10. **Entrega.** Informe os caminhos de MP4, capa e SRT; duração; voz e créditos gastos; fontes; pontos fracos; e, se houver voz: "Conferi por medição e transcrição; não ouvi o áudio. Ouça antes de publicar."
+10. **Entrega.** Informe os caminhos de MP4, capa e SRT; duração; voz e créditos gastos; fontes; pontos fracos; e, se houver voz: "Vídeo pronto! Assista e ouça inteiro antes de publicar."
 
 **Montar antes da voz:** `teste-audio.js PASTA` substitui os passos 5 e 6. Ele põe tons no lugar da voz e inventa os tempos, sem ElevenLabs, sem transcrição e sem gasto. O vídeo sai marcado como TESTE e não é entrega: depois, volte ao passo 5, e as cenas se ajustam sozinhas aos tempos reais.
 

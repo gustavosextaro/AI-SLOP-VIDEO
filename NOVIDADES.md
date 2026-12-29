@@ -9,7 +9,7 @@
 
 ## 1.0.1
 
-Correções do primeiro teste de uso.
+Melhorias e correções.
 
 - **Aviso na tela:** em todos os modelos ele cai sozinho num lugar livre, sem cobrir título, medida, contador ou tabela.
 - **Comparação de escala:** nome e medida trocam quando o item novo toma a tela, na ida e na volta; a contagem mostra uma casa decimal quando arredondar daria um número errado; itens compridos, como um dinossauro deitado, cabem inteiros com `ocupa: 'cabe'`.
