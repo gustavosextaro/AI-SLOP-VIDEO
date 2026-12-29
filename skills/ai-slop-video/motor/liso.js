@@ -7,6 +7,7 @@
 const { createCanvas } = require('@napi-rs/canvas');
 const { clamp, hash } = require('./util');
 const { G: G0, No, geo, torno, amassar, juntar, matriz, mul, ap, sub, cross, dot, nrm, rgb } = require('./tresd');
+const { campo, malhar } = require('./organico');
 
 /* ---------- geometrias lisas (além das do 3D de poucos polígonos) ---------- */
 const G = {
@@ -113,6 +114,8 @@ const G = {
     }
     return geo(v, f, uv);
   },
+  /* peças que se fundem numa pele só. Veja motor/organico.js */
+  organico: (partes, { passo = 0.05, une = 0.08 } = {}) => malhar(campo(partes, { une, cor3 }), passo),
 };
 
 /* normais suaves: média das faces vizinhas, respeitando quinas mais fechadas que "quina" graus */
@@ -151,6 +154,11 @@ function normais(g, quina = 40) {
 }
 const CACHE = new WeakMap();
 const normaisDe = (g, q) => {
+  if (g.n) {
+    let n = CACHE.get(g);
+    if (!n) CACHE.set(g, (n = Float32Array.from(g.f.flatMap(t => t.flatMap(k => g.n[k])))));
+    return n;
+  }
   if (g.vivo) return normais(g, q);
   let n = CACHE.get(g);
   if (!n) CACHE.set(g, (n = normais(g, q)));
@@ -166,12 +174,17 @@ for (let i = 0; i < 4096; i++) {
 }
 const lin1 = v => Math.pow(v / 255, 2.2),
   cor3 = c => (Array.isArray(c) ? c : rgb(c).map(lin1));
-/* material: cor, rug 0 (espelho) a 1 (fosco), metal 0..1, brilho (luz própria), alfa (vidro), duplo, desenho(x,y,z) */
+/* material: cor, rug 0 (espelho) a 1 (fosco), metal 0..1, brilho (luz própria), alfa (vidro), duplo, desenho(x,y,z)
+   pele (luz que atravessa a borda da sombra), veludo (pelugem clara no contorno), verniz (película brilhante por cima),
+   relevo(x,y,z) (altura em unidades da cena, só na luz) */
 const mat = (cor, o = {}) => ({
   rug: 0.5,
   metal: 0,
   brilho: 0,
   alfa: 1,
+  pele: 0,
+  veludo: 0,
+  verniz: 0,
   ...o,
   cor: cor3(cor),
 });
@@ -244,8 +257,11 @@ function criar3dLiso(S, { escala = 1, amostras = 2 } = {}) {
       centro: [0, 1, 0],
       ao: 0.8,
       exposicao: 1,
+      contra: null, // { dir, cor, forca }: luz por trás, que desenha o contorno
+      halo: 0, // o que é muito claro espalha luz em volta
     },
     nevoa = { cor: [0, 0, 0], de: 1e6, ate: 2e6 };
+  let L2, LX, LI, H2, HX; // telas de apoio do foco e do clarão
   let P = new Float32Array(0), // por vértice: tela x,y, 1/z
     L = new Float32Array(0), // posição no mundo
     Q = new Float32Array(0), // posição local
@@ -254,6 +270,7 @@ function criar3dLiso(S, { escala = 1, amostras = 2 } = {}) {
     TO = new Int32Array(0), // objeto de cada triângulo
     nt = 0,
     mats = [],
+    nosQ = [],
     V = null;
   const garante = n => {
     if (TM.length >= n) return;
@@ -304,6 +321,7 @@ function criar3dLiso(S, { escala = 1, amostras = 2 } = {}) {
   function triangulos(nos) {
     nt = 0;
     mats = [];
+    nosQ = nos;
     const [cx0, cy0, cz0] = cam.pos,
       { r, u, f, k, x: ox, y: oy } = V;
     nos.forEach((no, io) => {
@@ -372,7 +390,7 @@ function criar3dLiso(S, { escala = 1, amostras = 2 } = {}) {
         if (atras === 3) continue;
         const vs = [0, 1, 2].map(j => {
           const i = F[j] * 6,
-            l = g.v[F[j]],
+            l = (g.q || g.v)[F[j]],
             x = NL[t * 9 + j * 3],
             y = NL[t * 9 + j * 3 + 1],
             z = NL[t * 9 + j * 3 + 2];
@@ -739,6 +757,40 @@ function criar3dLiso(S, { escala = 1, amostras = 2 } = {}) {
         cg = e[1];
         cb = e[2];
       }
+    } else if (nosQ[TO[t]].geo.cor) {
+      const e = nosQ[TO[t]].geo.cor(
+        a * Q[q] + b * Q[q + 3] + c * Q[q + 6],
+        a * Q[q + 1] + b * Q[q + 4] + c * Q[q + 7],
+        a * Q[q + 2] + b * Q[q + 5] + c * Q[q + 8],
+      );
+      cr *= e[0];
+      cg *= e[1];
+      cb *= e[2];
+    }
+    if (m.relevo) {
+      // inclina a normal conforme a altura em volta do ponto
+      const x = a * Q[q] + b * Q[q + 3] + c * Q[q + 6],
+        y = a * Q[q + 1] + b * Q[q + 4] + c * Q[q + 7],
+        z = a * Q[q + 2] + b * Q[q + 5] + c * Q[q + 8],
+        E = 0.002,
+        h0 = m.relevo(x, y, z),
+        gx = (m.relevo(x + E, y, z) - h0) / E,
+        gy = (m.relevo(x, y + E, z) - h0) / E,
+        gz = (m.relevo(x, y, z + E) - h0) / E,
+        M = nosQ[TO[t]]._M,
+        e2 = M[0] * M[0] + M[4] * M[4] + M[8] * M[8] || 1,
+        ux = (M[0] * gx + M[1] * gy + M[2] * gz) / Math.sqrt(e2),
+        uy = (M[4] * gx + M[5] * gy + M[6] * gz) / Math.sqrt(e2),
+        uz = (M[8] * gx + M[9] * gy + M[10] * gz) / Math.sqrt(e2),
+        un = ux * nx + uy * ny + uz * nz;
+      nx -= ux - un * nx;
+      ny -= uy - un * ny;
+      nz -= uz - un * nz;
+      l = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+      nx *= l;
+      ny *= l;
+      nz *= l;
+      nv = Math.max(0.02, nx * vx + ny * vy + nz * vz);
     }
     // luz principal e sombra
     const sol = luz.sol,
@@ -792,15 +844,25 @@ function criar3dLiso(S, { escala = 1, amostras = 2 } = {}) {
         }
       }
     }
+    // pele: perto da linha da sombra a luz atravessa e sai avermelhada
+    let pr = 0,
+      pg = 0,
+      pb = 0;
+    if (m.pele && sol.forca > 0) {
+      const e = Math.exp(-((nl / 0.38) ** 2)) * 0.34 * m.pele * (nl > 0 ? som : sol.forca);
+      pr = e * sol.cor[0];
+      pg = e * 0.3 * sol.cor[1];
+      pb = e * 0.17 * sol.cor[2];
+    }
     if (nl < 0) nl = 0;
     const met = m.metal,
       h = ny * 0.5 + 0.5,
       ch = luz.chao,
       ce = luz.ceu,
       k0 = nl * som;
-    let ir = (ch[0] + (ce[0] - ch[0]) * h) * ao + k0 * sol.cor[0],
-      ig = (ch[1] + (ce[1] - ch[1]) * h) * ao + k0 * sol.cor[1],
-      ib = (ch[2] + (ce[2] - ch[2]) * h) * ao + k0 * sol.cor[2];
+    let ir = (ch[0] + (ce[0] - ch[0]) * h) * ao + k0 * sol.cor[0] + pr,
+      ig = (ch[1] + (ce[1] - ch[1]) * h) * ao + k0 * sol.cor[1] + pg,
+      ib = (ch[2] + (ce[2] - ch[2]) * h) * ao + k0 * sol.cor[2] + pb;
     const br = 2 + 220 * (1 - rug) ** 3,
       pot = (0.25 + (1 - rug) * 2.2) * (1 - rug * 0.7);
     er = eg = eb = 0;
@@ -824,6 +886,23 @@ function criar3dLiso(S, { escala = 1, amostras = 2 } = {}) {
       ib += n * p._c[2];
       if (n > 0) especular(dx, dy, dz, n, p._c);
     }
+    const beira = 1 - nv;
+    if (luz.contra) {
+      const K = luz.contra,
+        n = Math.max(0, nx * K.dir[0] + ny * K.dir[1] + nz * K.dir[2]) * beira * beira * K.forca * (0.35 + 0.65 * ao);
+      ir += n * K._c[0];
+      ig += n * K._c[1];
+      ib += n * K._c[2];
+      er += n * K._c[0] * 0.8;
+      eg += n * K._c[1] * 0.8;
+      eb += n * K._c[2] * 0.8;
+    }
+    if (m.veludo) {
+      const n = 1 + m.veludo * 2.2 * beira * beira * beira;
+      ir *= n;
+      ig *= n;
+      ib *= n;
+    }
     // reflexo do estúdio: céu, chão e painéis de luz
     reflexo(2 * nv * nx - vx, 2 * nv * ny - vy, 2 * nv * nz - vz, rug);
     const rr = RF[0],
@@ -836,10 +915,31 @@ function criar3dLiso(S, { escala = 1, amostras = 2 } = {}) {
       fb = 0.04 + (cb - 0.04) * met,
       kd = 1 - met,
       F = 1 - fz5;
+    let v0 = 0,
+      v1 = 0,
+      v2 = 0;
+    if (m.verniz) {
+      reflexo(2 * nv * nx - vx, 2 * nv * ny - vy, 2 * nv * nz - vz, 0.04);
+      const e = m.verniz * (0.045 + 0.955 * beira ** 5) * ro;
+      v0 = RF[0] * e;
+      v1 = RF[1] * e;
+      v2 = RF[2] * e;
+      if (k0 > 0) {
+        const [r0, g0, b0] = [er, eg, eb];
+        er = eg = eb = 0;
+        brilhoDe(ld[0] + vx, ld[1] + vy, ld[2] + vz, nx, ny, nz, 700, 1.6 * m.verniz * k0, sol.cor);
+        v0 += er;
+        v1 += eg;
+        v2 += eb;
+        er = r0;
+        eg = g0;
+        eb = b0;
+      }
+    }
     const lumi = m.brilho,
-      Rr = cr * (ir * kd * 0.92 + lumi) + (rr * ro + er) * (fr * F + fz5),
-      Rg = cg * (ig * kd * 0.92 + lumi) + (rg * ro + eg) * (fg * F + fz5),
-      Rb = cb * (ib * kd * 0.92 + lumi) + (rb * ro + eb) * (fb * F + fz5),
+      Rr = cr * (ir * kd * 0.92 + lumi) + (rr * ro + er) * (fr * F + fz5) + v0,
+      Rg = cg * (ig * kd * 0.92 + lumi) + (rg * ro + eg) * (fg * F + fz5) + v1,
+      Rb = cb * (ib * kd * 0.92 + lumi) + (rb * ro + eb) * (fb * F + fz5) + v2,
       nf = clamp((dist - nevoa.de) / (nevoa.ate - nevoa.de)),
       ex = luz.exposicao * (1 - nf);
     O[0] = tela(Rr * ex + nevoa._c[0] * nf);
@@ -928,6 +1028,10 @@ function criar3dLiso(S, { escala = 1, amostras = 2 } = {}) {
       F._c0 = Math.cos((F.angulo * (1 - (F.suave === undefined ? 0.35 : F.suave)) * Math.PI) / 180);
       F._c1 = Math.cos((F.angulo * Math.PI) / 180);
     }
+    if (luz.contra) {
+      luz.contra.dir = nrm(luz.contra.dir);
+      luz.contra._c = cor3(luz.contra.cor || '#ffffff');
+    }
     PN = luz.pontos.filter(p => p.forca > 0);
     PN.forEach(p => (p._c = cor3(p.cor)));
     estudio();
@@ -944,8 +1048,61 @@ function criar3dLiso(S, { escala = 1, amostras = 2 } = {}) {
       for (let i = 0; i < ZB.length; i++) if (ZB[i] < Z0[i]) IB[i] = -1;
       pinta(true);
     }
-    cx.putImageData(img, 0, 0);
+    lente();
     return cv;
+  }
+  /* o que a câmera faz com a luz: fundo fora de foco (cam.foco) e clarão em volta do que brilha (luz.halo) */
+  function lente() {
+    const F = cam.foco;
+    if (F) {
+      // o que está longe vai para uma camada separada, é borrado e volta por baixo do que está em foco
+      if (!L2) {
+        L2 = createCanvas(W, H);
+        LX = L2.getContext('2d');
+        LI = LX.createImageData(W, H);
+      }
+      const q = LI.data;
+      q.set(px);
+      for (let y = 0, i = 0; y < H; y++)
+        for (let x = 0; x < W; x++, i++) {
+          if (!px[i * 4 + 3]) continue;
+          const z = ZB[(y * BW + x) * A],
+            u = z > 0 ? clamp((1 / z - F.de) / (F.ate - F.de)) : 0;
+          if (u < 0.02) q[i * 4 + 3] = 0;
+          px[i * 4 + 3] *= 1 - u;
+        }
+      LX.putImageData(LI, 0, 0);
+      cx.putImageData(img, 0, 0);
+      cx.save();
+      cx.globalCompositeOperation = 'destination-over';
+      cx.filter = `blur(${((F.borrao === undefined ? 14 : F.borrao) * W) / 1080}px)`;
+      cx.drawImage(L2, 0, 0);
+      cx.filter = 'none';
+      cx.drawImage(L2, 0, 0); // fecha a beirada que o borrão deixa transparente
+      cx.restore();
+    } else cx.putImageData(img, 0, 0);
+    if (luz.halo > 0) {
+      const w = W >> 3,
+        h = H >> 3;
+      if (!H2) {
+        H2 = createCanvas(w, h);
+        HX = H2.getContext('2d', { willReadFrequently: true });
+      }
+      HX.clearRect(0, 0, w, h);
+      HX.drawImage(cv, 0, 0, w, h);
+      const m = HX.getImageData(0, 0, w, h),
+        d = m.data;
+      for (let i = 0; i < d.length; i += 4) d[i + 3] *= clamp((Math.max(d[i], d[i + 1], d[i + 2]) - 232) / 23);
+      HX.putImageData(m, 0, 0);
+      cx.save();
+      cx.globalCompositeOperation = 'lighter';
+      for (const [b, f] of [[0.012, 0.5], [0.04, 0.5]]) {
+        cx.globalAlpha = clamp(luz.halo * f);
+        cx.filter = `blur(${b * W}px)`;
+        cx.drawImage(H2, 0, 0, W, H);
+      }
+      cx.restore();
+    }
   }
   /* climas prontos: ajustam luz, reflexos e névoa e devolvem a cor de fundo sugerida */
   const CLIMAS = {
@@ -962,6 +1119,8 @@ function criar3dLiso(S, { escala = 1, amostras = 2 } = {}) {
     luz.sol = { ...luz.sol, dir: q.dir, forca: q.sol };
     luz.paineis.forEach((p, i) => (p.forca = (paineis0[i] || 1) * q.painel));
     luz.ao = q.ao;
+    luz.contra = null;
+    luz.halo = 0;
     luz.foco = nome === 'palco' ? { pos: [-1.5, 6, 2.5], alvo: [0, 0.6, 0], angulo: 22, suave: 0.5 } : null;
     nevoa.cor = q.fundo[1];
     nevoa.de = nome === 'estudio' ? 1e6 : 8;
@@ -969,7 +1128,7 @@ function criar3dLiso(S, { escala = 1, amostras = 2 } = {}) {
     return q.fundo;
   }
   /* deformar(geo, p => [x, y, z]): mesma malha com os vértices mudados, para corpo mole; as normais acompanham */
-  const deformar = (g, fn) => ({ ...g, v: g.v.map(p => fn(p)), vivo: true });
+  const deformar = (g, fn) => ({ ...g, v: g.v.map(p => fn(p)), n: undefined, q: g.cor && (g.q || g.v), vivo: true });
   return {
     cena, cam, luz, nevoa, ambiente, deformar, G, No, mat, ruido, amassar, juntar, cor3, projetar, render,
     /* desenha a cena na tela 2D */
