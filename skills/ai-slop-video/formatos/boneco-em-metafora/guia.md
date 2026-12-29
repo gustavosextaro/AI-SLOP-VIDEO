@@ -20,7 +20,7 @@ Não use para fato, número ou processo técnico (use infográfico ou pixel expl
 | Virada | 60 a 80% | a consequência aparece; a câmera se aproxima; a luz cresce |
 | Frase | 80 a 100% | uma linha de até 8 palavras e um último gesto que abre outra leitura |
 
-O último gesto é a parte que se comenta: no exemplo, quem falhou se levanta e pisa no primeiro degrau. Duração sugerida: 15 a 30 s.
+O último gesto é a parte que se comenta: no exemplo, quem falhou se levanta e pisa no primeiro degrau.
 
 ## Ritmo
 Padrão `sem-fala`: a frase final aparece escrita. Aceita `pouca-fala`, com uma ou duas frases ditas no fecho. Não há modo narrado: voz contínua explica a metáfora e mata a descoberta.

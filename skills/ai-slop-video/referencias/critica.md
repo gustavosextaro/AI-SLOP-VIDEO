@@ -1,0 +1,38 @@
+# Crítica e aprovação
+
+O render sai como `PREVIA-...mp4`. Prévia não é entrega. **"Passou na conferência" mede regras, não beleza, e "não abri o visual" não é entrega.**
+
+1. `conferir.js PASTA` mede o vídeo e cria as folhas em `saida/conferencia/` e a ficha em `critica/rodada-N.md`.
+2. **Abra cada folha.** Há um código escrito dentro da imagem; copie-o na ficha.
+3. Escreva a crítica **por trecho**: o que se vê (não o que você queria fazer), o que está fraco e o que vai mudar.
+4. Dê as notas e liste os defeitos. Nota abaixo de 8 ou defeito aberto pede correção, novo render e outra rodada. A primeira rodada nunca é a última.
+5. `aprovar.js PASTA` confere tudo e só então cria o MP4 final. Vale para aquele arquivo exato: mudou o vídeo, volta a ser prévia.
+
+## Como olhar
+Compare com o melhor vídeo que você já viu nesse estilo, não com a versão anterior. Em cada folha:
+- **De longe** (miniatura): dá para saber o que é? Os quadros parecem um filme ou a mesma imagem repetida?
+- **De perto** (`--quadros "4.2" --largura 900`): borda, encaixe, sombra, objeto cortado, mão atravessando, texto apertado.
+- **Entre quadros** (`movimento.png`): há peso e antecipação, ou as coisas deslizam?
+- **Sem som:** quem não ouve entende?
+- **Começo e fim** lado a lado: o final responde?
+
+| Nota | Significa |
+|---|---|
+| 5 | funciona, mas qualquer um faria |
+| 7 | bem feito, com um ponto que incomoda |
+| 8 | eu mostraria com orgulho |
+| 9 | tem uma imagem que fica na cabeça |
+
+## Quando está fraco
+| Sintoma | Tente |
+|---|---|
+| genérico | volte à direção: a ideia é que está fraca. Refaça o plano mais comum, não a cor |
+| vazio | primeiro plano desfocado, camadas atrás, textura, luz com recorte |
+| chapado | uma luz principal, lado escuro, contraluz, sombra de contato |
+| duro | antecipação, curva, atraso entre partes, câmera viva |
+| confuso | um assunto por plano, mais contraste nele, menos texto |
+| cara de brinquedo sem querer | textura em escala menor, foco mais longo, cor menos saturada |
+| cansa | mude o tamanho do plano; corte antes |
+| fim fraco | volte à imagem do começo com a consequência |
+
+Avisos automáticos de quadro chapado, parado ou repetido são pistas. Se for minimalismo de propósito, diga na crítica por que funciona.

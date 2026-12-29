@@ -6,9 +6,7 @@ Pixel art detalhado que parte de algo comum, mergulha dentro dele e mostra a cau
 Processos invisíveis: corpo, natureza, física, comida, máquinas, tecnologia. Ótimo quando o roteiro responde "o que acontece por dentro?". Evite em opinião, história pessoal ou lista de dicas sem processo: prefira um formato com personagem.
 
 ## Estrutura
-Sugestão: 20 a 60 s.
-
-1. **Cena externa (0 a 3 s):** o objeto cotidiano em ação, com um acontecimento já no primeiro segundo.
+1. **Cena externa (abertura):** o objeto cotidiano em ação, com um acontecimento já no primeiro segundo.
 2. **Mergulho:** a câmera entra no objeto, com riscos de velocidade.
 3. **Por dentro (60 a 70%):** corte ampliado em que cada frase muda o estado do sistema. Marque as etapas com título e, se couber, a escala de tempo ("HORAS → DIAS").
 4. **Clímax:** a virada física do processo (rompe, fecha, estoura, liga).
@@ -39,7 +37,7 @@ Voz curiosa e rápida, de quem descobriu algo agora. Trilha `curiosa` (baixo e m
 - Trocar só as cores do exemplo e manter o mesmo desenho para outro tema.
 
 ## Conto curto sem fala
-Variante do modo `sem-fala`: uma história de 14 a 20 s, sem voz e sem texto, contada por objetos com carinha. Mantém a grade e o acabamento do formato; troca explicação por emoção. Exemplo completo em `exemplo-conto/`.
+Variante do modo `sem-fala`: uma história curta, sem voz e sem texto, contada por objetos com carinha. Mantém a grade e o acabamento do formato; troca explicação por emoção. Exemplo completo em `exemplo-conto/`.
 
 **Quando usar:** público geral e infantil, marca simpática, mensagem de aceitação, utilidade inesperada de um produto. Não use para dado, processo técnico ou tema sério com pessoas reais.
 

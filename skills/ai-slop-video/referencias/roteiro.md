@@ -14,10 +14,11 @@
 ## Tamanho no modo narrado
 - Não há máximo. Em português são 2,9 a 3,2 palavras por segundo: cerca de 180 palavras por minuto. Meça com `scripts/roteiro.js`.
 - **Roteiro pronto da pessoa entra inteiro.** Não enxugue, corte, divida nem pergunte por causa do tamanho. Informe a duração prevista, os créditos de voz e que o render demora mais, e siga.
-- **Você está escrevendo:** use a duração que a pessoa pediu ou, sem pedido, a faixa sugerida do modelo.
+- **Você está escrevendo:** use a duração que a pessoa pediu. Sem pedido, escreva o que a ideia precisa e avise quanto deu. Para caber num tempo, mude a quantidade de partes, nunca a velocidade da fala.
 
 ## Estrutura que segura a atenção
-1. **Gancho (0 a 3 s):** algo concreto e visível que contradiz a expectativa ou abre uma pergunta. Sem "olá" nem "neste vídeo".
+A estrutura vem da mecânica escolhida em [mecanicas.md](mecanicas.md); ficção, de [historia.md](historia.md). Em qualquer uma:
+1. **Gancho (a primeira frase):** algo concreto e visível que contradiz a expectativa ou abre uma pergunta. Sem "olá" nem "neste vídeo".
 2. **Desenvolvimento:** uma ideia por frase, na ordem em que as coisas acontecem. Cada frase precisa sugerir uma imagem; se não sugere, reescreva.
 3. **Virada:** o detalhe surpreendente perto de dois terços do vídeo.
 4. **Fecho:** síntese curta que conversa com o gancho. Chamada para ação só se a pessoa pedir.

@@ -1,5 +1,20 @@
 # Novidades
 
+## 2.0.0
+
+**Agora dá para criar qualquer vídeo, em qualquer estilo.**
+
+- **Motor novo:** as cenas usam tudo o que um navegador faz, como 3D com luz e materiais de verdade, sombras, reflexos, foco, desenho, papel, aquarela e letras animadas. Usa o Chrome, Edge ou Chromium do seu computador, sem abrir janela.
+- **Direção de arte:** antes de desenhar, a IA pensa em três caminhos diferentes e escolhe um visual próprio para o seu tema.
+- **Revisão de verdade:** o vídeo sai como prévia e só vira final depois que a IA olha os quadros, escreve uma crítica, dá notas e corrige.
+- **Histórias:** um método para criar ficção com regra, pista e virada, e personagens, multidões e cidades em 3D.
+- **Variações, testes e séries:** peça versões realmente diferentes do mesmo tema.
+- **Memória:** seus vídeos e correções ficam anotados no seu computador, para a IA não se repetir.
+- **Duração livre:** vale a que você pedir. Sem pedido, a ideia decide.
+- **Os 10 modelos continuam:** viraram exemplos. Seus projetos antigos abrem e gravam como antes.
+
+Depois de atualizar, peça *"confira se meu computador está pronto"*: há bibliotecas novas para instalar.
+
 ## 1.0.2
 
 - **Vídeo do tamanho do seu roteiro:** não existe mais trava de um minuto. Se o texto dá dois minutos ou mais, o vídeo sai inteiro, sem cortes e sem você precisar pedir. Vídeos que você já começou também ficam livres.

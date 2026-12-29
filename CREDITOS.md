@@ -20,11 +20,16 @@ Quem publicar um vídeo com o Mapa que muda deve citar NASA e Natural Earth na d
 | Item | Uso | Licença |
 |---|---|---|
 | [@napi-rs/canvas](https://github.com/Brooooooklyn/canvas) | fontes, PNG e tela 2D | MIT (embute Skia, BSD de 3 cláusulas) |
+| [Three.js](https://threejs.org) 0.188 | 3D do motor livre | MIT |
+| [cannon-es](https://github.com/pmndrs/cannon-es) 0.20 | física | MIT |
+| [opentype.js](https://github.com/opentypejs/opentype.js) 1.3 | letras em 3D | MIT |
+| Famílias de letra do [Fontsource](https://fontsource.org) (lista em `skills/ai-slop-video/package.json`) | textos do motor livre | SIL Open Font License 1.1 ou Apache 2.0, conforme a família |
+| Chrome, Edge ou Chromium, o que a pessoa já tiver | desenha os quadros | licença do próprio navegador |
 | [FFmpeg](https://ffmpeg.org/legal.html) com x264 | vídeo e áudio | LGPL/GPL, conforme a compilação |
 | [whisper.cpp](https://github.com/ggml-org/whisper.cpp) e modelos Whisper | transcrição local | MIT |
 | [Node.js](https://nodejs.org) | execução | MIT |
 
-Rasterizadores de pixels e de 3D (retrô e liso), simulação, cenas, trilhas e efeitos sonoros são código original deste projeto. Fora a imagem da NASA, nenhuma imagem, vídeo, música ou gravação de terceiros acompanha a skill.
+Céu, materiais, bonecos, multidões, iluminação final e som do motor livre, rasterizadores de pixels e de 3D (retrô e liso), simulação, cenas, trilhas e efeitos sonoros são código original deste projeto. Fora a imagem da NASA, nenhuma imagem, vídeo, música ou gravação de terceiros acompanha a skill.
 
 ## Fatos dos exemplos
 Os exemplos mostram a técnica. Antes de reaproveitar um número deles, confira a fonte.

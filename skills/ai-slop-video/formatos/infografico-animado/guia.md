@@ -8,16 +8,16 @@ Ideia abstrata que fica clara com objeto e quantidade: ciência, dinheiro, consu
 Evite em emoção íntima, depoimento, notícia com pessoas reais e prova física de produto (mostre o produto). Para mergulhar num mecanismo passo a passo, `pixel-explicativo` rende mais. Para opinião com notas, `ranking-em-faixas`.
 
 ## Estrutura
-Sugestão: 20 a 60 s, com 5 a 12 telas. Uma ideia por tela; roteiro maior, mais telas.
+Uma ideia por tela. Roteiro maior leva mais telas.
 
-| Bloco | Tempo | O que acontece |
+| Bloco | Parte do vídeo | O que acontece |
 |---|---|---|
-| Gancho | 0 a 3 s | veja abaixo |
-| Tamanho do problema | 3 a 8 s | o número vira objetos contáveis ("7 galões") |
+| Gancho | abertura | veja abaixo |
+| Tamanho do problema | até 20% | o número vira objetos contáveis ("7 galões") |
 | Comparação ou causa | 20 a 40% | dois valores na mesma régua, ou o mecanismo em ação |
 | Virada | 60 a 75% | a cor do fundo muda por completo e algo quebra a tendência |
 | Resultado | 75 a 90% | o número muda na tela, com o objeto reagindo |
-| Fecho | últimos 2 a 3 s | a conclusão em uma imagem alegre ou irônica |
+| Fecho | fim | a conclusão em uma imagem alegre ou irônica |
 
 **Os 3 primeiros segundos:** cena ilustrada completa, já em movimento no quadro zero, com um personagem-objeto e uma acusação, pergunta ou número. O número gigante entra na palavra que o diz, no máximo aos 2,5 s. Nada de logotipo, saudação ou título parado.
 

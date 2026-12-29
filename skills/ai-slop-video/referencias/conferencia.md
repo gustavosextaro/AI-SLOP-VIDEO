@@ -1,5 +1,7 @@
 # Conferência antes de entregar
 
+O passo a passo de crítica e aprovação está em [critica.md](critica.md). Aqui: o que é medido e a revisão de exatidão.
+
 `conferir.js PASTA` mede o MP4 pronto. Qualquer `FALHOU` impede a entrega.
 
 | Item | Regra | Se falhar |

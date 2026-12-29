@@ -1,6 +1,6 @@
 # Modelos de vídeo
 
-São 10. Abra a pasta de cada um para ver a foto, para que serve e como pedir. No pedido, use o nome da primeira coluna.
+São 10 **exemplos** do que a skill faz. Você não precisa escolher um: qualquer ideia, em qualquer estilo, vale. Se gostar de um destes, abra a pasta de cada um para ver a foto, para que serve e como pedir. No pedido, use o nome da primeira coluna.
 
 <!-- formatos -->
 | Modelo | Para que serve | Precisa de voz? | Modos |

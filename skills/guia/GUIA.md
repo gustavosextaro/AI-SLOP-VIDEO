@@ -1,53 +1,56 @@
 # Guia de uso
 
-Você dá um tema, a IA escreve o roteiro, desenha as cenas, mostra a prévia e grava o vídeo. Não é preciso saber programar.
+Você conta a ideia e recebe o vídeo pronto, em qualquer estilo. Não é preciso saber programar.
 
 ## Primeira vez
 
-1. Instale o [Node](https://nodejs.org/) e o [FFmpeg](https://ffmpeg.org/download.html). Se preferir, pule este passo e deixe o Claude ajudar.
+1. Instale o [Node](https://nodejs.org/), o [FFmpeg](https://ffmpeg.org/download.html) e o [Chrome](https://www.google.com/chrome/) (Edge ou Chromium também servem). Se preferir, pule este passo e deixe o Claude ajudar.
 2. Abra uma conversa nova no Claude Code, na pasta em que quer guardar seus vídeos.
 3. Peça: *"Confira se meu computador está pronto para criar vídeos."* Se faltar algo, a IA diz o quê e pede sua autorização antes de instalar.
 
 ## Seu primeiro vídeo
 
-Comece por um modelo sem voz, que é o caminho mais rápido:
+Escreva o que você quer, do seu jeito:
 
-> Crie um vídeo no modelo Comparação de escala com dinossauros, começando por uma galinha. Mostre a prévia antes de gravar.
+> Faz um trailer de terror sobre a segunda-feira.
 
-1. **Roteiro:** você lê o texto e os números, com as fontes.
-2. **Prévia:** uma folha com vários momentos do vídeo. Diga o que mudar, uma ou duas coisas por vez.
-3. **Vídeo:** a IA espera você responder *"pode gravar"*. Leva alguns minutos.
+1. **Ideia:** a IA pensa em três caminhos, escolhe um e conta qual foi.
+2. **Criação:** ela desenha cada cena, olha os quadros e corrige.
+3. **Revisão:** o vídeo sai primeiro como prévia (o nome começa com `PREVIA`). Só vira final depois de uma crítica com notas.
 
-Não quer acompanhar? Escreva *"faça direto até o fim"* no pedido, e ela só mostra o vídeo pronto.
+Quer participar? Escreva *"me mostre antes de gravar"* no pedido.
 
-Os arquivos ficam na sua pasta de trabalho, em `videos/nome-do-video/saida`: o vídeo em MP4, a capa em PNG e a legenda em SRT.
+Os arquivos ficam na sua pasta de trabalho, em `videos/nome-do-video/saida`.
 
 ## Como pedir um vídeo
 
-Diga cinco coisas. Só o tema é obrigatório; o resto a IA sugere.
+Só o tema é obrigatório. O resto a IA decide, e você muda.
 
 | O quê | Exemplo |
 |---|---|
-| **Modelo** | Infográfico animado |
-| **Tema ou roteiro** | quanto custa deixar aparelhos na tomada |
-| **Voz** | narrado, pouca fala ou sem fala |
-| **Duração** | uns 30 segundos, 2 minutos, o que precisar |
-| **Final** | desligar o que não usa |
-
-Modelo para copiar:
-
-> Crie um vídeo no modelo **[modelo]** sobre **[tema]**. Voz: **[narrado, pouca fala ou sem fala]**. Duração: **[segundos]**. No final, a pessoa precisa entender que **[ideia]**. Mostre a prévia antes de gravar.
-
-**Já tem o roteiro?** Ele entra inteiro, de qualquer tamanho. A IA só avisa quanto o vídeo vai durar, quanto a voz deve gastar e que gravar um vídeo longo demora mais.
+| **Tema ou roteiro** | como nasce uma tempestade |
+| **Estilo** | papel recortado, 3D com bonequinhos, aquarela, terror, luxo... ou não diga nada |
+| **Sensação** | engraçado, emocionante, assustador, calmo |
+| **Duração** | a que você quiser |
+| **Voz** | sem voz, com a sua gravação ou com a ElevenLabs |
 
 Pedidos prontos:
 
-- *Crie um vídeo no modelo Bolinhas com contador: um boato começa com uma pessoa e cada encontro conta para mais uma. Quanto tempo até a cidade inteira saber? Sem fala.*
-- *Crie um vídeo no modelo Pixel explicativo sobre como nasce um raio, da nuvem até o chão. Narrado, 40 segundos.*
-- *Transforme este roteiro em um vídeo no modelo Low-poly retrô, com uma coruja apresentando: (cole o texto).*
-- *Use esta gravação minha como narração em um vídeo no modelo Infográfico animado: voz.m4a.*
+- *Quero um vídeo de papel recortado mostrando como nasce uma tempestade.*
+- *Faz um comercial bem luxuoso do meu perfume, chamado Aurora.*
+- *Cria uma história de uma cidade com uma regra maluca, em 3D com bonequinhos, e final surpreendente.*
+- *Explica por que o gelo flutua, como se fosse uma maquete.*
+- *Transforme este roteiro em vídeo: (cole o texto).*
+- *Use esta gravação minha como narração: voz.m4a.*
+- *Gostei deste vídeo: referencia.mp4. Faz um meu com o mesmo tipo de ritmo.*
 
-## Os 10 modelos
+**Já tem o roteiro?** Ele entra inteiro, de qualquer tamanho.
+
+**Quer versões diferentes?** Peça *"faça três variações deste vídeo"*, *"quero testar dois começos"* ou *"transforme isto numa série"*.
+
+## Dez exemplos prontos
+
+Mostram o que dá para fazer. Você não precisa escolher um deles; se gostar de algum, peça pelo nome.
 
 <table>
 <tr><td align="center"><img src="../../imagens/pixel-explicativo.webp" width="240" alt="Exemplo animado do modelo Pixel explicativo"><br>Pixel explicativo</td><td align="center"><img src="../../imagens/low-poly-retro.webp" width="240" alt="Exemplo animado do modelo Low-poly retrô"><br>Low-poly retrô</td></tr>
@@ -77,11 +80,13 @@ Quer um modelo só seu? Peça *"crie um modelo novo de vídeo"* e descreva o est
 ## Como conseguir um resultado melhor
 
 - **Uma ideia por vídeo.** "Por que a pipoca estoura" funciona melhor que "tudo sobre milho".
-- **Escolha o modelo pelo assunto.** Processo pede Pixel explicativo; lista pede Ranking; número que cresce pede Bolinhas.
+- **Diga a sensação que você quer.** "Assustador e engraçado" ajuda mais que "bonito".
+- **Mostre o que é só seu.** Nome, produto, foto, história real: é o que ninguém mais tem.
+- **Não gostou do caminho?** Peça *"me dê outra ideia"* antes de pedir ajuste de cor.
 - **Comece pela pergunta.** Os primeiros três segundos precisam dar vontade de ver o fim.
 - **Responda no final.** Se o vídeo pergunta "quando atravessa?", a última cena mostra quando.
 - **Críticas concretas.** Prefira *"o título cobre o personagem aos 8 segundos"* a *"não gostei"*.
-- **Aprove a prévia antes de gravar.** É ali que os ajustes são rápidos.
+- **Conte o que achou.** O Claude anota suas correções no seu computador e usa nos próximos.
 - **Mande suas fontes.** Se você já tem o dado certo, cole o link junto.
 
 ## Conectar a voz
@@ -128,6 +133,8 @@ Vídeo com voz usa também o whisper.cpp, um programa gratuito que acerta a lege
 | `node` ou `ffmpeg` não encontrado | Instale, feche e abra o terminal de novo |
 | Falta a biblioteca de desenho | Peça *"instale o que falta para os vídeos"* |
 | `elevenlabs` não aparece | Digite `/mcp` e entre na conta; depois `/reload-plugins` |
+| Diz que falta o navegador | Instale o Chrome. O vídeo é desenhado nele, sem abrir janela |
+| O arquivo se chama `PREVIA-...` | Falta a revisão. Peça *"revise e aprove o vídeo"* |
 | Voz ocupada ou sem créditos | Tente mais tarde ou use uma gravação sua |
 | Saiu escrito "TESTE SEM VOZ" | É rascunho sem narração. Peça a versão com voz |
 | Uma palavra aparece como diferente do roteiro | Ouça o trecho indicado. Muitas vezes é erro da transcrição |
@@ -145,4 +152,4 @@ claude plugin update ai-slop-video@ai-slop-video
 
 Depois, abra uma conversa nova.
 
-Seus vídeos ficam na sua pasta de trabalho. A biblioteca de desenho e os modelos que você criou ficam em `~/.ai-slop-video`. Nenhum dos dois é apagado. Só não edite arquivos dentro da pasta da skill: ela é trocada inteira.
+Seus vídeos ficam na sua pasta de trabalho. As bibliotecas, o registro dos seus vídeos e os modelos que você criou ficam em `~/.ai-slop-video`. Nada disso é apagado. Só não edite arquivos dentro da pasta da skill: ela é trocada inteira.

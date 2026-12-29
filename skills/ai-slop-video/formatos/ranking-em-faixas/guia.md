@@ -8,9 +8,9 @@ Listas de coisas comparáveis em que todo mundo tem opinião: ferramentas, hábi
 Evite em tema sensível (doença, tragédia, corpo, religião, pessoas reais), em opções que não se comparam e em assunto de uma resposta só. Se a pessoa quer entender um processo, use `infografico-animado` ou `pixel-explicativo`.
 
 ## Estrutura
-Sugestão: 25 a 60 s, com 4 a 8 itens. Roteiro maior leva mais itens, no mesmo ritmo.
+Roteiro maior leva mais itens, no mesmo ritmo.
 
-| Bloco | Tempo | O que acontece |
+| Bloco | Exemplo de tempo | O que acontece |
 |---|---|---|
 | Tema | 0 a 2 s | nome do tema gigante, tabela vazia, juíza em cena |
 | Item | 3 a 8 s cada | nome colorido → piada → argumento → "Faixa X!" |

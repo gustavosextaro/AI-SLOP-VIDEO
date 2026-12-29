@@ -1,8 +1,72 @@
 # AI-SLOP-VIDEO
 
-Uma skill para o Claude Code que cria vídeos verticais para Reels, TikTok e Shorts, só com código. Você dá um tema ou um roteiro, escolhe um dos 10 modelos e recebe o vídeo pronto, com legendas, trilha e capa.
+**Qualquer vídeo, em qualquer estilo.** Uma skill para o Claude Code que cria vídeos verticais para Reels, TikTok e Shorts. Você conta a ideia, com as suas palavras, e ela faz o trabalho de um estúdio: pensa a história, escolhe o visual, anima, faz a trilha e revisa antes de entregar.
 
 Criada por [@gustavosextaro](https://github.com/gustavosextaro).
+
+## O que dá para pedir
+
+O que você imaginar. Alguns pedidos para começar:
+
+> Faz um trailer de terror sobre a segunda-feira.
+
+> Quero um vídeo de papel recortado mostrando como nasce uma tempestade.
+
+> Faz um comercial bem luxuoso do meu perfume, chamado Aurora.
+
+> Cria uma história de uma cidade com uma regra maluca, em 3D com bonequinhos, e final surpreendente.
+
+> Transforma este roteiro em vídeo: (cole o texto).
+
+> Faz três versões diferentes deste vídeo.
+
+3D com luz de cinema, bonecos, massinha, papel, aquarela, ilustração, neon, planta técnica, pixel, letras que se mexem, multidões, cidades, mar, fogo, espaço: tudo é desenhado por código, no seu computador. Não disse o estilo? O Claude pensa em três caminhos diferentes e escolhe o mais forte para o seu tema.
+
+A duração é a que você quiser.
+
+## Instalar
+
+**Pelo jeito mais fácil:** abra o Claude Code e mande esta mensagem:
+
+> Instale a skill de vídeos deste repositório e veja se falta algo no meu computador: https://github.com/gustavosextaro/AI-SLOP-VIDEO
+
+**Ou com os comandos.** No Claude Code, digite uma linha de cada vez:
+
+```
+/plugin marketplace add gustavosextaro/AI-SLOP-VIDEO
+/plugin install ai-slop-video@ai-slop-video
+```
+
+Os dois jeitos fazem a mesma coisa. Depois, abra uma conversa nova e digite:
+
+```
+/ai-slop-video:guia
+```
+
+O guia confere se o seu computador está pronto e mostra por onde começar. Você também pode ler aqui: **[Guia de uso](skills/guia/GUIA.md)**.
+
+É preciso ter o [Claude Code](https://code.claude.com/docs), o [Node](https://nodejs.org/) 18 ou mais novo, o [FFmpeg](https://ffmpeg.org/download.html) e o navegador Chrome, Edge ou Chromium. O Claude confere e ajuda a instalar o que faltar.
+
+<details>
+<summary>Para o Claude: como instalar a partir do link</summary>
+
+Rode `claude plugin marketplace add gustavosextaro/AI-SLOP-VIDEO` e `claude plugin install ai-slop-video@ai-slop-video`. Peça para a pessoa abrir uma conversa nova e digitar `/ai-slop-video:guia`. Não copie a pasta para outro lugar: assim a atualização continua funcionando.
+
+</details>
+
+## Usar
+
+Peça em português, do seu jeito. Só o tema é obrigatório; estilo, duração, voz e final o Claude decide, e você muda o que quiser.
+
+1. Ele conta a ideia do vídeo em uma ou duas frases.
+2. Desenha, olha quadro a quadro, critica e corrige. O vídeo só é liberado depois dessa revisão.
+3. Você recebe o MP4 (1080×1920) e a capa, com a legenda em arquivo separado quando há texto falado.
+
+Um vídeo caprichado leva tempo: conte com dezenas de minutos entre criar e gravar. Mais exemplos no [guia de uso](skills/guia/GUIA.md).
+
+## Exemplos prontos
+
+Estes 10 modelos vêm junto. São **exemplos do que dá para fazer**, não uma lista para escolher. Se gostar de um, peça pelo nome.
 
 <table>
 <tr><td align="center"><img src="imagens/pixel-explicativo.webp" width="300" alt="Exemplo animado do modelo Pixel explicativo"><br>Pixel explicativo</td><td align="center"><img src="imagens/low-poly-retro.webp" width="300" alt="Exemplo animado do modelo Low-poly retrô"><br>Low-poly retrô</td></tr>
@@ -27,51 +91,9 @@ Criada por [@gustavosextaro](https://github.com/gustavosextaro).
 
 No **Pixel explicativo** também dá para pedir *"um conto curto em pixel art, sem fala"*: uma historinha contada só com imagem e música.
 
-## Instalar
-
-**Pelo jeito mais fácil:** abra o Claude Code e mande esta mensagem:
-
-> Instale a skill de vídeos deste repositório e veja se falta algo no meu computador: https://github.com/gustavosextaro/AI-SLOP-VIDEO
-
-**Ou com os comandos.** No Claude Code, digite uma linha de cada vez:
-
-```
-/plugin marketplace add gustavosextaro/AI-SLOP-VIDEO
-/plugin install ai-slop-video@ai-slop-video
-```
-
-Os dois jeitos fazem a mesma coisa. Depois, abra uma conversa nova e digite:
-
-```
-/ai-slop-video:guia
-```
-
-O guia confere se o seu computador está pronto e mostra por onde começar. Você também pode ler aqui: **[Guia de uso](skills/guia/GUIA.md)**.
-
-É preciso ter o [Claude Code](https://code.claude.com/docs), o [Node](https://nodejs.org/) 18 ou mais novo e o [FFmpeg](https://ffmpeg.org/download.html). O Claude confere e ajuda a instalar o que faltar.
-
-<details>
-<summary>Para o Claude: como instalar a partir do link</summary>
-
-Rode `claude plugin marketplace add gustavosextaro/AI-SLOP-VIDEO` e `claude plugin install ai-slop-video@ai-slop-video`. Peça para a pessoa abrir uma conversa nova e digitar `/ai-slop-video:guia`. Não copie a pasta para outro lugar: assim a atualização continua funcionando.
-
-</details>
-
-## Usar
-
-Peça em português, com o nome do modelo e o tema:
-
-> Crie um vídeo no modelo Comparação de escala com dinossauros, começando por uma galinha.
-
-Já tem um roteiro? Cole junto. Não sabe qual modelo escolher? Pergunte: *"qual modelo combina com um vídeo sobre café?"*. Mais exemplos e dicas no [guia de uso](skills/guia/GUIA.md).
-
-O vídeo pode ter a duração que você quiser. Se o seu roteiro dá dois minutos ou mais, ele sai com dois minutos ou mais, inteiro.
-
-Você recebe o MP4 (1080×1920), a capa e a legenda em arquivo separado.
-
 ## Voz
 
-**Quatro modelos não precisam de voz:** Bolinhas com contador, Boneco em metáfora, Comparação de escala e Teste de zero a cem. Infográfico animado, Mapa que muda e Pixel explicativo também saem sem fala, se você pedir.
+**Voz é opcional.** Se você não pedir, o vídeo conta a ideia com imagem, texto na tela, trilha e efeitos.
 
 Para vídeos narrados, há duas opções:
 
@@ -87,7 +109,7 @@ claude plugin marketplace update ai-slop-video
 claude plugin update ai-slop-video@ai-slop-video
 ```
 
-Depois, abra uma conversa nova. Nada seu se perde: os vídeos ficam na sua pasta de trabalho, e os modelos que você criar ficam em `~/.ai-slop-video`, fora da skill. O que mudou em cada versão está em [NOVIDADES.md](NOVIDADES.md).
+Depois, abra uma conversa nova. Nada seu se perde: os vídeos ficam na sua pasta de trabalho, e os modelos que você criar, as bibliotecas e o registro dos seus vídeos ficam em `~/.ai-slop-video`, fora da skill. O que mudou em cada versão está em [NOVIDADES.md](NOVIDADES.md).
 
 ## Quanto custa
 
@@ -104,6 +126,9 @@ Depois, abra uma conversa nova. Nada seu se perde: os vídeos ficam na sua pasta
 | A skill não aparece | Abra uma conversa nova depois de instalar |
 | Diz que falta Node ou FFmpeg | Instale, feche e abra o terminal |
 | O vídeo saiu com "TESTE SEM VOZ" | É um rascunho. Peça a versão com voz |
+| Diz que falta o navegador | Instale o [Chrome](https://www.google.com/chrome/). O vídeo é desenhado nele, sem abrir janela |
+| O vídeo saiu com nome "PREVIA" | Ainda não passou pela revisão. Peça *"revise e aprove o vídeo"* |
+| Ficou parecido com outro vídeo seu | Diga *"quero outro caminho"*. O Claude guarda o que já fez para não repetir |
 | O computador fica lento ao gravar | Peça *"renderize com um processo só"* |
 
 Mais soluções no [guia](skills/guia/GUIA.md#se-der-problema).
@@ -113,7 +138,7 @@ Mais soluções no [guia](skills/guia/GUIA.md#se-der-problema).
 | Skill | Para que serve |
 |---|---|
 | `guia` | Mostra os primeiros passos, exemplos de pedidos e soluções de problemas. |
-| `ai-slop-video` | Cria os vídeos. Os modelos ficam em [formatos](skills/ai-slop-video/formatos/README.md), cada um com foto e explicação. |
+| `ai-slop-video` | Cria os vídeos. Os exemplos ficam em [formatos](skills/ai-slop-video/formatos/README.md), cada um com foto e explicação. |
 
 ## Bom saber
 
