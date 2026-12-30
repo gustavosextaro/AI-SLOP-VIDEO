@@ -58,7 +58,7 @@ Peça boa repetida vira molde. Em **Peças**, declare elenco, aperto, ameaça e 
 - Português falado, palavra de casa. Nome curto para quem importa; o resto é ofício ou apelido.
 - A voz não descreve o que a imagem já mostra. Em cada bloco, deixe uma piada só para a imagem.
 - Uma frase volta pelo menos uma vez, com outro sentido na última.
-- **Silêncio se escreve:** diga em `historia.md` onde a voz para e o que se vê.
+- **Silêncio se escreve:** `[pausa 1.2]` no lugar exato do roteiro, e em `historia.md` o que se vê.
 - Dá para adivinhar o fim na metade? Troque a virada; não a esconda melhor.
 
 ## Na tela
@@ -70,10 +70,10 @@ Peça boa repetida vira molde. Em **Peças**, declare elenco, aperto, ameaça e 
 - **Multidão** nas viradas públicas; vazio para a solidão. **Cor e hora do dia** acompanham o sentimento.
 - **Nada parado.** Avanço lento de câmera, poeira, gente ao fundo. Em narração corrida, o plano raramente passa de uns 4 s.
 - **Legenda** curta, longe de rosto, mão e do objeto da frase: `legenda: { porVez: 1 }` para uma palavra por vez.
-- **Uma cor guardada.** Escolha uma e não a use até a virada. Confira nas folhas que ela não vazou antes.
+- **Uma cor guardada.** Escolha uma e não a use até a virada. Escreva-a em `reservas` e a conferência prova que ela não vazou.
 - **Elenco de objetos** com ordem, passo e som fixos vira personagem sem precisar de rosto.
 - O último plano volta ao lugar do primeiro, e algo nele mudou. A composição que volta é **a mesma função com outro clima**, não uma cópia.
 
-O estilo é escolha da direção de arte: história não é sinônimo de 3D. Se for 3D com bonecos: [personagens](tecnicas/personagens.md), [multidão e escala](tecnicas/multidao-e-escala.md), [cidade e casas](tecnicas/cidade-e-casas.md), [câmera](tecnicas/camera.md). Personagens sempre originais: nada de avatar de jogo, desenho ou marca.
+O estilo é escolha da direção de arte: história não é sinônimo de 3D nem de desenho. Ilustração com gente: [em chapas](tecnicas/ilustracao-em-chapas.md). 3D com bonecos: [personagens](tecnicas/personagens.md), [multidão e escala](tecnicas/multidao-e-escala.md), [cidade e casas](tecnicas/cidade-e-casas.md), [câmera](tecnicas/camera.md). Personagens sempre originais: nada de avatar de jogo, desenho ou marca.
 
 Monte tudo com `teste-audio.js`, sem gastar. **A voz final gasta créditos da pessoa:** mostre o roteiro e a estimativa antes.

@@ -44,11 +44,12 @@ try {
     process.exit(1);
   }
   if (mp4 !== N.final) fs.renameSync(mp4, N.final);
-  entrega.gravar(V, { ...(e.fonte ? { fonte: e.fonte, planos: e.planos } : {}), estado: 'aprovado', arquivo: path.basename(N.final), sha256: sha, rodada: ult.n, notas, em: new Date().toISOString(), ...(teste ? { falta: 'voz real' } : {}) });
+  entrega.gravar(V, { ...(e.fonte ? { fonte: e.fonte, planos: e.planos } : {}), estado: 'aprovado', arquivo: path.basename(N.final), sha256: sha, rodada: ult.n, notas, em: new Date().toISOString(), ...(teste ? { falta: 'voz real' } : c.voz ? { voz: { estado: c.voz.estado, falta: c.voz.falta } } : {}) });
   if (etapas.usa(pasta)) etapas.avaliar(pasta);
   memoria.anotar({ ...V, D: c.duracao }, teste ? 'visual aprovado, sem voz' : 'aprovado');
   console.log(`Aprovado na rodada ${ult.n}: ${N.final}`);
   if (teste) proximo('o visual está aprovado, mas isto é um TESTE SEM VOZ, não a entrega. Para a voz real (gasta créditos da ElevenLabs), siga referencias/narracao.md e rode', cmd('alinhar.js', pasta, '--audio', 'ARQUIVO'));
+  else if (c.voz && c.voz.estado !== 'ouvida') proximo(`FALTA UMA PESSOA OUVIR (voz ${c.voz.texto}). Entregue dizendo isso, e convide a pessoa a ouvir ela mesma:`, cmd('ouvir-voz.js', pasta));
   else proximo('entregue o arquivo acima. Quando a pessoa pedir mudança ou contar resultado, registre:', cmd('memoria.js', pasta, '--correcao', 'o que ela pediu'));
 } catch (e) {
   falhou(e);

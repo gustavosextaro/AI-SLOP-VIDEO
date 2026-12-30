@@ -11,7 +11,7 @@ Assunto, elenco, paleta e composição são seus. Nada aqui é molde.
 async (raiz, palco) => {
   const X = await palco.chapas({ acabamento: 'aquarela', semente: 7, paleta: { papel: '#f3ecdf', ceu: '#b9d3d8', luz: '#f2d9ae', chao: '#cdb48f', parede: '#c98468', telha: '#7d4a41', acento: '#3f7d74' } });
   X.em(raiz);
-  const F = X.figura, gente = F.ficha({ sem: 12, idade: 'adulta', nome: 'a padeira', roupa: { tipo: 'vestido', cor: 'acento' } });
+  const F = X.figura, gente = F.ficha({ sem: 12, idade: 'adulta', nome: 'a medidora', roupa: { tipo: 'vestido', cor: 'acento' } });
   return c => X.imprime(c.t, () => {
     X.camera({ x: 40 * c.tl, y: -240, z: 60 * c.tl, f: 1150, hy: 820 });
     X.pinta('ceu', 'luz', 0, 900);
@@ -66,7 +66,7 @@ trilha: a => palco.amostras(a, A => {
   A.ritmo('X..x..x.', { bpm: 96 }, (t, f) => A.tambor(t, { g: f }));
   A.melodia([[0, 'D4', 3], [4, 'F4', 3], [8, 'A4', 6]], { bpm: 96, volta: 16 }, (t, nota, dur) => A.corda(t, { nota, dur }));
   A.vento(0, { dur: a.D, g: 0.5 });
-  A.sino('virada');
+  A.corda('virada', { nota: 'D5', dur: 4 });
 })
 ```
 Tem `tambor pele chocalho metal sino madeira palheta corda sopro baixo`, `chuva vento fogo agua` e `passo gota tique pop papel estalo rangido sopra baque`. `A.poe(t, dur, { pista }, s => onda)` faz qualquer outro. `trilha.js PASTA` gera só o som, com cada pista separada e medida.

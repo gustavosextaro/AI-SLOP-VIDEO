@@ -73,6 +73,8 @@ if (livre) {
   }
   fs.writeFileSync(P('cena.js'), `// Motor livre: Three.js, shaders, Canvas, SVG e HTML/CSS. Funções em referencias/motor-livre.md.
 // Desenhe só depois de direcao.md pronto. O quadro depende só de c.t.
+// O que a legenda não pode cobrir: palco.ocupa(nome, [x0, y0, x1, y1]) em cada quadro, ou data-ocupa="nome".
+// Cor guardada para a virada: reservas: [{ nome, cor: '#rrggbb', desde: 'marco' }]. Imagem parada de propósito: parada: 'porque...' na cena.
 ${fala === 'narrado' ? '' : '// Com frases em roteiro.txt ("nome: texto"), diga quando entram: falas: { nome: instante }\n'}
 export default async palco => ({
   ${fala === 'narrado' ? 'marcos: {}, // nome: "palavra ou frase do roteiro"' : 'tempo: { duracao: 0 }, // segundos que a ideia pede'}

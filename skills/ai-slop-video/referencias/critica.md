@@ -13,9 +13,10 @@ Compare com o melhor vídeo que você já viu nesse estilo, não com a versão a
 - **Contra a régua:** ponha ao lado dos quadros de `estilo/`. Algum plano ficou abaixo deles?
 - **Encha o olho:** tape o terço do meio com a mão. O de cima e o de baixo têm algo que valha ver?
 - **De longe** (miniatura): dá para saber o que é? Os quadros parecem um filme ou a mesma imagem repetida?
-- **De perto** (`--quadros "4.2" --largura 900`): borda, encaixe, sombra, objeto cortado, mão atravessando, texto apertado.
+- **De perto** (`olhar.js PASTA "cena:0.3" --cheio`): borda, encaixe, sombra, objeto cortado, mão atravessando, texto apertado.
 - **Rosto em tamanho cheio** (`cheio-*.png`): olhe queixo, olhos, boca, mãos. Rosto de criança e de mulher não leva risco nem hachura no queixo e em volta da boca. Risco ou sombra no queixo que parece barba, olho torto e dente estranho não aparecem na folha.
 - **Legenda contra desenho:** a medição só compara texto com texto. Veja se a legenda cobre rosto, mão ou o objeto da frase, e mude a altura naquela cena.
+- **Perguntas da conferência:** planos com a mesma composição, trecho quase parado, objeto principal sem zona declarada, cor guardada que não apareceu. Responda cada uma olhando o quadro; "é de propósito" precisa do porquê.
 - **Texto dentro de objeto:** placa ou camisa que virou de lado ficou espelhada?
 - **Entre quadros** (`movimento.png`): há peso e antecipação, ou as coisas deslizam?
 - **Sem som:** quem não ouve entende?

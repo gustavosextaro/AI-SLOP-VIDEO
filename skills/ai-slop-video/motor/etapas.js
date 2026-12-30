@@ -90,8 +90,9 @@ function faltasAlinhamento(c) {
   if (!c.al) return ['falta audio/alinhamento.json'];
   const w = c.al.words ? c.al.words : Object.values(c.al.falas || {}).flatMap(f => f.words);
   if (chave(w.map(x => x.text).join(' ')) !== chave(c.texto)) return ['o áudio foi preparado para outro texto: o roteiro mudou depois'];
-  const f = json(c.F('audio/fidelidade.json'));
-  return !c.teste && f && f.revisar && !f.aceito ? ['há divergência entre a fala e o roteiro esperando revisão (audio/fidelidade.json)'] : [];
+  if (c.teste) return [];
+  const v = require('./voz').estadoDaVoz(c.pasta);
+  return v.estado === 'nao-conferida' && !v.antigo ? [`voz ${v.texto}`] : [];
 }
 function critica(c) {
   const V = { pasta: c.pasta, projeto: c.p, teste: c.teste }, mp4 = entrega.atual(V), k = json(c.F('saida/conferencia/conferencia.json')) || {};
@@ -122,7 +123,7 @@ const ETAPAS = [
   { id: 'roteiro', nome: 'Roteiro', arq: 'roteiro.txt, reprovacao.md', deps: ['pedido', 'premissas'], saida: ENTRADAS.roteiro, fora: c => c.fala === 'sem-fala' && !c.texto && c.tipo === 'livre' && 'sem texto: começo, virada e final estão em direcao.md', falta: faltasRoteiro, como: c => ['preencha, escreva ou reescreva o que falta e meça de novo com:', script('roteiro.js', c.pasta)] },
   { id: 'direcao', nome: 'Direção de arte', arq: 'direcao.md', deps: ['pedido', 'roteiro'], saida: ENTRADAS.direcao, fora: doModelo, falta: c => require('./livre/direcao').faltas(c.pasta), como: c => [`preencha ${c.F('direcao.md')} (referencias/direcao-de-arte.md)`] },
   { id: 'voz', nome: 'Voz', arq: 'audio/voz.wav', deps: ['roteiro'], saida: ENTRADAS.voz, fora: semVoz, falta: faltasVoz, como: c => ['para montar tudo sem gastar crédito:', script('teste-audio.js', c.pasta), 'voz final: referencias/narracao.md'] },
-  { id: 'alinhamento', nome: 'Alinhamento', arq: 'audio/alinhamento.json', deps: ['roteiro', 'voz'], saida: c => md(JSON.stringify(c.al || '')), fora: semVoz, falta: faltasAlinhamento, como: c => ['com áudio de teste:', script('teste-audio.js', c.pasta), 'com a voz final:', script('alinhar.js', c.pasta, '--audio', 'ARQUIVO')] },
+  { id: 'alinhamento', nome: 'Alinhamento', arq: 'audio/alinhamento.json', deps: ['roteiro', 'voz'], mede: true, saida: c => md(JSON.stringify(c.al || '')), fora: semVoz, falta: faltasAlinhamento, como: c => ['com áudio de teste:', script('teste-audio.js', c.pasta), 'com a voz final:', script('alinhar.js', c.pasta, '--audio', 'ARQUIVO')] },
   { id: 'estilo', nome: 'Quadros de estilo', arq: 'estilo.md', deps: ['direcao'], saida: c => md(c.le('estilo.md') + c.le('estilo/codigos.json')), fora: doModelo, falta: c => estilo.faltas(c.pasta, c.padroes.critica.notaMinima), como: c => ['desenhe em cena.js três momentos diferentes, prontos de verdade, e tire os quadros:', script('video.js', c.pasta, '--estilo', '1,cena:50%,9'), `depois abra cada um e preencha ${c.F('estilo.md')}`] },
   { id: 'planos', nome: 'Planos', arq: 'planos.md', deps: ['roteiro', 'direcao', 'estilo'], saida: ENTRADAS.planos, fora: doModelo, falta: c => [...planos.faltas(c.pasta, c.textos), ...faltasImagem(c)], como: c => [...(fs.existsSync(c.F('planos.md')) ? [] : ['crie a tabela, já com as falas:', script('etapa.js', c.pasta, '--planos')]), `preencha ${c.F('planos.md')} e anime um plano por vez em cena.js`] },
   { id: 'critica', nome: 'Crítica do rascunho', arq: 'critica/rodada-1.md', deps: ['roteiro', 'direcao', 'planos'], fica: true, saida: () => '', fora: doModelo,
@@ -160,7 +161,8 @@ function avaliar(pasta, ate) {
     // etapa que fica: vale enquanto o que veio antes não muda
     const porque = f && e.fica && !mudou.length ? [] : e.falta(c), saida = e.saida(c);
     let situacao = porque.length ? 'falta' : 'feita';
-    if (situacao === 'feita' && mudou.length && (e.fica || f.saida === saida)) {
+    // etapa que mede tudo de novo a cada consulta não precisa de releitura: nivelar a voz não reabre o alinhamento
+    if (situacao === 'feita' && !e.mede && mudou.length && (e.fica || f.saida === saida)) {
       situacao = 'rever';
       porque.push(`mudou depois desta etapa: ${mudou.map(d => ETAPAS.find(x => x.id === d).nome.toLowerCase()).join(', ')}`);
     }

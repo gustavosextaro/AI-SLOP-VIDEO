@@ -34,18 +34,18 @@ async (raiz, palco) => {
 
 ## `T.boneco`: tudo o que ele aceita
 ```js
-const lia = T.boneco({ altura: 1, corpo: 'gota', cor: '#d94f30', calca: '#3b3f58', pele: '#a8683f', sapato: '#2b2622', manga: '#fff', mangaCurta: true,
+const ela = T.boneco({ altura: 1, corpo: 'gota', cor: '#d94f30', calca: '#3b3f58', pele: '#a8683f', sapato: '#2b2622', manga: '#fff', mangaCurta: true,
   cabelo: 'cachos', corCabelo: '#2a1d18', chapeu: 'palha', corChapeu: '#caa45a', cabeca: 1, largura: 1, pernas: 1, braco: 1, // proporções: mude para fugir do padrão
   rosto: { olho: 'bola', tam: 1.2, afasta: 1, alto: 0, corOlho: '#3a2a20', nariz: '#c98', sobrancelha: '#222' }, semente: 1 });
-lia.grupo.position.set(0, 0, 0); lia.virar(x, z);  // vira para um ponto do chão
-lia.quadro(c.t, { pose: 'neutro', para: 'susto', u: 0.6, rosto: 'feliz', rostoPara: 'medo', uRosto: 0.6, olhar: [0.5, 0.2], anda: 1, corre: 0, fala: c.falando, vivo: 1 });
+ela.grupo.position.set(0, 0, 0); ela.virar(x, z);  // vira para um ponto do chão
+ela.quadro(c.t, { pose: 'neutro', para: 'susto', u: 0.6, rosto: 'feliz', rostoPara: 'medo', uRosto: 0.6, olhar: [0.5, 0.2], anda: 1, corre: 0, fala: c.falando, vivo: 1 });
 ```
 - **corpo:** `feijao gota sino funil palito`, ou `[[raio, altura], ...]` de 0 a 1.
 - **cabelo:** `curto topete cachos longo coque rabo trancas tigela`. **chapeu:** `palha gorro cartola bone coroa cone lenco`.
 - **pose:** `neutro acena aponta comemora encolhe susto pensa triste bravo segura ergue empurra senta ajoelha cai olhaCima deita`; ou a sua, em graus: `{ bE: [frente, lado, cotovelo], bD, pE: [frente, lado, joelho], pD, tronco: [frente, lado, giro], cabeca: [frente, lado, giro], y }` (E/D = esquerda/direita; `y` em alturas do boneco).
 - **rosto:** `neutro feliz triste choro medo susto bravo desconfiado esperto determinado dormindo`; ou números: `{ abre, pupila, sob, bravo, boca, fala, larga, cora, lagrima, dentes, torta }`.
 - **olho:** `bola ponto oval`. `material: (cor, parte) => ...` troca o acabamento (massinha, madeira, metal).
-- **peças para prender coisas:** `lia.partes` tem `grupo quadril tronco cabeca` e, de cada lado (E, D), `ombro cotovelo mao perna joelho`; ponha chapéu, bolsa ou objeto na mão com `.add(malha)`.
+- **peças para prender coisas:** `ela.partes` tem `grupo quadril tronco cabeca` e, de cada lado (E, D), `ombro cotovelo mao perna joelho`; ponha chapéu, bolsa ou objeto na mão com `.add(malha)`.
 
 **Os valores padrão fazem sempre o mesmo boneco.** Em cada vídeo, decida um elenco com proporção própria (cabeça enorme e pernas de palito? corpo de sino sem pescoço? gigante de cabeça minúscula?), troque `material`, olho e roupa com `extras`, e veja se a silhueta em preto seria reconhecida. Vídeos seguidos com o mesmo tipo de boneco parecem o mesmo vídeo.
 

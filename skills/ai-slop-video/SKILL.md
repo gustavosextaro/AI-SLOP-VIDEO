@@ -29,13 +29,13 @@ O processo é fixo; o resultado, nunca. São doze etapas, cada uma com um arquiv
 3. **Roteiro.** [historia.md](referencias/historia.md) ou [roteiro.md](referencias/roteiro.md): virada e última fala antes do começo, depois o texto. `roteiro.js PASTA` mede e abre `reprovacao.md`: leia como quem quer reprovar e reescreva. Fato contestável exige fonte aberta, em `fontes.md`.
 4. **Direção de arte** (`direcao.md`). [direcao-de-arte.md](referencias/direcao-de-arte.md): três caminhos de mundos diferentes, o óbvio descartado, o mais forte escolhido. Conte a ideia à pessoa em uma ou duas frases e siga.
 5. **Voz.** Monte e revise tudo com `teste-audio.js PASTA`, sem gastar. Voz final: [conexao-elevenlabs.md](referencias/conexao-elevenlabs.md) e [narracao.md](referencias/narracao.md), estimativa antes, **uma geração**.
-6. **Alinhamento.** `alinhar.js PASTA --audio <arquivo>`. As cenas se ajustam sozinhas aos tempos reais.
+6. **Alinhamento.** `alinhar.js PASTA --audio <arquivo>`. As cenas se ajustam sozinhas aos tempos reais. Depois, `ritmo-voz.js PASTA` (pausas do roteiro) e `nivelar-voz.js PASTA` (volume por frase). Convide a pessoa a ouvir com `ouvir-voz.js PASTA`; **nunca abra nem responda essa página por ela**.
 7. **Quadros de estilo** (`estilo.md`). Leia [motor-livre.md](referencias/motor-livre.md) e, em [tecnicas.md](referencias/tecnicas.md), de um a três guias. Desenhe em `cena.js` três momentos no nível final, `video.js PASTA --estilo "2,cena:50%,31"`, abra em tamanho cheio e dê nota. Eles são a régua do resto.
-8. **Planos** (`planos.md`). `etapa.js PASTA --planos`; uma imagem por ideia falada. Anime **um plano por vez** e olhe com `video.js PASTA --quadros "cena:40%" --largura 700` antes do próximo.
+8. **Planos** (`planos.md`). `etapa.js PASTA --planos`; uma imagem por ideia falada. Anime **um plano por vez** e olhe com `olhar.js PASTA "cena:0.2/0.8"` antes do próximo (`--cheio` para rosto e mão).
 9. **Crítica do rascunho.** `video.js PASTA --rapido`, `conferir.js PASTA`, [critica.md](referencias/critica.md): abra todas as folhas, escreva o que está fraco e corrija.
 10. **Render.** `video.js PASTA`. Sai `PREVIA-...mp4`.
-11. **Conferência e crítica.** `conferir.js PASTA`; abra as folhas e as imagens `cheio-*.png` (closes, rostos, capa). Nota abaixo de 8: corrija e volte ao 10.
-12. **Entrega.** `aprovar.js PASTA` libera o MP4 final. Passe os caminhos do MP4, da capa e da legenda; a ideia em uma frase; duração; voz e créditos gastos; fontes; o que ainda está fraco. Com voz: "Assista e ouça inteiro antes de publicar." Se ela opinar, anote com `memoria.js PASTA --correcao "..."`.
+11. **Conferência e crítica.** `conferir.js PASTA`; abra as folhas e as imagens `cheio-*.png` (closes, rostos, capa). Ela reprova legenda ilegível ou sobre rosto, trecho parado, cor guardada que vazou e quadro que não se repete. Nota abaixo de 8: corrija e volte ao 10.
+12. **Entrega.** `aprovar.js PASTA` libera o MP4 final. Passe os caminhos do MP4, da capa e da legenda; a ideia em uma frase; duração; voz, créditos gastos e **se alguém já a ouviu**; fontes; o que ainda está fraco. Sem ninguém ter ouvido: "Falta uma pessoa ouvir. Assista inteiro antes de publicar." Ofereça uma cópia leve com `celular.js PASTA`. Se ela opinar, anote com `memoria.js PASTA --correcao "..."`.
 
 **Prévia não é entrega. "Passou na conferência automática, mas não abri o visual" também não é.** Se algo impedir você de ver as imagens, diga que o vídeo não está pronto.
 
@@ -61,6 +61,6 @@ Dez exemplos do que dá para fazer, com motor próprio. **Não são o cardápio.
 
 ## Outras tarefas
 - **Variações, teste A/B, série, aprender com uma referência:** [mecanicas.md](referencias/mecanicas.md).
-- **Ajustar um vídeo:** edite e rode `etapa.js PASTA`: ele reabre só o que a mudança afetou. Projeto feito antes da 2.0 não tem etapas e continua funcionando.
+- **Ajustar um vídeo:** edite e rode `etapa.js PASTA`: ele reabre só o que a mudança afetou. Só a imagem mudou? `manter-audio.js PASTA` conserva o som, e `comparar.js ANTES DEPOIS` mostra o que mudou. Projeto feito antes da 2.0 não tem etapas e continua funcionando.
 - **Criar um modelo reutilizável:** [criar-formato.md](referencias/criar-formato.md).
 - **Atualizar a skill:** `claude plugin marketplace update ai-slop-video` e `claude plugin update ai-slop-video@ai-slop-video`; peça uma conversa nova e, nela, rode `preparar.js`. Nada da pessoa se perde.

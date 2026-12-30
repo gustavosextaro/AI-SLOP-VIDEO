@@ -12,6 +12,10 @@
 - **Histórias e explicações:** um método para ficção, com regra, pista e virada, e outro para explicar fatos com fonte. Personagens, multidões e cidades em 3D ou no estilo que a história pedir.
 - **Variações, testes e séries:** peça versões realmente diferentes do mesmo tema.
 - **Memória:** seus vídeos e correções ficam anotados no seu computador, para a IA não se repetir.
+- **Ilustração com gente:** desenho em 2D com profundidade, rostos e mãos que atuam, em seis acabamentos: limpo, xilogravura, água-forte, risografia, aquarela e azulejo. Dá para criar outros.
+- **Voz e som mais cuidados:** volume igual entre as frases, pausas onde o roteiro pede e trilha que abaixa quando alguém fala. A IA nunca diz que ouviu: ela avisa se ainda falta uma pessoa ouvir.
+- **Conferência mais exigente:** reprova legenda pequena, apagada ou em cima de rosto, e trecho parado.
+- **Cópia para o celular:** peça uma versão leve para mandar por mensagem.
 - **Sempre igual a si mesmo:** cada projeto guarda os ajustes usados, e gravar de novo dá o mesmo vídeo.
 - **Duração livre:** vale a que você pedir. Sem pedido, a ideia decide.
 - **Os 10 modelos continuam:** viraram exemplos. Seus projetos antigos abrem e gravam como antes.

@@ -23,7 +23,8 @@ if (!av[0]) ajuda(__filename);
 const P = f => path.join(av[0], f),
   FID = P('audio/fidelidade.json'),
   { fala: modo, idioma = 'pt-BR' } = projeto(av[0]),
-  depois = () =>
+  etapas = require('../motor/etapas'),
+  depois = () => etapas.usa(av[0]) ? proximo('tempos de cada cena, a qualquer hora:', cmd('video.js', path.resolve(av[0]), '--info'), 'a próxima etapa:', cmd('etapa.js', path.resolve(av[0]))) :
     proximo('veja os tempos, reescreva cena.js e confira os quadros:', cmd('video.js', path.resolve(av[0]), '--info'), cmd('video.js', path.resolve(av[0]), '--folha'));
 if (modo === 'sem-fala') morre('este projeto é sem fala: não há áudio para alinhar. Vá direto para video.js');
 if (opt('--aceitar') && !opt('--audio')) {
@@ -36,6 +37,11 @@ if (opt('--aceitar') && !opt('--audio')) {
   process.exit();
 }
 if (!opt('--audio')) ajuda(__filename);
+try {
+  etapas.exigir(av[0], 'voz');
+} catch (e) {
+  falhou(e);
+}
 /* tudo que vem depois da opção, até a próxima */
 const varios = k => {
   const i = av.indexOf(k) + 1,

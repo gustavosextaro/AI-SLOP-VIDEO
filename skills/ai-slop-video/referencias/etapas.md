@@ -11,7 +11,7 @@ Todo vídeo passa pelas mesmas etapas, na mesma ordem. Cada uma deixa um arquivo
 | 3 | Roteiro | `historia.md` ou `explicacao.md`, `roteiro.txt`, `reprovacao.md` | a espinha está pronta, as medidas passam e cada item da lista tem trecho e prova |
 | 4 | Direção de arte | `direcao.md` | três caminhos, o óbvio descartado, tudo decidido |
 | 5 | Voz | `audio/voz.wav`, `audio/origem.json` | áudio de teste, gravação ou voz final com os parâmetros anotados |
-| 6 | Alinhamento | `audio/alinhamento.json` | os tempos são do texto atual |
+| 6 | Alinhamento | `audio/alinhamento.json` | os tempos são do texto atual e a voz está conferida por transcrição e medição |
 | 7 | Quadros de estilo | `estilo.md` | três imagens prontas, vistas em tamanho cheio, com nota 8 ou mais |
 | 8 | Planos | `planos.md` | cada ideia falada tem imagem, tamanho, ação e câmera |
 | 9 | Crítica do rascunho | `critica/rodada-1.md` | rascunho em meia resolução, visto inteiro e criticado |
@@ -22,8 +22,10 @@ Todo vídeo passa pelas mesmas etapas, na mesma ordem. Cada uma deixa um arquivo
 - **Ninguém precisa autorizar cada etapa.** A condição é da skill. Uma linha de pedido basta para ir até o fim; pergunte só sobre gasto de voz ou algo que só a pessoa tem.
 - **Não se aplica:** o próprio script marca. Vídeo sem fala pula voz e alinhamento; texto que a pessoa trouxe pronto pula premissas e entra inteiro; modelo pronto pula a direção.
 - **Voltou atrás?** Mudar um arquivo aprovado reabre o que depende dele. Refaça a etapa ou, se ela continua certa: `etapa.js PASTA --revi ETAPA "o que conferi e por que continua valendo"`.
-- **Olhar é livre.** `video.js PASTA --info` e `--quadros "cena:50%"` funcionam a qualquer hora; só avisam o que falta. Quem trava são `--folha`, `--rapido` e o render.
+- **Olhar é livre.** `olhar.js PASTA "cena:0.2/0.8"` e `video.js PASTA --info` funcionam a qualquer hora; só avisam o que falta. Quem trava são `--folha`, `--rapido` e o render.
 - **Preencher por preencher não serve.** O script mede tamanho, posição e citação; a qualidade da resposta é sua. Se um item só passa com uma frase vaga, o texto é que está fraco.
+
+- **Voz conferida não é voz ouvida.** O vídeo pode sair com "falta uma pessoa ouvir" na entrega. Só a página de `ouvir-voz.js`, nas mãos de uma pessoa, muda isso.
 
 ## Quadros de estilo
 Antes de animar o vídeo, faça **três momentos de verdade**, de cenas diferentes, com luz, textura e personagem no ponto em que iriam ao ar: um aberto, um rosto ou objeto de perto, e o quadro mais importante da virada. `video.js PASTA --estilo "2,praca:50%,31"` grava os três em tamanho cheio. Eles são a régua: nenhum plano entra abaixo deles. Ficou fraco? É agora que sai barato trocar.

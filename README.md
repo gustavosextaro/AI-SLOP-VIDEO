@@ -29,7 +29,7 @@ O que você imaginar. Alguns pedidos para começar:
 
 > Faz três versões diferentes deste vídeo.
 
-3D com luz de cinema, bonecos, massinha, papel, aquarela, ilustração, neon, planta técnica, pixel, letras que se mexem, multidões, cidades, mar, fogo, espaço: tudo é desenhado por código, no seu computador. Não disse o estilo? O Claude pensa em três caminhos diferentes e escolhe o mais forte para o seu tema.
+3D com luz de cinema, bonecos, massinha, papel, aquarela, gravura em madeira, azulejo, ilustração com gente desenhada, neon, planta técnica, pixel, letras que se mexem, multidões, cidades, mar, fogo, espaço: tudo é desenhado por código, no seu computador. Não disse o estilo? O Claude pensa em três caminhos diferentes e escolhe o mais forte para o seu tema.
 
 A duração é a que você quiser.
 
@@ -152,7 +152,8 @@ Mais soluções no [guia](skills/guia/GUIA.md#se-der-problema).
 ## Bom saber
 
 - Testado no Mac. Windows e Linux ainda não foram testados.
-- O Claude confere o vídeo por quadros e medições, mas não escuta nem assiste como você. Veja o vídeo inteiro antes de publicar.
+- O Claude confere o vídeo por quadros e medições, mas não escuta. Se ninguém ouviu a voz, ele avisa na entrega e pode abrir uma página para você ouvir e aprovar.
+- O vídeo final é pesado, para não perder qualidade. Peça *"faz uma cópia leve para o celular"* para mandar por mensagem.
 - Saúde, dinheiro, direito e ciência pedem fonte. A skill cobra isso, e a responsabilidade final é de quem publica.
 
 ## Uso

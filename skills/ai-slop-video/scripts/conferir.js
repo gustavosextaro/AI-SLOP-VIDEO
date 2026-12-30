@@ -28,6 +28,7 @@ const { normalizar } = require('../motor/util'),
     dir = path.join(S, 'conferencia'),
     est = entrega.estado(V),
     rascunho = est.estado === 'rascunho';
+  require('../motor/etapas').exigir(V.pasta, rascunho ? 'critica' : 'conferencia');
   if (!mp4) morre(`não achei o vídeo deste projeto. Rode antes: ${cmd('video.js', V.pasta)}`);
   if (est.estado === 'aprovado' && est.sha256 === entrega.sha(mp4)) console.log('Este arquivo já está aprovado. A conferência abaixo não muda isso.');
   let estadoVoz = null;

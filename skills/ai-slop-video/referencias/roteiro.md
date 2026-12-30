@@ -42,7 +42,7 @@ Não têm espinha obrigatória: use só o que serve. A ideia nasce dos três cam
 ## Texto para ouvir
 - Frases curtas, voz ativa, até cerca de 20 palavras. Um termo técnico por frase, explicado na hora.
 - Números, siglas e unidades por extenso, como devem ser falados: "cento e oitenta graus". Na tela, a cena pode mostrar "180 °C".
-- `roteiro.txt` guarda o texto falado final. Direções entre colchetes são ignoradas na legenda.
+- `roteiro.txt` guarda o texto falado final. Direções entre colchetes são ignoradas na legenda. Silêncio se escreve `[pausa 1.2]`, em segundos, no lugar exato: não vai para a voz, e `ritmo-voz.js` abre a pausa depois.
 - Roteiro da pessoa: preserve o texto, os fatos, o tom e os nomes. Mexa só no que a voz leria errado (número, sigla) e mostre o que mudou.
 
 ## Fatos

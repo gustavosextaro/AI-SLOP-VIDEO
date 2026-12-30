@@ -31,7 +31,11 @@ try {
     const n = E.naoConfirmados(pasta);
     if (n.length) console.log(`Diga à pessoa que estes fatos não foram confirmados:\n  - ${n.join('\n  - ')}`);
     if (E.contexto(pasta).teste) proximo('o visual está pronto, mas o som é de TESTE, sem voz. Com a voz final (referencias/narracao.md), as etapas a partir da 5 se refazem:', cmd('alinhar.js', pasta, '--audio', 'ARQUIVO'));
-    else proximo('entregue o MP4, a capa e a legenda que estão em:', path.join(pasta, 'saida'));
+    else {
+      const v = E.contexto(pasta).fala === 'sem-fala' ? null : require('../motor/voz').estadoDaVoz(pasta);
+      if (v && v.falta) console.log(`FALTA ${v.falta.toUpperCase()}: diga isso na entrega.`);
+    }
+    if (!E.contexto(pasta).teste) proximo('entregue o MP4, a capa e a legenda que estão em:', path.join(pasta, 'saida'));
   } else {
     console.log(`\nFalta em "${e.nome}":\n  - ${e.porque.slice(0, 15).join('\n  - ')}`);
     proximo(...E.comoSeguir(e));

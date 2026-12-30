@@ -25,9 +25,10 @@ Escolha o mais forte, não o mais fácil. Bom sinal: dá para descrever a imagem
 **Teste da troca:** mude o tema na sua ideia visual. Se o vídeo ainda funciona com outro assunto, ela é genérica.
 
 ## 4. Decida tudo que aparece
-- **Estilo e técnica.** Do que o mundo é feito. Escolha de um a três guias em [tecnicas/](tecnicas/) e combine; são técnicas, não moldes.
-- **Paleta.** 3 a 7 cores com função: uma domina (60%), uma apoia, uma pequena e forte para o que importa. Tire do tema: ferrugem, casca de fruta, luz de posto. Cor acompanha emoção e muda quando a história muda. Guarde uma para a virada e não a gaste antes.
+- **Estilo e técnica.** Do que o mundo é feito. Escolha de um a três guias em [tecnicas/](tecnicas/) e combine; são técnicas, não moldes. O 3D com bonecos e a [ilustração em chapas](tecnicas/ilustracao-em-chapas.md) (gente desenhada, com seis acabamentos ou um seu) valem igual para contar histórias.
+- **Paleta.** 3 a 7 cores com função: uma domina (60%), uma apoia, uma pequena e forte para o que importa. Tire do tema: ferrugem, casca de fruta, luz de posto. Cor acompanha emoção e muda quando a história muda. Guarde uma para a virada e escreva-a em `reservas`, no `cena.js`: a conferência prova que ela não vazou antes.
 - **Luz.** Hora do dia, direção, o que fica no escuro. Luz igual em tudo é falta de decisão.
+- **Rosto.** Liso por padrão, em qualquer técnica: risco no queixo lê como barba. Hachura no rosto, barba e ruga só quando o personagem pede.
 - **Tipografia.** A letra é ator. Escolha pela voz do vídeo, não pela segurança. Se a imagem diz tudo, deixe sem texto.
 - **Câmera.** Misture tamanhos: aberto (onde), médio (quem), close (o que sente), detalhe (o objeto que importa). Vídeo com um tamanho só cansa.
 - **Quadro cheio.** A margem dos aplicativos vale **para o texto**, nunca para a imagem: o desenho ocupa os 1920 px, do topo ao rodapé. O vertical pede três andares: algo perto embaixo (chão com vida, mato, nuca, mesa), o assunto no meio, algo no alto. Na maioria dos planos o assunto ocupa pelo menos um terço da altura; se a ideia pede distância, alterne com closes.
