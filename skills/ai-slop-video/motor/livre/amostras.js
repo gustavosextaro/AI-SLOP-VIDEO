@@ -26,7 +26,7 @@ export function curvaDaFala(palavras, N, dB, { ataque = 0.1, volta = 0.32, junta
 export async function amostras(palco, a, opcoes, escrever) {
   if (typeof opcoes === 'function') [opcoes, escrever] = [{}, opcoes];
   const o = opcoes || {}, { ctx, D, midi, notas } = a, N = Math.ceil(D * SR), t0 = r => Math.max(0, a.em(r)), hz = n => a.hz(n),
-    rnd = mulberry(Math.round((o.semente ?? 1) * 7919) | 0), pistas = new Map(), ABAIXA = { musica: 9, efeitos: 6, ambiente: 8, ...o.abaixa };
+    rnd = mulberry(Math.round((o.semente ?? (palco.projeto.padroes || {}).semente ?? 1) * 7919) | 0), pistas = new Map(), ABAIXA = { musica: 9, efeitos: 6, ambiente: 8, ...o.abaixa };
   const estereo = () => [new Float32Array(N), new Float32Array(N)];
   const pista = (nome, q = {}) => { if (!pistas.has(nome)) pistas.set(nome, { som: estereo(), eco: estereo(), g: 1, abaixa: ABAIXA[nome] ?? 8 }); return Object.assign(pistas.get(nome), q); };
   const ruido = (() => { const r = new Float32Array(SR * 2); for (let i = 0; i < r.length; i++) r[i] = rnd() * 2 - 1; return r; })(), R = i => ruido[i % ruido.length];

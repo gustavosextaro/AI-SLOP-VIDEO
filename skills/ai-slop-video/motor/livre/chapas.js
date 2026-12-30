@@ -41,7 +41,7 @@ export async function chapas(palco, o = {}) {
   const paleta = { ...NEUTRA, ...(base.papel && { papel: base.papel }), ...o.paleta },
     paleta2 = { ...paleta, ...o.paleta2 },
     TINTA = o.tinta || base.tinta || '#1b1410',
-    SEM = 1 + (o.semente || 0) * 7919,
+    SEM = 1 + (o.semente ?? ((palco.projeto.padroes || {}).semente || 1) - 1) * 7919,
     LUZ = o.luz || [0.55, 0.83], // para onde a sombra cai
     fonte = o.fonte || 'Anton', pesoFonte = o.pesoFonte || 400;
   await palco.fonte(`${pesoFonte} 80px "${fonte}"`);
