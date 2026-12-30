@@ -58,13 +58,19 @@ export function materiais(X) {
     },
     /* rocha viva: planos quebrados e golpes que descem por eles */
     rocha(g) {
-      const t = g.peca(90, 40);
+      const t = g.peca(90, 40), F = t * 3.4;
+      /* primeiro os planos grandes, um claro e um escuro, depois a quina: marca igual por toda parte vira carimbo */
+      g.grade(F, F * 0.8, (x, y, i, j, n) => {
+        const u = x + rs(g.sem + n, 21) * F * 0.4, v = y + rs(g.sem + n, 22) * F * 0.35, k = F * (0.35 + 0.4 * g.r(n, 23)), b = rs(g.sem + n, 24) * 0.3;
+        mancha([[u - k * 0.5, v - k * 0.6, 1], [u + k * (0.2 + b), v - k * 0.35, 1], [u + k * 0.55, v + k * 0.5, 1], [u - k * b, v + k * 0.8, 1], [u - k * 0.25, v + k * 0.2, 1]], n % 3 ? 'fundo' : 'luz', 0.75);
+        if (g.r(n, 25) > 0.45) trinca(g, u - k * 0.5, v - k * 0.6, 0.7 + b * 2, k * 1.7, n + 300, 6.4);
+      }, 60);
       g.grade(t * 1.25, t, (x, y, i, j, n) => {
-        const u = x + rs(g.sem + n, 1) * t * 0.4, v = y + rs(g.sem + n, 2) * t * 0.3, a = 1.1 + rs(g.sem + n, 3) * 0.5;
-        risco([[u - t * 0.4, v - t * 0.2, 1], [u, v - t * 0.36 * g.r(n, 4), 1], [u + t * 0.2, v + t * 0.18, 1], [u + t * 0.12, v + t * 0.6, 1]], 5.4, 0.6, { modo: 'marca' });
-        golpes([...Array(5)].map((_, k) => [u + t * (0.04 + 0.09 * k), v - t * (0.18 - 0.07 * k), a, t * (0.3 + 0.35 * g.r(n, k + 9)), 4.2]), 'marca');
-        golpes([[u - t * 0.34, v - t * 0.08, 0.9, t * 0.4, 5], [u - t * 0.22, v - t * 0.16, 1, t * 0.3, 4]], 'luz');
-      }, 220);
+        const denso = ru(g.sem + 5, i * 0.31 + j * 0.17) * 0.6 + ru(g.sem + 6, j * 0.37 - i * 0.23) * 0.6; if (denso < 0.5 + 0.2 * g.r(n, 8)) return; // a rocha descansa em trechos lisos
+        const e = 0.5 + 1.3 * g.r(n, 6) ** 2, T = t * e, u = x + rs(g.sem + n, 1) * t * 0.6, v = y + rs(g.sem + n, 2) * t * 0.5, a = 1.1 + rs(g.sem + n, 3) * 0.5, l = g.r(n, 7) > 0.5 ? 1 : -1;
+        risco([[u - l * T * 0.4, v - T * 0.2, 1], [u, v - T * 0.36 * g.r(n, 4), 1], [u + l * T * 0.2, v + T * 0.18, 1], [u + l * T * 0.12, v + T * 0.6, 1]], 5.4 * (0.7 + 0.3 * e), 0.6, { modo: 'marca' });
+        golpes([...Array(2 + floor(g.r(n, 5) * 5))].map((_, k) => [u + l * T * (0.04 + 0.09 * k), v - T * (0.18 - 0.07 * k), a, T * (0.3 + 0.35 * g.r(n, k + 9)), 4.2]), 'marca');
+      }, 260);
     },
     /* parede caiada: mancha de umidade, casca caída com tijolo por baixo, trinca e pingo */
     reboco(g, o) {
