@@ -26,6 +26,8 @@ const FALA = 'A faroleira olha o mar e espera o barco pequeno voltar para casa a
 const feito = {};
 function conferido(ruim) {
   if (feito[ruim]) return feito[ruim];
+  if (feito[ruim] === null) throw Error('o projeto deste teste não chegou ao fim; veja o primeiro erro');
+  feito[ruim] = null;
   const d = projeto(ruim ? 'ruim' : 'bom', { fala: 'narrado', roteiro: FALA, cena: cena(ruim) });
   vozDeMentira(d, ruim ? W => { const i = W.findIndex(w => w.text === 'chegar'); Object.assign(W[i + 1], { start: W[i + 1].end + 0.5, end: W[i + 1].end + 1 }); } : null);
   ok(roda('video.js', d, '--rapido', '--jobs', '2'));

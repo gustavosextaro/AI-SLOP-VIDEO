@@ -18,9 +18,9 @@ try {
   const marca = (f, s) => sh('ffmpeg', ['-v', 'error', '-nostdin', '-i', f, '-map', `0:${s}`, '-c', 'copy', '-f', 'md5', '-']).stdout.trim(), tmp = nova.replace(/\.mp4$/, '.juntando.mp4');
   sh('ffmpeg', ['-v', 'error', '-nostdin', '-y', '-i', nova, '-i', velha, '-map', '0:v:0', '-map', '1:a:0', '-c', 'copy', '-movflags', '+faststart', tmp]);
   if (marca(tmp, 'v:0') !== marca(nova, 'v:0') || marca(tmp, 'a:0') !== marca(velha, 'a:0')) { fs.rmSync(tmp); morre('a cópia não saiu idêntica; a prévia ficou como estava'); }
-  const rascunho = entrega.estado(V).estado === 'rascunho';
+  const antes = entrega.estado(V);
   fs.renameSync(tmp, nova);
-  entrega.marcarPrevia(V, nova, rascunho);
+  entrega.marcarPrevia(V, nova, antes.estado === 'rascunho', antes.planos ? { planos: antes.planos } : {});
   console.log(`Imagem da prévia nova + áudio de ${path.basename(velha)}, bit a bit iguais aos originais.\n${nova}`);
   proximo('confira:', cmd('conferir.js', V.pasta));
 } catch (e) {

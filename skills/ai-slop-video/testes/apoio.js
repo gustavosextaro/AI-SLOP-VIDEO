@@ -9,7 +9,8 @@ const ok = r => { exige(r.cod === 0, r.saida.slice(-900)); return r; };
 /* direção de arte preenchida com texto de mentira, só para o render aceitar */
 const direcao = () => {
   const { modelo } = require('../motor/livre/direcao'), enche = 'Texto de teste, comprido o bastante para a conferência da direção de arte aceitar o campo sem reclamar de nada. '.repeat(2);
-  return modelo('Vídeo de teste da própria skill.').replace(/^(## (?!Pedido|Combinação).*\n<!--.*-->\n)/gm, (m, t) => t + enche + (/Paleta/.test(t) ? '#d81e2c #cfe0e4 #22303a' : '') + (/Planos/.test(t) ? '\n| trecho | plano |\n|---|---|\n| 0 a 2 | aberto |\n| 2 a 4 | médio |\n| 4 a 6 | close |' : '') + '\n').replace(/^- ([a-zâêç ]+): $/gm, `- $1: escolha de teste ${n}, escrita por extenso`);
+  const md = modelo('Vídeo de teste da própria skill.');
+  return (/^## Planos$/m.test(md) ? md : md + '\n## Planos\n<!-- tabela -->\n').replace(/^(## (?!Pedido|Combinação).*\n<!--.*-->\n)/gm, (m, t) => t + enche + (/Paleta/.test(t) ? '#d81e2c #cfe0e4 #22303a' : '') + (/Planos/.test(t) ? '\n| trecho | plano |\n|---|---|\n| 0 a 2 | aberto |\n| 2 a 4 | médio |\n| 4 a 6 | close |' : '') + '\n').replace(/^- ([a-zâêç ]+): $/gm, `- $1: escolha de teste ${n}, escrita por extenso`);
 };
 function projeto(nome, { cena, roteiro = '', fala = 'sem-fala' }) {
   const d = pasta(nome);
