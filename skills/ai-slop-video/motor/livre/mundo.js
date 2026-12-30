@@ -294,10 +294,10 @@ gl_FragColor=vec4(c,1.);}` }));
   }
   const CABELOS = {
     curto: (r, R) => { const L = [[new THREE.SphereGeometry(r * 1.07, 32, 20, 0, 7, 0, 1.25), null, [0, 0, -r * 0.05], [-22, 0, 0]]]; return L; },
-    topete: (r, R) => [...CABELOS.curto(r, R), ...[...Array(7)].map((_, i) => [new THREE.SphereGeometry(r * 0.3, 14, 10), null, [(i - 3) * r * 0.2, r * (0.95 + (i % 2) * 0.1), r * (0.42 - Math.abs(i - 3) * 0.07)], null, [1, 1.1, 1.2]])],
+    topete: (r, R) => [...CABELOS.curto(r, R), ...[...Array(7)].map((_, i) => [new THREE.SphereGeometry(r * 0.3, 24, 16), null, [(i - 3) * r * 0.2, r * (0.95 + (i % 2) * 0.1), r * (0.42 - Math.abs(i - 3) * 0.07)], null, [1, 1.1, 1.2]])],
     cachos: (r, R) => [...Array(46)].map((_, i) => { const a = i * 2.39996, y = 1 - (i / 46) * 1.0, q = Math.sqrt(1 - y * y * 0.98), z = Math.sin(a) * q; return z > 0.35 && y < 0.55 ? null : [new THREE.SphereGeometry(r * (0.25 + R() * 0.1), 10, 8), null, [Math.cos(a) * q * r, y * r, z * r]]; }),
     longo: (r, R) => [...CABELOS.curto(r, R), [new THREE.CapsuleGeometry(r * 0.88, r * 1.1, 8, 20), null, [0, -r * 0.45, -r * 0.42], null, [1, 1, 0.5]]],
-    coque: (r, R) => [...CABELOS.curto(r, R), [new THREE.SphereGeometry(r * 0.42, 20, 14), null, [0, r * 1.22, -r * 0.2]]],
+    coque: (r, R) => [...CABELOS.curto(r, R), [new THREE.SphereGeometry(r * 0.42, 36, 24), null, [0, r * 1.22, -r * 0.2]]],
     rabo: (r, R) => [...CABELOS.curto(r, R), [new THREE.CapsuleGeometry(r * 0.24, r * 0.95, 6, 14), null, [0, -r * 0.1, -r * 1.25], [28, 0, 0]]],
     trancas: (r, R) => [...CABELOS.curto(r, R), ...[-1, 1].flatMap(s => [0, 1, 2, 3].map(i => [new THREE.SphereGeometry(r * (0.23 - i * 0.025), 12, 10), null, [s * r * (0.98 + i * 0.05), -r * (0.1 + i * 0.32), r * 0.05]]))],
     tigela: (r, R) => [[new THREE.SphereGeometry(r * 1.1, 32, 20, 0, 7, 0, 1.38), null, [0, r * 0.04, -r * 0.03]]],
@@ -337,7 +337,7 @@ gl_FragColor=vec4(c,1.);}` }));
     cabeca.add(forma);
     partes.forma = forma;
     poe(new THREE.SphereGeometry(rc, 40, 28), M.pele, forma);
-    if (o.orelhas !== false) for (const s of [-1, 1]) poe(new THREE.SphereGeometry(rc * 0.2, 14, 10), M.pele, forma, [s * rc * 0.98, -rc * 0.06, 0]).scale.x = 0.55;
+    if (o.orelhas !== false) for (const s of [-1, 1]) poe(new THREE.SphereGeometry(rc * 0.2, 26, 18), M.pele, forma, [s * rc * 0.98, -rc * 0.06, 0]).scale.x = 0.55;
     const tela = document.createElement('canvas');
     tela.width = tela.height = o.rosto.px || 512;
     const g = tela.getContext('2d'), tex = new THREE.CanvasTexture(tela);
@@ -356,13 +356,13 @@ gl_FragColor=vec4(c,1.);}` }));
       poe(caps(rb, hb), M.manga, om);
       co.position.y = -hb;
       poe(caps(rb * 0.92, hb * 0.82), o.mangaCurta ? M.pele : M.manga, co);
-      poe(new THREE.SphereGeometry(rb * 1.28, 18, 14), M.pele, co, [0, -hb * 0.98 - rb * 0.3, 0]);
+      poe(new THREE.SphereGeometry(rb * 1.28, 36, 26), M.pele, co, [0, -hb * 0.98 - rb * 0.3, 0]);
       om.add(co); tronco.add(om);
       pr.position.set(s * rt * 0.46, 0, 0);
       poe(caps(rb * 1.12, hp / 2), M.calca, pr);
       jo.position.y = -hp / 2;
       poe(caps(rb * 1.04, hp / 2 - 0.02), M.calca, jo);
-      poe(new THREE.SphereGeometry(rb * 1.35, 18, 12), M.sapato, jo, [0, -hp / 2 - 0.005, rb * 0.55]).scale.set(1, 0.72, 1.55);
+      poe(new THREE.SphereGeometry(rb * 1.35, 32, 22), M.sapato, jo, [0, -hp / 2 - 0.005, rb * 0.55]).scale.set(1, 0.72, 1.55);
       pr.add(jo); quadril.add(pr);
       Object.assign(partes, { ['ombro' + L]: om, ['mao' + L]: (() => { const m = new THREE.Group(); m.position.y = -hb * 0.98 - rb * 0.3; co.add(m); return m; })(), ['cotovelo' + L]: co, ['perna' + L]: pr, ['joelho' + L]: jo });
     }

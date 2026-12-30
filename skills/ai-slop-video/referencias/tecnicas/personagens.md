@@ -48,3 +48,5 @@ lia.quadro(c.t, { pose: 'neutro', para: 'susto', u: 0.6, rosto: 'feliz', rostoPa
 - **peças para prender coisas:** `lia.partes` tem `grupo quadril tronco cabeca` e, de cada lado (E, D), `ombro cotovelo mao perna joelho`; ponha chapéu, bolsa ou objeto na mão com `.add(malha)`.
 
 **Os valores padrão fazem sempre o mesmo boneco.** Em cada vídeo, decida um elenco com proporção própria (cabeça enorme e pernas de palito? corpo de sino sem pescoço? gigante de cabeça minúscula?), troque `material`, olho e roupa com `extras`, e veja se a silhueta em preto seria reconhecida. Vídeos seguidos com o mesmo tipo de boneco parecem o mesmo vídeo.
+
+**Mãos.** A mão do boneco é uma bola de propósito, e funciona de médio para longe. Se a história pede um close em que a mão segura, aponta ou entrega, modele aquela mão para o plano: palma achatada, quatro dedos em cápsula e polegar, presos em `partes.maoE` ou `partes.maoD`. Corda, fio ou vara que sai da mão não pode cruzar o rosto de quem segura: passe por trás do ombro ou mude o lado da câmera.
