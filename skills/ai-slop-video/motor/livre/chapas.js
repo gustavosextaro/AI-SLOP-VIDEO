@@ -134,6 +134,8 @@ export async function chapas(palco, o = {}) {
      cor nome da paleta ou #hex · grad CanvasGradient · lw contorno (0 = sem) · vol tamanho da sombra chapada · sombra cor dela
      luz direção própria · h hachura (0 = lisa) · limpa: nenhum acabamento risca aqui (rosto) · tinta: true forma toda de tinta
      vazia: só contorno · dentro: função recortada pela forma · pronta: P já está amostrado · passo */
+  /* grad: um CanvasGradient, ou ['em cima', 'embaixo'] na altura da forma */
+  const degrade = (g, P) => { if (!Array.isArray(g)) return g; const y = P.map(p => p[1]), d = C.createLinearGradient(0, Math.min(...y), 0, Math.max(...y)); g.forEach((c, i) => d.addColorStop(i / Math.max(1, g.length - 1), cor(c))); return d; };
   function forma(P, o = {}) {
     const Q = naTela(o.pronta ? P : curva(P, true, o.passo)), n = Q.length;
     if (n < 3) return Q;
@@ -153,7 +155,7 @@ export async function chapas(palco, o = {}) {
       comCorte(); traca(K, Q); K.fill();
       if (o.limpa) { naSombra(Q, '#0f0'); S.rostos.push(Q); }
       else if (md > 8) { if (S.tapa) naSombra(Q, '#000'); else if (S.rostos.length) naSombra(Q, '#f0f', 'multiply'); }
-      if (o.tinta) { comTinta(); traca(K, Q); K.fill(); C.fillStyle = S.tinta; } else C.fillStyle = o.grad || cor(o.cor || 'claro');
+      if (o.tinta) { comTinta(); traca(K, Q); K.fill(); C.fillStyle = S.tinta; } else C.fillStyle = degrade(o.grad, P) || cor(o.cor || 'claro');
       traca(C, Q); C.fill();
     }
     /* sombra chapada: um crescente do lado escuro, na chapa de cor */

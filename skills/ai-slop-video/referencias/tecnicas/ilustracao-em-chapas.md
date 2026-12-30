@@ -28,7 +28,7 @@ async (raiz, palco) => {
 ```
 Com várias cenas, crie o `X` uma vez no alto de `cena.js`, devolva `fundo: X.fundo` e chame `X.imprime` em cada cena.
 
-- **`X.forma(pontos, o)`** faz contorno irregular, volume e sombra própria de uma vez. `cor`, `lw` contorno, `h` hachura 0 a 1, `vol` volume, `grad` degradê, `limpa: 1` sem risco dentro, `dentro: () => {...}` desenha recortado nela. Quem vem depois tapa quem veio antes, inclusive a sombra.
+- **`X.forma(pontos, o)`** faz contorno irregular, volume e sombra própria de uma vez. `cor`, `lw` contorno, `h` hachura 0 a 1, `vol` volume, `grad: ['cor de cima', 'cor de baixo']` degradê, `limpa: 1` sem risco dentro, `dentro: () => {...}` desenha recortado nela. Quem vem depois tapa quem veio antes, inclusive a sombra.
 - **Pontos:** `X.elipse`, `X.ret`, `X.curva`, `X.retas`. Terceiro número 1 num ponto (`[x, y, 1]`) faz canto vivo.
 - **Traço solto:** `X.risco`, `X.golpes`, `X.mancha`. **Letra:** `X.letra`; ela se desvira sozinha em objeto espelhado.
 - **Profundidade:** `X.camera({ x, y, z, f, hy })`, `X.P3`, `X.em3(x, y, z, fn)`, `X.pol3`, `X.parede(A, B, w => ...)`. Chão e esquina em perspectiva tiram a cara de recorte.
@@ -45,8 +45,9 @@ Para um só seu: `acabamento: { nome, papel, tinta, traco: { contorno, hachura, 
 `F.ficha({ sem, idade, pele, cabelo, rosto, olho, nariz, boca, roupa, corpo })`. O que faltar é sorteado pela semente `sem`, sempre igual. Escreva a ficha inteira de quem importa; deixe o sorteio para figurante. `roupa`, `atras` e `frente` aceitam função, para uniforme, chapéu ou o que você inventar.
 
 - **Rosto é liso.** Volume é sombra chapada do lado oposto à luz. Hachura em queixo e maxilar lê como barba por fazer, em qualquer idade. Só com `hachuraNoRosto` na ficha, e só se o pedido quiser isso. Barba, bigode e rugas também só entram se pedidos.
+- **Close de rosto** é a pessoa inteira em escala grande, com os pés fora do quadro: `F.pessoa(ficha, 540, 2640, {...}, 5.4)`. Só a cabeça (`F.cabeca`) fica sem pescoço.
 - **Atuação:** `cara: { olho: [x, y], sorriso, boca, sobr, pisca, roll }`; `F.atua` passa de uma emoção a outra; `F.falar(c.t)` mexe a boca enquanto `c.falando`.
-- **Mãos:** `F.mao` vira sozinha a mão desenhada dedo a dedo quando passa de 90 px. Em close, use `F.maoPerto(p, ang, pose, { objeto })`, com `solta punho aponta aberta pinca segura concha`. Mão mais pobre que o rosto denuncia improviso.
+- **Mãos:** `F.mao` vira sozinha a mão desenhada dedo a dedo quando passa de 90 px. Em close, use `F.maoPerto(p, ang, pose, { objeto })`, com `solta punho aponta aberta pinca segura concha`. Ela já traz o antebraço, que deve sair pela borda do quadro (`antebraco` muda o comprimento). Mão mais pobre que o rosto denuncia improviso.
 - Objeto também atua: ordem, passo, peso e som próprios valem mais que pôr olhos nele.
 
 ## Zonas: o que a legenda não pode cobrir

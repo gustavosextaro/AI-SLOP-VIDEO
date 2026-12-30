@@ -78,7 +78,7 @@ export const ACABAMENTOS = {
  vec3 base=mix(papel,papel*mix(vec3(1.),c/max(L,.06)*.92,.55),cor);
  base=mix(base,papel*mix(vec3(.62,.53,.45),c*1.25,.45),liso*clamp(falta*1.1,0.,1.));
  base*=1.-.10*falta*(1.-liso);
- float t=clamp(smoothstep(.10,1.,falta)*.95+som*.75,0.,1.)*(1.-liso);t*=smoothstep(.03,.14,t);
+ float t=clamp(pow(smoothstep(.12,.95,falta),1.45)*1.05+som*.75,0.,1.)*(1.-liso);t*=smoothstep(.03,.14,t);
  vec2 w=px+desliza;float i=linhas(w,vec2(.52,.85),trama,clamp(t*1.05,0.,.72),16.);
  i=max(i,linhas(w+3.,vec2(-.62,.78),trama*1.07,clamp((t-.34)*1.25,0.,.66),14.));
  i=max(i,linhas(w+7.,vec2(.98,.2),trama*.94,clamp((t-.62)*1.5,0.,.7),12.));
@@ -142,6 +142,8 @@ export const ACABAMENTOS = {
  vec2 torto=(vec2(al,al2)-.5)*2.4,q=px+torto+(vec2(ruido(px*.03),ruido(px*.03+8.))-.5)*5.;
  vec3 c=corEm(q);float L=luzDe(c),mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sat=(mx-mn)/max(mx,.01);
  float t=clamp((luzDe(papel)-L)*1.3+sombraEm(q)*.5,0.,1.);
+ /* pele em aguada mais clara que o fundo, para a figura não sumir no azul; a diferença entre tons de pele continua */
+ t=mix(t,clamp(t*.62,0.,1.),lisoEm(px));
  /* aguada em degraus macios, com a marca do pincel */
  float pinc=(fibra(vec2(dot(px,vec2(.8,.6))*.012,dot(px,vec2(-.6,.8))*.11))-.5)*.22*(1.-lisoEm(px)*.85)*smoothstep(.02,.3,t);
  float k5=(t+pinc)*4.,deg=(floor(k5)+smoothstep(.25,.75,fract(k5)))/4.;
