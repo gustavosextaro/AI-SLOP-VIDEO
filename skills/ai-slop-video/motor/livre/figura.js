@@ -20,8 +20,8 @@ export function figura(X) {
     const q = 2.6 + hash(sem, 3) * 1.8, k = floor(t / q), a = k * q + 0.4 + hash(sem, k + 9) * (q - 1), um = u => (u > 0 && u < 1 ? sin(u * PI) : 0);
     return clamp(max(um((t - a) / 0.19), hash(sem, k + 77) > 0.75 ? um((t - a - 0.26) / 0.17) : 0) * 1.25);
   };
-  /* abertura da boca de quem fala: use com c.falando */
-  const falar = (t, sem = 1) => clamp(0.18 + 0.9 * ru(sem, t * 8.5) * (0.55 + 0.45 * sin(t * 23 + sem)), 0.05, 1);
+  /* abertura da boca de quem fala. F.falar(c) segue cada sílaba, da voz ou da frase na tela; F.falar(c.t) mexe sem texto: use com c.falando */
+  const falar = (t, sem = 1) => t && t.fala ? t.fala.abre : clamp(0.18 + 0.9 * ru(sem, t * 8.5) * (0.55 + 0.45 * sin(t * 23 + sem)), 0.05, 1);
 
   /* ---- membros ---- */
   /* onde fica o cotovelo ou o joelho entre a e b */

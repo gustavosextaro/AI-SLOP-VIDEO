@@ -49,7 +49,7 @@ Lugar com camadas, materiais, elenco sem parentes, poses e a passagem entre elas
 
 - **Rosto é liso.** Volume é sombra chapada do lado oposto à luz. Hachura em queixo e maxilar lê como barba por fazer, em qualquer idade. Só com `hachuraNoRosto` na ficha, e só se o pedido quiser isso. Barba, bigode e rugas também só entram se pedidos.
 - **Close de rosto** é a pessoa inteira em escala grande, com os pés fora do quadro: `F.pessoa(ficha, 540, 2640, {...}, 5.4)`. Só a cabeça (`F.cabeca`) fica sem pescoço.
-- **Atuação:** `cara: { olho: [x, y], sorriso, boca, sobr, pisca, roll }`; `F.atua` passa de uma emoção a outra; `F.falar(c.t)` mexe a boca enquanto `c.falando`.
+- **Atuação:** `cara: { olho: [x, y], sorriso, boca, sobr, pisca, roll }`; `F.atua` passa de uma emoção a outra; `F.falar(c)` abre a boca a cada sílaba, da voz ou da frase na tela.
 - **Mãos:** `F.mao` vira sozinha a mão desenhada dedo a dedo quando passa de 60 px. Em close, use `F.maoPerto(p, ang, pose, { objeto })`, com `solta punho aponta aberta pinca segura concha`. Ela já traz o antebraço, que deve sair pela borda do quadro (`antebraco` muda o comprimento). Mão mais pobre que o rosto denuncia improviso.
 - Objeto também atua: ordem, passo, peso e som próprios valem mais que pôr olhos nele.
 
