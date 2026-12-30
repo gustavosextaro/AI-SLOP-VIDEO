@@ -284,12 +284,13 @@ gl_FragColor=vec4(c,1.);}` }));
     const by = Y + 122, w = 62 * e.larga, c = e.boca * 30, f = Math.max(0, e.fala) * 58;
     g.beginPath(); g.moveTo(X - w, by - c * 0.55);
     if (f > 4) {
-      g.bezierCurveTo(X - w * 0.6, by - c * 0.55 - f * 0.2 + Math.max(0, c) * 0.3, X + w * 0.6, by - c * 0.55 - f * 0.2 + Math.max(0, c) * 0.3, X + w, by - c * 0.55);
-      g.bezierCurveTo(X + w * 0.95, by + f + Math.max(0, c), X - w * 0.95, by + f + Math.max(0, c), X - w, by - c * 0.55);
-      g.fillStyle = '#4a1518'; g.fill(); g.save(); g.clip();
+      const boca = new Path2D(); boca.moveTo(X - w, by - c * 0.55);
+      boca.bezierCurveTo(X - w * 0.6, by - c * 0.55 - f * 0.2 + Math.max(0, c) * 0.3, X + w * 0.6, by - c * 0.55 - f * 0.2 + Math.max(0, c) * 0.3, X + w, by - c * 0.55);
+      boca.bezierCurveTo(X + w * 0.95, by + f + Math.max(0, c), X - w * 0.95, by + f + Math.max(0, c), X - w, by - c * 0.55);
+      g.fillStyle = '#4a1518'; g.fill(boca); g.save(); g.clip(boca);
       g.fillStyle = '#e8707a'; g.beginPath(); g.ellipse(X, by + f + 6, w * 0.62, f * 0.42, 0, 0, 7); g.fill();
       if (e.dentes > 0 || e.boca > 0.4) { g.fillStyle = '#fff'; g.fillRect(X - w, by - 40, w * 2, 40 + f * 0.12 - c * 0.2); }
-      g.restore(); g.strokeStyle = tx; g.lineWidth = 7; g.stroke();
+      g.restore(); g.strokeStyle = tx; g.lineWidth = 7; g.stroke(boca);
     } else { g.quadraticCurveTo(X, by + c, X + w, by - c * 0.55 - (e.torta || 0) * 16); g.strokeStyle = tx; g.lineWidth = 10; g.stroke(); }
   }
   const CABELOS = {
