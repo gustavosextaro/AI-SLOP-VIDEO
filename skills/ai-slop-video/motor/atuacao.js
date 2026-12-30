@@ -87,9 +87,9 @@ function gesto(nome, t = 0, rosto = 'neutra', muda = {}) {
   const c = cara(rosto);
   return { ...G, estica: G.estica * (1 + 0.008 * S(t * 2.4 + semente)), pisca: piscada(t, semente), rosto: c, ...resto };
 }
-/* mistura duas poses: 0 = A, 1 = B. A forma da mão troca no meio do caminho */
+/* mistura duas poses: 0 = A, 1 = B. Abaixo de 0 recua (antecipação) e acima de 1 passa do ponto. A forma da mão troca no meio do caminho */
 function misturar(A, B, u) {
-  if (u <= 0) return A;
+  if (u === 0) return A;
   const k = clamp(u),
     R = { ...B },
     m = (a, b) => (typeof a === 'number' ? lerp(a, b, u) : a.map((v, i) => m(v, b[i])));
@@ -140,6 +140,7 @@ function boca(P) {
 /* lista escrita na cena → função pose(t). Itens: [quando, gesto, cara, muda]; "quando" é marco, parte ou segundos.
    alvo: [x, y] em muda faz a mão certa ir até lá e o olho acompanhar */
 function roteiro(c, lista, onde, semente = 0) {
+  if (!Array.isArray(lista) || !lista.length) throw Error('atua(c, lista, onde): a lista precisa de pelo menos um item [quando, gesto, cara]');
   const L = lista.map(([q, g, r, m]) => [typeof q === 'number' ? q : c.em(q), g, r, m || {}]).sort((a, b) => a[0] - b[0]);
   return t => {
     const eu = onde(t);
