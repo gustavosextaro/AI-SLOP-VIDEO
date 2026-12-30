@@ -4,35 +4,44 @@ const { clamp } = require('./util');
 const VOGAIS = { a: [1, 0.35], e: [0.62, 0.7], i: [0.32, 1], o: [0.72, -0.6], u: [0.38, -1] };
 const lisa = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-/* [{ text, start, end }] → [{ a, b, vogal, fecha, fim }]. "fecha": começa com m, b ou p; "fim": última sílaba da frase */
+/* a vogal que a boca mostra num encontro: a mais aberta. Em "quando" e "água" é o a, não o u */
+const aberta = v => [...v].sort((x, y) => VOGAIS[y][0] - VOGAIS[x][0])[0];
+/* [{ text, start, end }] → [{ a, b, vogal, fecha, fim }]. "fecha": começa com m, b ou p, sozinhos ou com r e l (bra, pla); "fim": última sílaba da frase */
 function silabas(words) {
   const o = [];
   for (const w of words) {
     const s = lisa(w.text).replace(/([qg])u(?=[ei])/g, '$1'),
-      V = [...s.matchAll(/[aeiou]+/g)];
-    if (!V.length) continue;
-    const d = (w.end - w.start) / V.length,
       pergunta = /\?/.test(w.text),
       ponto = /[.!?…]/.test(w.text);
-    V.forEach((m, i) => o.push({ a: w.start + i * d, b: w.start + (i + 1) * d, vogal: m[0][0], fecha: /[mbp]$/.test(s.slice(0, m.index)), fim: ponto && i === V.length - 1, pergunta }));
+    let V = [...s.matchAll(/[aeiou]+/g)].map(m => ({ vogal: aberta(m[0]), fecha: /[mbp][rl]?$/.test(s.slice(0, m.index)) }));
+    // número e sigla não têm vogal escrita, mas são falados: uma sílaba a cada 0,18 s, mais ou menos
+    if (!V.length && /[a-z0-9]/.test(s)) V = Array.from({ length: Math.max(1, Math.round((w.end - w.start) / 0.18)) }, (_, i) => ({ vogal: 'aeo'[i % 3], fecha: false }));
+    const d = (w.end - w.start) / V.length;
+    V.forEach((v, i) => o.push({ a: w.start + i * d, b: w.start + (i + 1) * d, ...v, fim: ponto && i === V.length - 1, pergunta }));
   }
   return o;
 }
-/* forma da boca no instante t: { abre: 0 a 1, largo: -1 (bico) a 1 } */
+/* forma da boca no instante t: { abre: 0 a 1, largo: -1 (bico) a 1, forca: 0 calado, 1 no meio da sílaba } */
 function boca(S, t) {
   let abre = 0,
     largo = 0,
-    soma = 0;
+    soma = 0,
+    trava = 1;
   for (const s of S) {
     if (t < s.a - 0.06 || t > s.b + 0.09) continue;
     const u = clamp((t - s.a + 0.05) / (s.b - s.a + 0.09)),
-      f = Math.sin(Math.PI * u) ** 0.8 * (s.fecha && u < 0.22 ? u / 0.22 : 1),
+      f = Math.sin(Math.PI * u) ** 0.8,
       [x, y] = VOGAIS[s.vogal];
     abre = Math.max(abre, x * f);
     largo += y * f;
     soma += f;
+    // m, b e p: os lábios se encostam antes da vogal, mesmo com a sílaba anterior ainda aberta. Dura uns dois quadros
+    if (s.fecha) {
+      const k = clamp(Math.abs(t - s.a - 0.015) / 0.07);
+      trava = Math.min(trava, k * k * (3 - 2 * k));
+    }
   }
-  return { abre, largo: soma ? largo / Math.max(1, soma) : 0 };
+  return { abre: abre * trava, largo: soma ? largo / Math.max(1, soma) : 0, forca: clamp(soma) };
 }
 /* uma nota por sílaba: a melodia anda sozinha, desce no ponto e sobe na pergunta */
 function balbuciar(S, { tom = 175, g = 1 } = {}) {

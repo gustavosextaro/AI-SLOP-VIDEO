@@ -42,6 +42,18 @@ module.exports = {
     const d = projeto('zona3d', { cena: `export default async palco => ({ tempo: { duracao: 2 }, legenda: false, cenas: [{ id: 'a', cena: async raiz => { const T = await palco.tres(raiz), { THREE } = T, m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#ff0000' })); T.cena.add(m); T.camera.position.set(0, 0, 8); T.camera.lookAt(0, 0, 0); return c => { m.position.set(-1 + c.tl, 1, 0); palco.ocupa3d(T, 'cubo', m); T.render(); }; } }] });` });
     await abre(d, async (V, q) => { for (const t of [0.3, 1.6]) { const a = await q(t), [z] = await V.paginas[0].avaliar(() => window.motor.zonas()); let sx = 0, sy = 0, n = 0; for (let i = 0; i < a.data.length; i += 4) if (a.data[i] > 120 && a.data[i + 1] < 80) { sx += (i / 4) % a.width; sy += (i / 4 / a.width) | 0; n++; } exige(n && z, 'sem cubo ou sem zona'); const k = 1080 / a.width, x = (sx / n) * k, y = (sy / n) * k; exige(Math.abs((z.x0 + z.x1) / 2 - x) < 25 && Math.abs((z.y0 + z.y1) / 2 - y) < 25, `zona ${JSON.stringify(z)} e cubo em ${x.toFixed()}, ${y.toFixed()}`); } });
   },
+  'boca: abre em cada sílaba, fecha no m, b e p, e fica fechada em silêncio': async () => {
+    const { silabas, boca } = require('../motor/boca'), de = (...P) => { let t = 1; return silabas(P.map(text => ({ text, start: t, end: (t += 0.6) }))); },
+      vogais = (...P) => de(...P).map(x => x.vogal).join(''),
+      /* a menor abertura num quadro de 30 fps, a até um quadro do começo de cada sílaba que fecha */
+      fechada = (...P) => { const S = de(...P); return Math.max(...S.filter(x => x.fecha).map(x => Math.min(...[-1, 0, 1].map(k => boca(S, Math.round(x.a * 30 + k) / 30).abre)))); };
+    const S = de('pato', 'mudo.'), a = boca(S, 1.15).abre, z = boca(S, 3);
+    exige(vogais('pato', 'mudo.') === 'aouo' && vogais('quando', 'água') === 'aoaa', 'vogais erradas: ' + vogais('pato', 'mudo.') + ' ' + vogais('quando', 'água'));
+    exige(a > 0.8 && z.abre === 0 && z.forca === 0, `aberta ${a.toFixed(2)}, em silêncio ${z.abre}`);
+    for (const p of [['pato', 'mudo.'], ['mamãe'], ['Brasil'], ['problema']]) exige(fechada(...p) < 0.15, `"${p.join(' ')}" não fecha: ${fechada(...p).toFixed(2)}`);
+    for (const p of ['1986', 'TV', '50%']) exige(de(p).length, `"${p}" ficou sem sílaba`);
+    return `aberta ${a.toFixed(2)}, no segundo m de "mamãe" ${fechada('mamãe').toFixed(2)}`;
+  },
   'a receita do guia desenha sem erro': async () => {
     const md = fs.readFileSync(path.join(__dirname, '../referencias/tecnicas/ilustracao-em-chapas.md'), 'utf8'), fn = md.match(/\/\/ receita:.*\n([\s\S]*?)\n```/)[1], tr = md.match(/^trilha: a =>[\s\S]*?^}\)/m)[0];
     const d = projeto('receita', { cena: `export default async palco => ({ tempo: { duracao: 3, marcos: {}, partes: undefined }, legenda: false, ${tr.replace("'virada'", '1')}, cenas: [{ id: 'a', cena: ${fn} }] });`.replace(', marcos: {}, partes: undefined', '') });
