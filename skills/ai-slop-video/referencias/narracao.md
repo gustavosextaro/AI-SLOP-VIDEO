@@ -28,7 +28,11 @@ Se a pessoa já autorizou voz e gasto no pedido, não pergunte de novo: informe 
 ## Voz
 - Nativa do idioma **e da região** do roteiro. Para o Brasil, filtre por português do Brasil; voz estrangeira multilíngue costuma trazer sotaque.
 - Combine com o guia do formato (energia, idade, tom). Ofereça 2 ou 3 nomes com uma linha de descrição, ou escolha uma e avise.
-- Registre em `audio/origem.json`: serviço, voz, modelo, configurações e créditos. Não grave dado da conta.
+- Parta dos parâmetros de `padroes.json` (`voz`). Registre o que usou em `audio/origem.json`; sem isso a etapa não passa, porque ninguém consegue refazer igual. Não grave dado da conta.
+  ```json
+  { "servico": "ElevenLabs", "voz": "NOME (ID)", "modelo": "eleven_v4", "configuracoes": { "stability": 0.45 }, "creditos": 1200 }
+  ```
+  Gravação da pessoa: `{ "servico": "gravação" }`.
 
 ## Direção
 Alvo: conversa animada, não locução de comercial. Cerca de 2,9 a 3,2 palavras por segundo em português; velocidade dita junto da emoção.

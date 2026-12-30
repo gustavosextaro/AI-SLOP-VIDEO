@@ -12,11 +12,11 @@ const path = require('path'),
 try {
   const pasta = av[0] && !av[0].startsWith('--') ? path.resolve(av[0]) : null,
     texto = k => opt(k) || morre(`faltou o texto depois de ${k}`),
-    video = m => m.videos.find(v => v.pasta === pasta) || morre('este vídeo não está no registro (ele entra quando é renderizado)');
+    video = m => m.videos.find(v => M.real(v.pasta) === M.real(pasta)) || morre('este vídeo não está no registro (ele entra quando é renderizado)');
   if (has('--help')) ajuda(__filename);
   if (pasta && has('--correcao')) console.log(M.corrigir(pasta, texto('--correcao')) ? 'Anotado. É a segunda vez que ela pede isto: virou preferência e vale para os próximos vídeos.' : 'Anotado.');
   else if (pasta && has('--gostou')) M.mudar(m => (video(m).gostou = /^s/i.test(texto('--gostou')))), console.log('Anotado.');
-  else if (pasta && has('--resultado')) M.mudar(m => video(m).resultado.push({ contado_em: new Date().toISOString().slice(0, 10), texto: texto('--resultado') })), console.log('Anotado. Com menos de cinco vídeos parecidos e do mesmo perfil, trate como pista, não como conclusão.');
+  else if (pasta && has('--resultado')) M.mudar(m => video(m).resultado.push({ contado_em: M.hoje(), texto: texto('--resultado') })), console.log('Anotado. Com menos de cinco vídeos parecidos e do mesmo perfil, trate como pista, não como conclusão.');
   else if (has('--preferencia')) M.mudar(m => m.preferencias.push(texto('--preferencia'))), console.log('Anotado.');
   else if (pasta && has('--esquecer')) M.mudar(m => m.videos.splice(m.videos.indexOf(video(m)), 1)), console.log('Tirado do registro. O vídeo continua na pasta dele.');
   else if (has('--esquecer')) {

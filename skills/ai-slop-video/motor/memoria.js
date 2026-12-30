@@ -21,15 +21,23 @@ function gravar(m) {
   fs.renameSync(ARQ + '.novo', ARQ);
 }
 const linha = (s, n = 220) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
+/* nomes próprios do roteiro: personagem novo a cada vídeo */
+/* o mesmo projeto por outro caminho (atalho) é o mesmo projeto */
+const real = p => { try { return fs.realpathSync(p); } catch { return p && path.resolve(p); } };
+const hoje = () => new Date().toLocaleDateString('sv-SE');
+const nomesDe = pasta => {
+  const f = path.join(pasta, 'roteiro.txt');
+  return fs.existsSync(f) ? require('./texto').nomes(fs.readFileSync(f, 'utf8')).slice(0, 20) : [];
+};
 /* chamado sozinho pelo render e pela aprovação */
 function anotar(V, estado) {
   const m = ler(), d = lerDirecao(V.pasta) || {},
-    velho = m.videos.find(v => v.pasta === V.pasta) || {},
+    velho = m.videos.find(v => real(v.pasta) === real(V.pasta)) || {},
     novo = {
-      data: new Date().toISOString().slice(0, 10), titulo: V.projeto.nome, pasta: V.pasta, estado,
+      data: hoje(), titulo: V.projeto.nome, pasta: V.pasta, estado,
       formato: V.projeto.formato || 'livre', pedido: linha(d.pedido), duracao_s: V.D ? +V.D.toFixed(1) : null,
       visual: { ideia: linha(d['ideia visual']), estilo: linha(d['estilo e técnica'], 160), paleta: cores(d.paleta).slice(0, 7), tipografia: linha(d.tipografia, 100) },
-      ...combinacao(V.pasta), gostou: null, correcoes: [], resultado: [],
+      ...combinacao(V.pasta), nomes: nomesDe(V.pasta), gostou: null, correcoes: [], resultado: [],
     };
   for (const k of ['gostou', 'correcoes', 'resultado']) if (velho[k] !== undefined) novo[k] = velho[k];
   m.videos = [...m.videos.filter(v => v !== velho), novo].slice(-200);
@@ -42,7 +50,7 @@ function parecidas(a, b) {
 }
 /* a mesma correção pela segunda vez vira preferência */
 function corrigir(pasta, texto) {
-  const m = ler(), v = m.videos.find(v => v.pasta === pasta);
+  const m = ler(), v = m.videos.find(v => real(v.pasta) === real(pasta));
   if (!v) throw Error('este vídeo ainda não está no registro: ele entra quando é renderizado');
   const igual = m.videos.flatMap(x => x.correcoes).find(c => parecidas(c, texto));
   v.correcoes.push(linha(texto, 300));
@@ -57,7 +65,7 @@ function mudar(fn) {
   return r;
 }
 /* os últimos, do mais novo para o mais velho, sem o projeto em curso */
-const recentes = (n = 6, menos) => ler().videos.filter(v => v.pasta !== menos).slice(-n).reverse();
+const recentes = (n = 6, menos) => ler().videos.filter(v => !menos || real(v.pasta) !== real(menos)).slice(-n).reverse();
 function resumo(menos) {
   const m = ler(), L = recentes(6, menos), o = [];
   if (m.preferencias.length) o.push('Preferências desta pessoa (valem sempre):', ...m.preferencias.map(p => '  - ' + p));
@@ -69,4 +77,4 @@ function resumo(menos) {
   ]));
   return o.join('\n') || 'Nenhum vídeo no registro ainda.';
 }
-module.exports = { ARQ, ler, mudar, anotar, corrigir, recentes, resumo };
+module.exports = { real, hoje, ARQ, ler, mudar, anotar, corrigir, recentes, resumo };

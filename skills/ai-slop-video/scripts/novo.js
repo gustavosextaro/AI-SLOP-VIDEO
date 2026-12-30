@@ -2,10 +2,11 @@
 /* Cria a pasta de um vídeo. Faça isto antes de escrever o roteiro.
    node novo.js PASTA --pedido "o que a pessoa pediu" [opções]
      --fala sem-fala|pouca-fala|narrado         padrão: sem-fala
-     --historia                                 ficção narrada: cria também historia.md
+     --historia                                 ficção: premissas.md, historia.md e a lista de reprovação completa
+     --explicativo                              explica algo real: premissas.md, explicacao.md e fatos com fonte
      --zona organico|anuncio                    anuncio reserva mais espaço embaixo
      --idioma pt-BR                             idioma da voz
-     --roteiro arquivo.txt                      texto já pronto; sem isto, roteiro.txt nasce vazio
+     --roteiro arquivo.txt                      texto pronto da pessoa: entra inteiro, sem reescrever
      --formato NOME                             só se a pessoa pediu um dos modelos prontos pelo nome
    node novo.js --formatos                      lista os modelos prontos (não precisa instalar nada) */
 const fs = require('fs'),
@@ -20,7 +21,8 @@ if (has('--formatos')) {
   process.exit();
 }
 if (!av[0] || av[0].startsWith('--')) ajuda(__filename);
-const livre = !opt('--formato');
+const livre = !opt('--formato'),
+  espinha = has('--historia') ? 'historia.md' : 'explicacao.md';
 let f = { nome: 'livre', falas: ['sem-fala', 'pouca-fala', 'narrado'] };
 try {
   if (!livre) f = acharFormato(opt('--formato'));
@@ -28,8 +30,12 @@ try {
   morre(e.message);
 }
 const fala = opt('--fala', livre && has('--historia') ? 'narrado' : f.falas[0]),
-  zona = opt('--zona', 'organico');
+  zona = opt('--zona', 'organico'),
+  tipo = has('--historia') ? 'historia' : has('--explicativo') ? 'explicativo' : 'livre',
+  pronto = !!opt('--roteiro');
+if (has('--historia') && has('--explicativo')) morre('escolha um: --historia (ficção) ou --explicativo (fatos)');
 if (!f.falas.includes(fala)) morre(`o formato ${f.nome} não tem o modo "${fala}". Modos dele: ${f.falas.join(', ')}`);
+if (!opt('--pedido')) morre('diga o que a pessoa pediu, nas palavras dela: --pedido "..."');
 if (!['organico', 'anuncio'].includes(zona)) morre('zonas: organico ou anuncio');
 const d = path.resolve(av[0]),
   P = x => path.join(d, x),
@@ -46,8 +52,10 @@ if (opt('--roteiro') && !fs.existsSync(opt('--roteiro'))) morre(`não achei ${op
 fs.mkdirSync(P('audio'), { recursive: true });
 fs.writeFileSync(
   P('projeto.json'),
-  JSON.stringify({ nome, ...(livre ? { motor: 'livre' } : { formato: f.nome }), fala, idioma: opt('--idioma', 'pt-BR'), zona }, null, 2) + '\n',
+  JSON.stringify({ nome, pedido: opt('--pedido', ''), ...(livre ? { motor: 'livre', tipo } : { formato: f.nome }), fala, idioma: opt('--idioma', 'pt-BR'), zona, ...(pronto ? { roteiroPronto: true } : {}), etapas: 1 }, null, 2) + '\n',
 );
+// os valores padrão de hoje ficam com o projeto: ele sai igual mesmo depois de atualizar a skill
+copiar(path.join(RAIZ, 'motor', 'padroes.json'), P('padroes.json'));
 /* nos modos em que a cena manda, os modelos usam as falas "pergunta" e "conclusao" */
 fs.writeFileSync(
   P('roteiro.txt'),
@@ -59,7 +67,10 @@ fs.writeFileSync(
 );
 if (livre) {
   fs.writeFileSync(P('direcao.md'), require('../motor/livre/direcao').modelo(opt('--pedido', '')));
-  if (has('--historia')) fs.writeFileSync(P('historia.md'), require('../motor/historia').modelo());
+  if (tipo !== 'livre' && !pronto) {
+    fs.writeFileSync(P('premissas.md'), require('../motor/etapas').modeloPremissas(tipo));
+    fs.writeFileSync(P(espinha), require('../motor/historia').modelo(tipo));
+  }
   fs.writeFileSync(P('cena.js'), `// Motor livre: Three.js, shaders, Canvas, SVG e HTML/CSS. Funções em referencias/motor-livre.md.
 // Desenhe só depois de direcao.md pronto. O quadro depende só de c.t.
 ${fala === 'narrado' ? '' : '// Com frases em roteiro.txt ("nome: texto"), diga quando entram: falas: { nome: instante }\n'}
@@ -96,7 +107,7 @@ const como = {
 const ref = x => path.join(RAIZ, 'referencias', x);
 if (livre) {
   console.log(`Projeto criado em ${d}  (${fala})
-  direcao.md   direção de arte: preencha ANTES de desenhar${has('--historia') ? '\n  historia.md  a espinha da história: preencha ANTES do roteiro' : ''}
+${tipo !== 'livre' && !pronto ? `  premissas.md   cinco ${tipo === 'historia' ? 'premissas' : 'ângulos'}, e a escolhida: comece por aqui\n  ${espinha.padEnd(14)} a espinha, do fim para o começo: preencha ANTES do roteiro\n` : ''}  direcao.md   direção de arte: preencha ANTES de desenhar
   roteiro.txt  ${como}${fala === 'sem-fala' ? '' : '. O rascunho também mora aqui'}
   fontes.md    fatos com link e revisão de exatidão das imagens
   cena.js      vazio de propósito: a imagem nasce da direção
@@ -104,8 +115,8 @@ if (livre) {
 ${require('../motor/memoria').resumo(d)}
 
 Leia agora:
-  ${ref('direcao-de-arte.md')}${has('--historia') ? '\n  ' + ref('historia.md') : ''}`);
-  proximo(`${has('--historia') ? `preencha ${P('historia.md')}, escreva ${P('roteiro.txt')}, ` : ''}preencha ${P('direcao.md')} e confira com:`, cmd('roteiro.js', d));
+  ${tipo === 'historia' ? ref('historia.md') + '\n  ' : ''}${ref('direcao-de-arte.md')}`);
+  proximo('siga as etapas, uma por vez. Para ver onde está e o que falta:', cmd('etapa.js', d));
 } else {
   console.log(`Projeto criado em ${d}  (formato ${f.nome}, ${fala})
   roteiro.txt  ${como}. O rascunho também mora aqui

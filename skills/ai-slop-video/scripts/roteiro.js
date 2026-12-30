@@ -50,7 +50,24 @@ if (lg.length)
   al.push(`frases longas demais para ouvir de uma vez: ${lg.map(x => '"' + x.split(' ').slice(0, 6).join(' ') + '..."').join('; ')}`);
 if (/https?:|[*_#]{1,}|\p{Extended_Pictographic}/u.test(fala)) al.push('há link, marcação ou emoji no texto');
 console.log(al.length ? 'Atenção:\n  - ' + al.join('\n  - ') : 'Sem alertas.');
-if (pasta) {
+if (pasta && require('../motor/etapas').usa(pasta)) {
+  /* mede, guarda a versão e atualiza a lista de reprovação */
+  const d = path.resolve(pasta), E = require('../motor/etapas'), c = E.contexto(d);
+  if (c.texto && c.livre && !c.p.roteiroPronto) {
+    const V = require('../motor/reprovacao'), n = V.guardarVersao(d, bruto), R = E.medidas(c), H = require('../motor/historia'), t = H.tipoDe(d);
+    V.escrever(d, c.texto, c.tipo, R, E.idTexto(c));
+    console.log(`\nVersão ${n} do texto. Medido:`);
+    for (const [ok, k, x] of R) console.log(`  ${ok ? 'ok       ' : ok === null ? 'aviso    ' : 'REPROVADO'} ${k}: ${x}`);
+    if (t) for (const [k, q, pct] of H.batidas(H.ler(d, t), t, c.texto).achadas) console.log(`  batida    ${String(pct).padStart(3)}% (lugar: ${q}%)  ${k}`);
+    console.log(`\nLista de reprovação: ${path.join(d, V.ARQ)}`);
+  }
+  const e = E.pendente(E.avaliar(d));
+  if (e) {
+    console.log(`Falta em "${e.nome}":\n  - ${e.porque.slice(0, 20).join('\n  - ')}`);
+    proximo(...E.comoSeguir(e));
+    process.exitCode = e.id === 'pedido' || e.id === 'premissas' || e.id === 'roteiro' ? 1 : 0;
+  }
+} else if (pasta) {
   const d = path.resolve(pasta), faltaH = require('../motor/historia').faltas(d, modo === 'narrado' ? limpa(bruto) : '');
   if (faltaH.length) {
     console.log(`Em historia.md, antes de seguir:\n  - ${faltaH.join('\n  - ')}`);

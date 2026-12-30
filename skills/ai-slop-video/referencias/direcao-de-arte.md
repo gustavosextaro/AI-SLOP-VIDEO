@@ -26,7 +26,7 @@ Escolha o mais forte, não o mais fácil. Bom sinal: dá para descrever a imagem
 
 ## 4. Decida tudo que aparece
 - **Estilo e técnica.** Do que o mundo é feito. Escolha de um a três guias em [tecnicas/](tecnicas/) e combine; são técnicas, não moldes.
-- **Paleta.** 3 a 7 cores com função: uma domina (60%), uma apoia, uma pequena e forte para o que importa. Tire do tema: ferrugem, casca de fruta, luz de posto. Cor acompanha emoção e muda quando a história muda.
+- **Paleta.** 3 a 7 cores com função: uma domina (60%), uma apoia, uma pequena e forte para o que importa. Tire do tema: ferrugem, casca de fruta, luz de posto. Cor acompanha emoção e muda quando a história muda. Guarde uma para a virada e não a gaste antes.
 - **Luz.** Hora do dia, direção, o que fica no escuro. Luz igual em tudo é falta de decisão.
 - **Tipografia.** A letra é ator. Escolha pela voz do vídeo, não pela segurança. Se a imagem diz tudo, deixe sem texto.
 - **Câmera.** Misture tamanhos: aberto (onde), médio (quem), close (o que sente), detalhe (o objeto que importa). Vídeo com um tamanho só cansa.
@@ -36,8 +36,8 @@ Escolha o mais forte, não o mais fácil. Bom sinal: dá para descrever a imagem
 - **Começo.** O primeiro quadro já é o assunto em conflito, em movimento, sem título de apresentação. Funciona como capa.
 - **Final.** A última imagem responde à primeira. Volte ao lugar do começo com outro sentido, ou mostre a consequência.
 
-## 5. Planos
-Uma linha por plano, com o que **acontece** (verbo), não com o que "aparece". Se três planos seguidos têm o mesmo tamanho e o mesmo enquadramento, mude um.
+## 5. Prove com três quadros, depois planeje
+A direção só vale quando existe em imagem: três **quadros de estilo** em tamanho cheio, antes de animar. Depois, `planos.md`: uma linha por ideia, com o que **acontece** (verbo), não com o que "aparece". Tamanhos variam; três iguais seguidos reprovam. Como fazer: [etapas.md](etapas.md).
 
 ## 6. Não se repita
 `memoria.js` mostra os visuais recentes desta pessoa. Fuja de paleta, técnica, câmera e final já usados, a menos que seja série.

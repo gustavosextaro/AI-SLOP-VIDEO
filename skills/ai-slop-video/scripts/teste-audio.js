@@ -12,6 +12,7 @@ if (!av[0]) ajuda(__filename);
 const P = f => path.join(av[0], f),
   { fala } = projeto(av[0]),
   SR = 48000;
+require('../motor/etapas').exigir(av[0], 'voz');
 if (fala === 'sem-fala') {
   console.log('Este projeto é sem fala: não precisa de áudio de teste.');
   proximo(cmd('video.js', path.resolve(av[0]), '--info'));
@@ -80,4 +81,6 @@ if (fala === 'narrado') {
 }
 fs.writeFileSync(P('audio/alinhamento.json'), JSON.stringify(J, null, 1));
 fs.rmSync(P('audio/fidelidade.json'), { force: true });
-proximo('veja os tempos, reescreva cena.js e confira os quadros:', cmd('video.js', path.resolve(av[0]), '--info'), cmd('video.js', path.resolve(av[0]), '--folha'));
+fs.writeFileSync(P('audio/origem.json'), JSON.stringify({ servico: 'teste' }) + '\n');
+if (require('../motor/etapas').usa(path.resolve(av[0]))) proximo('tempos medidos de cada palavra e cena, a qualquer hora:', cmd('video.js', path.resolve(av[0]), '--info'), 'a próxima etapa:', cmd('etapa.js', path.resolve(av[0])));
+else proximo('veja os tempos, reescreva cena.js e confira os quadros:', cmd('video.js', path.resolve(av[0]), '--info'), cmd('video.js', path.resolve(av[0]), '--folha'));

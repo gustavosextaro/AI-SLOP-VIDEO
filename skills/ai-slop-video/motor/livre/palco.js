@@ -1,7 +1,8 @@
 /* Roda dentro do navegador. Carrega a cena da pessoa e devolve o quadro de qualquer instante t.
    Regra única: o quadro depende só de c.t. Relógio, acaso, animação CSS/SVG e fontes são controlados daqui. */
 const clonar = Math.random;
-let semente = 1;
+let SEM = 0, // vem de padroes.json: outra semente, outro sorteio
+  semente = 1;
 Math.random = () => {
   semente = (semente + 0x6d2b79f5) | 0;
   let t = Math.imul(semente ^ (semente >>> 15), 1 | semente);
@@ -24,6 +25,8 @@ async function comum(nome) {
   return (guardados[nome] = m.exports);
 }
 const [util, { criarTempo, limparPalavras, separar }, { legendar }, dados] = await Promise.all([comum('util'), comum('tempo'), comum('legendas'), fetch('/dados.json').then(r => r.json())]);
+SEM = (((dados.projeto.padroes || {}).semente || 1) - 1) * 7919;
+semente += SEM;
 const { clamp, lerp, ease, lin, ramp, win, back, kf } = util,
   lista = x => (x ? (Array.isArray(x) ? x : [x]) : []),
   avisos = new Set(),
@@ -33,6 +36,7 @@ const { clamp, lerp, ease, lin, ramp, win, back, kf } = util,
 /* ---- o que a cena recebe ---- */
 const esperas = new Set(); // imagens de clipe pedidas no quadro atual
 const acaso = s => {
+  s += SEM;
   let a = Math.round(s * 7919) | 0;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -332,7 +336,7 @@ async function montar() {
       const viva = j >= cenas.length || j === i || (!capa && j < i && t < x.b + x.depois);
       x.raiz.style.display = viva ? '' : 'none';
       if (!viva) continue;
-      semente = Math.round(t * 30) * 101 + j; // Math.random dentro do quadro é o mesmo em qualquer processo
+      semente = Math.round(t * 30) * 101 + j + SEM; // Math.random dentro do quadro é o mesmo em qualquer processo
       await x.quadro(contexto(t, x, capa), palco);
     }
     legenda(t);

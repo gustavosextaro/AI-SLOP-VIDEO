@@ -139,7 +139,7 @@ async function abrir({ escala = 1 } = {}) {
       fechar: () => manda('Target.closeTarget', { targetId }).catch(() => {}),
     };
   }
-  return { exe, pagina, fechar: async () => {
+  return { exe, pagina, versao: async () => (await manda('Browser.getVersion')).product, fechar: async () => {
     await Promise.race([manda('Browser.close').catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
     mata();
   } };

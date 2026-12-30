@@ -22,7 +22,7 @@ try {
     console.log(ok ? `Aprovado: ${N.final}\n  ${e.sha256}` : fs.existsSync(N.previa) ? 'NÃO aprovado: só existe a prévia.' : 'NÃO aprovado: o arquivo mudou depois da aprovação, ou nunca passou por ela.');
     process.exit(ok ? 0 : 1);
   }
-  const mp4 = entrega.atual(V);
+  const mp4 = entrega.atual(V), etapas = require('../motor/etapas');
   if (!mp4) morre(`não há vídeo para aprovar. Rode: ${cmd('video.js', pasta)}`);
   const sha = entrega.sha(mp4);
   if (e.estado === 'aprovado' && e.sha256 === sha && mp4 === N.final) {
@@ -32,6 +32,10 @@ try {
   const c = fs.existsSync(dir) ? JSON.parse(fs.readFileSync(dir, 'utf8')) : {};
   if (c.sha256 !== sha) morre(`o vídeo mudou depois da conferência (ou ela não foi feita). Rode: ${cmd('conferir.js', pasta)}`);
   const { ult, notas, problemas } = critica.revisar({ pasta, sha, codigos: c.codigos, avisos: c.avisos, D: c.duracao, livre: c.livre });
+  if (etapas.usa(pasta)) {
+    const f = etapas.pendente(etapas.avaliar(pasta, 'conferencia'));
+    if (f) problemas.unshift(`etapa "${f.nome}" pendente: ${f.porque.slice(0, 3).join('; ')}`);
+  }
   if (!c.medicoes_ok) problemas.unshift('a conferência automática achou falhas: corrija e renderize de novo');
   if (c.rascunho) problemas.push(`isto é um rascunho em meia resolução: depois de corrigir, renderize sem --rapido (${cmd('video.js', pasta)})`);
   if (problemas.length) {
@@ -40,7 +44,8 @@ try {
     process.exit(1);
   }
   if (mp4 !== N.final) fs.renameSync(mp4, N.final);
-  entrega.gravar(V, { estado: 'aprovado', arquivo: path.basename(N.final), sha256: sha, rodada: ult.n, notas, em: new Date().toISOString(), ...(teste ? { falta: 'voz real' } : {}) });
+  entrega.gravar(V, { ...(e.fonte ? { fonte: e.fonte, planos: e.planos } : {}), estado: 'aprovado', arquivo: path.basename(N.final), sha256: sha, rodada: ult.n, notas, em: new Date().toISOString(), ...(teste ? { falta: 'voz real' } : {}) });
+  if (etapas.usa(pasta)) etapas.avaliar(pasta);
   memoria.anotar({ ...V, D: c.duracao }, teste ? 'visual aprovado, sem voz' : 'aprovado');
   console.log(`Aprovado na rodada ${ult.n}: ${N.final}`);
   if (teste) proximo('o visual está aprovado, mas isto é um TESTE SEM VOZ, não a entrega. Para a voz real (gasta créditos da ElevenLabs), siga referencias/narracao.md e rode', cmd('alinhar.js', pasta, '--audio', 'ARQUIVO'));

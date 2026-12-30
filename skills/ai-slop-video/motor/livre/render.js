@@ -10,7 +10,10 @@ const fs = require('fs'),
   { mixarPronta } = require('../som'),
   { srt } = require('../legendas'),
   { cmd, proximo, opt, has } = require('../../scripts/comum'),
-  entrega = require('../entrega');
+  entrega = require('../entrega'),
+  etapas = require('../etapas'),
+  planos = require('../planos'),
+  padroes = require('../padroes');
 
 /* mais páginas nem sempre rendem mais: em 3D pesado elas disputam a placa de vídeo. Mede com quadros de verdade e fica com o melhor */
 const teto = gpu => Math.max(1, Math.min(/swiftshader|llvmpipe|software/i.test(gpu || '') ? 2 : 4, Math.floor(os.cpus().length / 2), Math.floor(os.totalmem() / 2e9)));
@@ -70,7 +73,13 @@ async function repetivel(V) {
       if (pior > 14) ruins.push(t.toFixed(2));
     }
   }
-  if (ruins.length) throw Error(`o quadro de ${ruins.join(' s e ')} s muda conforme o que foi desenhado antes. No motor livre tudo sai de c.t: troque valores acumulados (x += ...) por contas com c.t, ou use palco.simular`);
+  // guardadas com o render: o mesmo projeto, na mesma máquina, dá as mesmas marcas
+  if (!ruins.length) {
+    const m = [];
+    for (const f of [0.13, 0.31, 0.72]) m.push(padroes.sha(await p.quadro(Math.round(V.D * f * 30) / 30)).slice(0, 16));
+    return m;
+  }
+  throw Error(`o quadro de ${ruins.join(' s e ')} s muda conforme o que foi desenhado antes. No motor livre tudo sai de c.t: troque valores acumulados (x += ...) por contas com c.t, ou use palco.simular`);
 }
 
 /* "cena" ou "cena:40%" além de segundos, marcos e partes */
@@ -84,7 +93,10 @@ module.exports = async function render(pasta) {
   if (has('--info') || has('--quadros')) {
     const f = faltas(pasta);
     if (f.length) console.log(`Aviso: a direção de arte ainda está incompleta (${f.join('; ')}). A folha e o render não saem sem ela.`);
-  } else conferirDirecao(pasta);
+  } else {
+    etapas.exigir(pasta, has('--estilo') ? 'estilo' : has('--rapido') || has('--folha') ? 'critica' : 'render');
+    conferirDirecao(pasta);
+  }
   const rapido = has('--rapido'), mini = has('--folha');
   const V = await montarLivre(pasta, { escala: rapido || mini ? 0.5 : 1, paginas: 1 }),
     saida = path.join(V.pasta, 'saida'), O = f => path.join(saida, f),
@@ -116,6 +128,22 @@ module.exports = async function render(pasta) {
       await avisa();
       return proximo('olhe a imagem, corrija cena.js e veja de novo; quando o conjunto estiver forte, renderize:', cmd('video.js', V.pasta));
     }
+    if (has('--estilo')) {
+      const ts = [];
+      for (const s of opt('--estilo', '').split(',').filter(Boolean)) ts.push(await instante(V, s.trim()));
+      if (new Set(ts.map(t => t.toFixed(1))).size < 3) throw Error('escolha pelo menos 3 momentos bem diferentes, por exemplo: --estilo "1.2,praca:50%,30"');
+      const q = [];
+      for (const t of ts) q.push({ t, png: await V.paginas[0].quadro(t, { tipo: 'png' }) });
+      console.log((await require('../estilo').gravar(V.pasta, q)).join('\n'));
+      await avisa();
+      return proximo(`abra cada imagem em tamanho cheio e preencha ${path.join(V.pasta, 'estilo.md')}. Depois:`, cmd('etapa.js', V.pasta));
+    }
+    const resolvidos = await planos.resolver(V.pasta, s => instante(V, s), D);
+    if (resolvidos.problemas.length) {
+      const m = `planos.md não bate com cena.js:\n  - ${resolvidos.problemas.slice(0, 15).join('\n  - ')}`;
+      if (mini) console.log('Aviso: ' + m);
+      else throw Error(m);
+    }
     const POR = 30, n = Math.max(1, Math.round(+opt('--folha', 0)) || Math.max(POR, Math.ceil(D / 2))),
       nome = i => O(i ? `folha-${i + 1}.png` : 'folha.png'),
       ts = [...Array(n)].map((_, i) => ((i + 0.5) * D) / n),
@@ -133,7 +161,7 @@ module.exports = async function render(pasta) {
     /* ---- render completo ---- */
     const t0 = Date.now(), Nq = Math.round(D * 30), B = rapido ? 1 : V.borrao, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'video-'));
     try {
-      if (!rapido) await repetivel(V);
+      const marcas = rapido ? null : await repetivel(V), E = V.padroes.video;
       if (V.cues.length) fs.writeFileSync(O('legendas.srt'), srt(V.cues));
       else fs.rmSync(O('legendas.srt'), { force: true });
       const { previa, capa } = entrega.nomes(V);
@@ -146,7 +174,7 @@ module.exports = async function render(pasta) {
       console.log(`Renderizando ${Nq} quadros${B > 1 ? ` × ${B} de borrão` : ''} em ${J} página(s) do navegador...`);
       const ff = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(30 * B), '-i', 'pipe:0', '-vf',
         `${B > 1 ? `tmix=frames=${B},select='eq(mod(n\\,${B})\\,${B - 1})',setpts=N/30/TB,` : ''}scale=${rapido ? '540:960' : '1080:1920'}:flags=lanczos:in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p`,
-        '-r', '30', '-c:v', 'libx264', '-preset', rapido ? 'ultrafast' : 'medium', '-crf', '18', '-aq-mode', '3', '-maxrate', '14M', '-bufsize', '28M', '-threads', String(Math.max(2, Math.floor(os.cpus().length / 2))), '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', mudo], { stdio: ['pipe', 'inherit', 'inherit'] });
+        '-r', '30', '-c:v', 'libx264', '-preset', rapido ? 'ultrafast' : E.preset, '-crf', String(E.crf), '-aq-mode', '3', '-maxrate', E.maxrate, '-bufsize', E.bufsize, '-threads', String(Math.max(2, Math.floor(os.cpus().length / 2))), '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', mudo], { stdio: ['pipe', 'inherit', 'inherit'] });
       const fim = once(ff, 'close'), total = Nq * B, prontos = new Map();
       let prox = 0, escrito = 0, erro = null, ult = Date.now();
       ff.on('error', e => (erro = e));
@@ -187,7 +215,15 @@ module.exports = async function render(pasta) {
       sh('ffmpeg', ['-v', 'error', '-nostdin', '-y', '-i', mudo, '-i', mix, '-map', '0:v', '-map', '1:a', '-c', 'copy', '-t', D.toFixed(4), '-movflags', '+faststart', previa]);
       await avisa();
       console.log(`Pronto em ${((Date.now() - t0) / 1000).toFixed(0)} s: ${previa}`);
-      entrega.marcarPrevia(V, previa, rapido);
+      entrega.marcarPrevia(V, previa, rapido, { planos: resolvidos.planos });
+      if (!rapido) {
+        const f = O('usado.json'), u = padroes.usado(V.pasta, { navegador: V.navegador, gpu: V.gpu, quadros: marcas });
+        try {
+          const a = JSON.parse(fs.readFileSync(f, 'utf8'));
+          if (a.fonte === u.fonte && String(a.quadros) !== String(u.quadros)) console.log(`Aviso: o projeto é o mesmo do render anterior, mas a imagem saiu diferente. Mudou: ${['skill', 'navegador', 'gpu', 'node'].filter(k => a[k] !== u[k]).map(k => `${k} (${a[k]} → ${u[k]})`).join(', ') || 'nada conhecido'}.`);
+        } catch {}
+        fs.writeFileSync(f, JSON.stringify(u, null, 1) + '\n');
+      }
       require('../memoria').anotar(V, 'prévia');
       proximo(rapido ? 'isto é um RASCUNHO em meia resolução, bom para a primeira crítica:' : 'isto é uma PRÉVIA. Confira, olhe as folhas e escreva a crítica:', cmd('conferir.js', V.pasta));
     } finally {

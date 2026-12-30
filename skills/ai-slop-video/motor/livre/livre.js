@@ -3,6 +3,7 @@ const fs = require('fs'),
   path = require('path'),
   { FALAS } = require('../formatos'),
   { lerFalas } = require('../tempo'),
+  { ler: lerPadroes } = require('../padroes'),
   { servir, familias } = require('./servidor'),
   { abrir } = require('./navegador');
 const ZONAS = { organico: { x0: 56, x1: 984, y0: 210, y1: 1500 }, anuncio: { x0: 65, x1: 1015, y0: 269, y1: 1248 } };
@@ -40,7 +41,7 @@ async function montarLivre(pasta, { escala = 1, paginas = 1 } = {}) {
   pasta = path.resolve(pasta);
   const L = ler(pasta);
   if (!familias().length) throw Error('faltam as bibliotecas do motor livre. Rode: preparar.js --instalar');
-  const srv = await servir(pasta, { projeto: L.projeto, modo: L.modo, al: L.al, falas: L.falas, zona: ZONAS[L.projeto.zona] });
+  const srv = await servir(pasta, { projeto: { ...L.projeto, padroes: lerPadroes(pasta) }, modo: L.modo, al: L.al, falas: L.falas, zona: ZONAS[L.projeto.zona] });
   let nav;
   const fechar = async () => {
     if (nav) await nav.fechar();
@@ -93,6 +94,7 @@ async function montarLivre(pasta, { escala = 1, paginas = 1 } = {}) {
       vozes: I.vozes.map(v => ({ ...v, arquivo: path.join(pasta, 'audio', v.arquivo) })),
       zona: ZONAS[L.projeto.zona],
       paginas: pag, nova,
+      navegador: await nav.versao(), padroes: lerPadroes(pasta),
       gpu: await p.avaliar(() => window.motor.gpu()),
       em: r => p.avaliar(r => window.motor.em(r), r),
       textos: async t => {

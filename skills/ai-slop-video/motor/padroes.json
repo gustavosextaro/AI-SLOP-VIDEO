@@ -1,0 +1,7 @@
+{
+  "versao": 1,
+  "semente": 1,
+  "video": { "preset": "medium", "crf": 18, "maxrate": "14M", "bufsize": "28M" },
+  "voz": { "stability": 0.45, "style": 0.2, "speed": 1 },
+  "critica": { "notaMinima": 8 }
+}

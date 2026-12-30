@@ -20,19 +20,22 @@ Um tema basta. **Decida sozinho, avise em uma linha e siga:** estilo, duração,
 - **Fala:** `sem-fala` (imagem, texto na tela e som), `pouca-fala` (frases soltas) ou `narrado` (a voz manda no tempo). Se ela não pediu voz, faça sem: voz gasta crédito.
 
 ## Fluxo
+O processo é fixo; o resultado, nunca. São doze etapas, cada uma com um arquivo e uma condição medida por script; a seguinte não começa sem a anterior. **`etapa.js PASTA` mostra onde você está, o que falta e o próximo comando.** Detalhes: [etapas.md](referencias/etapas.md). A condição é da skill, não da pessoa: não pare para pedir permissão a cada etapa.
 
-1. **Preparar.** `preparar.js`. Instale o que faltar com a autorização da pessoa.
-2. **Lembrar.** `memoria.js`: preferências e vídeos recentes dela. Não repita.
-3. **Projeto.** `novo.js PASTA --pedido "o que ela pediu"`, com `--fala` se não for `sem-fala` e `--historia` se for ficção narrada.
-4. **O que prende.** Leia [mecanicas.md](referencias/mecanicas.md), escolha uma mecânica entre duas ou três (ou crie a sua) e abra só o arquivo dela. Ficção: [historia.md](referencias/historia.md).
-5. **Roteiro**, se houver texto ou fala: [roteiro.md](referencias/roteiro.md). Fato contestável exige fonte aberta antes, em `PASTA/fontes.md`. `roteiro.js PASTA` confere.
-6. **Direção de arte. Obrigatória, antes do código.** Leia [direcao-de-arte.md](referencias/direcao-de-arte.md) e preencha `PASTA/direcao.md`: três caminhos de mundos diferentes, o óbvio descartado e o mais forte escolhido. Conte a ideia à pessoa em uma ou duas frases e siga, sem esperar resposta.
-7. **Voz** (pule em `sem-fala`). Monte e revise tudo com `teste-audio.js PASTA`, sem gastar. Para a voz final: [conexao-elevenlabs.md](referencias/conexao-elevenlabs.md) e [narracao.md](referencias/narracao.md), estimativa antes, **uma geração**, e depois `alinhar.js PASTA --audio <arquivo>`. Gravação da própria pessoa também serve. As cenas se ajustam sozinhas aos tempos reais.
-8. **Cenas.** Leia [motor-livre.md](referencias/motor-livre.md) e, em [tecnicas.md](referencias/tecnicas.md), de um a três guias que sirvam à direção. Escreva `PASTA/cena.js` **uma cena por vez** e olhe cada uma com `video.js PASTA --quadros "2.4,5" --largura 700` antes da próxima. Corrija até ela ficar como você imaginou; só então siga.
-9. **Render.** `video.js PASTA`. Sai uma **prévia** (`PREVIA-...mp4`). `--rapido` faz rascunho para ver o movimento.
-10. **Crítica.** `conferir.js PASTA`, depois [critica.md](referencias/critica.md): abra **todas** as folhas, escreva o que está fraco em cada trecho, dê as notas, corrija e renderize de novo. No mínimo duas rodadas.
-11. **Aprovação.** `aprovar.js PASTA` só libera o MP4 final com a crítica feita e as notas altas.
-12. **Entrega.** Caminhos do MP4, da capa e da legenda (se houver); a ideia em uma frase; duração; voz e créditos gastos; fontes; o que ainda está fraco. Com voz: "Assista e ouça inteiro antes de publicar." Se ela opinar, anote com `memoria.js PASTA --correcao "..."`.
+**Antes:** `preparar.js` (instale o que faltar com a autorização da pessoa) e `memoria.js` (gostos e vídeos recentes dela, para não repetir).
+
+1. **Pedido.** `novo.js PASTA --pedido "o que ela pediu"`, mais `--historia` (ficção, já narrada) ou `--explicativo` (explica algo real). `--fala narrado|pouca-fala` se houver voz; `--roteiro arquivo.txt` se ela trouxe o texto. Trailer, comercial e o resto: sem tipo.
+2. **Premissas** (`premissas.md`). Cinco candidatas, uma escolhida. Leia [mecanicas.md](referencias/mecanicas.md) e abra só o arquivo da mecânica escolhida.
+3. **Roteiro.** [historia.md](referencias/historia.md) ou [roteiro.md](referencias/roteiro.md): virada e última fala antes do começo, depois o texto. `roteiro.js PASTA` mede e abre `reprovacao.md`: leia como quem quer reprovar e reescreva. Fato contestável exige fonte aberta, em `fontes.md`.
+4. **Direção de arte** (`direcao.md`). [direcao-de-arte.md](referencias/direcao-de-arte.md): três caminhos de mundos diferentes, o óbvio descartado, o mais forte escolhido. Conte a ideia à pessoa em uma ou duas frases e siga.
+5. **Voz.** Monte e revise tudo com `teste-audio.js PASTA`, sem gastar. Voz final: [conexao-elevenlabs.md](referencias/conexao-elevenlabs.md) e [narracao.md](referencias/narracao.md), estimativa antes, **uma geração**.
+6. **Alinhamento.** `alinhar.js PASTA --audio <arquivo>`. As cenas se ajustam sozinhas aos tempos reais.
+7. **Quadros de estilo** (`estilo.md`). Leia [motor-livre.md](referencias/motor-livre.md) e, em [tecnicas.md](referencias/tecnicas.md), de um a três guias. Desenhe em `cena.js` três momentos no nível final, `video.js PASTA --estilo "2,cena:50%,31"`, abra em tamanho cheio e dê nota. Eles são a régua do resto.
+8. **Planos** (`planos.md`). `etapa.js PASTA --planos`; uma imagem por ideia falada. Anime **um plano por vez** e olhe com `video.js PASTA --quadros "cena:40%" --largura 700` antes do próximo.
+9. **Crítica do rascunho.** `video.js PASTA --rapido`, `conferir.js PASTA`, [critica.md](referencias/critica.md): abra todas as folhas, escreva o que está fraco e corrija.
+10. **Render.** `video.js PASTA`. Sai `PREVIA-...mp4`.
+11. **Conferência e crítica.** `conferir.js PASTA`; abra as folhas e as imagens `cheio-*.png` (closes, rostos, capa). Nota abaixo de 8: corrija e volte ao 10.
+12. **Entrega.** `aprovar.js PASTA` libera o MP4 final. Passe os caminhos do MP4, da capa e da legenda; a ideia em uma frase; duração; voz e créditos gastos; fontes; o que ainda está fraco. Com voz: "Assista e ouça inteiro antes de publicar." Se ela opinar, anote com `memoria.js PASTA --correcao "..."`.
 
 **Prévia não é entrega. "Passou na conferência automática, mas não abri o visual" também não é.** Se algo impedir você de ver as imagens, diga que o vídeo não está pronto.
 
@@ -58,6 +61,6 @@ Dez exemplos do que dá para fazer, com motor próprio. **Não são o cardápio.
 
 ## Outras tarefas
 - **Variações, teste A/B, série, aprender com uma referência:** [mecanicas.md](referencias/mecanicas.md).
-- **Ajustar um vídeo:** edite `cena.js` e repita a partir do passo 9. Mudou o texto falado: a partir do 7. Projeto antigo continua funcionando.
+- **Ajustar um vídeo:** edite e rode `etapa.js PASTA`: ele reabre só o que a mudança afetou. Projeto feito antes da 2.0 não tem etapas e continua funcionando.
 - **Criar um modelo reutilizável:** [criar-formato.md](referencias/criar-formato.md).
 - **Atualizar a skill:** `claude plugin marketplace update ai-slop-video` e `claude plugin update ai-slop-video@ai-slop-video`; peça uma conversa nova e, nela, rode `preparar.js`. Nada da pessoa se perde.

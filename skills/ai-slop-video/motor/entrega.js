@@ -2,7 +2,12 @@
 const fs = require('fs'),
   path = require('path'),
   crypto = require('crypto');
-const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const feitos = new Map();
+const sha = f => {
+  const s = fs.statSync(f), k = [f, s.size, s.mtimeMs].join('|');
+  if (!feitos.has(k)) feitos.set(k, crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'));
+  return feitos.get(k);
+};
 function nomes(V) {
   const s = path.join(V.pasta, 'saida'), base = `${V.teste ? 'TESTE-' : ''}${V.projeto.nome}`;
   return { base, previa: path.join(s, `PREVIA-${base}.mp4`), final: path.join(s, `${base}.mp4`), capa: path.join(s, `${V.teste ? 'TESTE-' : ''}capa.png`), estado: path.join(s, 'estado.json') };
@@ -25,7 +30,7 @@ function guardarAnterior(V) {
   while (fs.existsSync(path.join(d, `${base}-${i}.mp4`))) i++;
   fs.renameSync(final, path.join(d, `${base}-${i}.mp4`));
 }
-const marcarPrevia = (V, f, rascunho) => gravar(V, { estado: rascunho ? 'rascunho' : 'previa', arquivo: path.basename(f), sha256: sha(f), em: new Date().toISOString() });
+const marcarPrevia = (V, f, rascunho, mais = {}) => gravar(V, { estado: rascunho ? 'rascunho' : 'previa', arquivo: path.basename(f), sha256: sha(f), em: new Date().toISOString(), fonte: require('./padroes').fonte(V.pasta), ...mais });
 /* o arquivo em conferência: a prévia; em projeto feito antes da versão 2, o MP4 que já existia */
 const atual = V => {
   const { previa, final } = nomes(V);

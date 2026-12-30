@@ -7,9 +7,12 @@
 - **Motor novo:** as cenas usam tudo o que um navegador faz, como 3D com luz e materiais de verdade, sombras, reflexos, foco, desenho, papel, aquarela e letras animadas. Usa o Chrome, Edge ou Chromium do seu computador, sem abrir janela.
 - **Direção de arte:** antes de desenhar, a IA pensa em três caminhos diferentes e escolhe um visual próprio para o seu tema.
 - **Revisão de verdade:** o vídeo sai como prévia e só vira final depois que a IA olha os quadros, escreve uma crítica, dá notas e corrige.
-- **Histórias:** um método para criar ficção com regra, pista e virada, e personagens, multidões e cidades em 3D.
+- **Etapas fixas:** todo vídeo passa pelo mesmo caminho, do pedido à entrega, e nenhuma etapa começa antes de a anterior estar boa. O caminho é sempre o mesmo; o vídeo, nunca.
+- **Roteiro que se reprova sozinho:** a IA escreve o fim antes do começo, mede o texto, tenta reprovar cada frase e reescreve antes de desenhar.
+- **Histórias e explicações:** um método para ficção, com regra, pista e virada, e outro para explicar fatos com fonte. Personagens, multidões e cidades em 3D ou no estilo que a história pedir.
 - **Variações, testes e séries:** peça versões realmente diferentes do mesmo tema.
 - **Memória:** seus vídeos e correções ficam anotados no seu computador, para a IA não se repetir.
+- **Sempre igual a si mesmo:** cada projeto guarda os ajustes usados, e gravar de novo dá o mesmo vídeo.
 - **Duração livre:** vale a que você pedir. Sem pedido, a ideia decide.
 - **Os 10 modelos continuam:** viraram exemplos. Seus projetos antigos abrem e gravam como antes.
 

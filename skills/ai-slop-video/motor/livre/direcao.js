@@ -28,7 +28,7 @@ const modelo = (pedido = '') => `# Direção de arte
 
 Preencha tudo antes de escrever cena.js. Como pensar cada parte: referencias/direcao-de-arte.md.
 
-${CAMPOS.map(([t, , d]) => `## ${t}\n<!-- ${d} -->\n${t === 'Pedido' && pedido ? pedido + '\n' : t === 'Combinação' ? ['mecânica', ...EIXOS].map(k => `- ${k}: `).join('\n') + '\n' : ''}`).join('\n')}`;
+${CAMPOS.filter(([t]) => t !== 'Planos').map(([t, , d]) => `## ${t}\n<!-- ${d} -->\n${t === 'Pedido' && pedido ? pedido + '\n' : t === 'Combinação' ? ['mecânica', ...EIXOS].map(k => `- ${k}: `).join('\n') + '\n' : ''}`).join('\n')}`;
 function lerDirecao(pasta) {
   const f = path.join(pasta, 'direcao.md');
   if (!fs.existsSync(f)) return null;
@@ -44,7 +44,9 @@ function faltas(pasta) {
   const d = lerDirecao(pasta);
   if (!d) return ['falta direcao.md'];
   const o = [];
+  const proprio = require('../etapas').usa(pasta);
   for (const [t, min] of CAMPOS) {
+    if (t === 'Planos' && proprio) continue; // moram em planos.md
     const v = d[t.toLowerCase()];
     if (v === undefined) o.push(`falta a parte "## ${t}"`);
     else if (v.length < min) o.push(`"${t}" ${v ? 'está curto demais: seja específico' : 'está vazio'}`);

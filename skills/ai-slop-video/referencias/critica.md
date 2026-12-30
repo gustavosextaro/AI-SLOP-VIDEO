@@ -3,17 +3,18 @@
 O render sai como `PREVIA-...mp4`. Prévia não é entrega. **"Passou na conferência" mede regras, não beleza, e "não abri o visual" não é entrega.**
 
 1. `conferir.js PASTA` mede o vídeo e cria as folhas em `saida/conferencia/` e a ficha em `critica/rodada-N.md`.
-2. **Abra cada folha.** Há um código escrito dentro da imagem; copie-o na ficha.
+2. **Abra cada folha.** Há um código escrito dentro da imagem; copie-o na ficha. No render completo saem também as imagens `cheio-*.png`: um quadro de cada close, os rostos de criança, mulher e idoso, e a capa, em 1080×1920. Em cada uma, escreva o que viu e o que achou.
 3. Escreva a crítica **por trecho**: o que se vê (não o que você queria fazer), o que está fraco e o que vai mudar.
-4. Dê as notas e liste os defeitos. Nota abaixo de 8 ou defeito aberto pede correção, novo render e outra rodada. A primeira rodada nunca é a última.
+4. Dê as notas e liste os defeitos. Nota abaixo de 8 ou defeito aberto pede correção, novo render e outra rodada. A primeira rodada, feita no rascunho, nunca é a última.
 5. `aprovar.js PASTA` confere tudo e só então cria o MP4 final. Vale para aquele arquivo exato: mudou o vídeo, volta a ser prévia.
 
 ## Como olhar
 Compare com o melhor vídeo que você já viu nesse estilo, não com a versão anterior. Em cada folha:
+- **Contra a régua:** ponha ao lado dos quadros de `estilo/`. Algum plano ficou abaixo deles?
 - **Encha o olho:** tape o terço do meio com a mão. O de cima e o de baixo têm algo que valha ver?
 - **De longe** (miniatura): dá para saber o que é? Os quadros parecem um filme ou a mesma imagem repetida?
 - **De perto** (`--quadros "4.2" --largura 900`): borda, encaixe, sombra, objeto cortado, mão atravessando, texto apertado.
-- **Rosto em tamanho cheio** (`--quadros "cena:50%" --largura 1080`): um quadro de cada close e a capa. Risco ou sombra no queixo que parece barba, olho torto e dente estranho não aparecem na folha.
+- **Rosto em tamanho cheio** (`cheio-*.png`): olhe queixo, olhos, boca, mãos. Rosto de criança e de mulher não leva risco nem hachura no queixo e em volta da boca. Risco ou sombra no queixo que parece barba, olho torto e dente estranho não aparecem na folha.
 - **Legenda contra desenho:** a medição só compara texto com texto. Veja se a legenda cobre rosto, mão ou o objeto da frase, e mude a altura naquela cena.
 - **Texto dentro de objeto:** placa ou camisa que virou de lado ficou espelhada?
 - **Entre quadros** (`movimento.png`): há peso e antecipação, ou as coisas deslizam?

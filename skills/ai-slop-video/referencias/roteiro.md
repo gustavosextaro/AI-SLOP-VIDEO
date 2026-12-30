@@ -16,12 +16,28 @@
 - **Roteiro pronto da pessoa entra inteiro.** Não enxugue, corte, divida nem pergunte por causa do tamanho. Informe a duração prevista, os créditos de voz e que o render demora mais, e siga.
 - **Você está escrevendo:** use a duração que a pessoa pediu. Sem pedido, escreva o que a ideia precisa e avise quanto deu. Para caber num tempo, mude a quantidade de partes, nunca a velocidade da fala.
 
-## Estrutura que segura a atenção
-A estrutura vem da mecânica escolhida em [mecanicas.md](mecanicas.md); ficção, de [historia.md](historia.md). Em qualquer uma:
-1. **Gancho (a primeira frase):** algo concreto e visível que contradiz a expectativa ou abre uma pergunta. Sem "olá" nem "neste vídeo".
-2. **Desenvolvimento:** uma ideia por frase, na ordem em que as coisas acontecem. Cada frase precisa sugerir uma imagem; se não sugere, reescreva.
-3. **Virada:** o detalhe surpreendente perto de dois terços do vídeo.
-4. **Fecho:** síntese curta que conversa com o gancho. Chamada para ação só se a pessoa pedir.
+## Vídeo que explica algo real
+`novo.js PASTA --explicativo` cria `premissas.md` e `explicacao.md`. Na ordem:
+
+1. **Ângulos.** Cinco, em `premissas.md`. Ângulo que só resume o assunto cai sempre.
+2. **Fatos.** Abra as fontes e anote em `fontes.md` antes de escrever.
+3. **Pergunta e resposta em uma frase.** Se a resposta não cabe em uma frase, ainda não foi entendida.
+4. **Gancho, virada e fecho**, antes do meio. A virada é um detalhe **verdadeiro** que muda o que a pessoa achava; o fecho conversa com o gancho sem resumir nem dar lição.
+5. **Escalada:** de 3 a 7 degraus, cada um por causa do anterior.
+6. **Texto**, depois a lista de reprovação (`reprovacao.md`) e pelo menos três frases reescritas.
+
+| Trecho | Batida |
+|---|---|
+| 0 a 6% | gancho: algo concreto que contradiz o esperado |
+| 6 a 14% | a pergunta |
+| 14 a 62% | escalada, um degrau por ideia |
+| 62 a 88% | virada |
+| 88 a 100% | fecho |
+
+São proporções; a duração é de quem pede.
+
+## Trailer, comercial e vídeo sem fala
+Não têm espinha obrigatória: use só o que serve. A ideia nasce dos três caminhos da direção e a estrutura vem da mecânica em [mecanicas.md](mecanicas.md). Sempre valem: algo concreto no primeiro segundo, uma ideia por frase, virada perto de dois terços, fim que responde ao começo. Havendo texto, `roteiro.js` abre uma lista de reprovação curta. Chamada para ação só se a pessoa pedir. Ficção narrada: [historia.md](historia.md).
 
 ## Texto para ouvir
 - Frases curtas, voz ativa, até cerca de 20 palavras. Um termo técnico por frase, explicado na hora.

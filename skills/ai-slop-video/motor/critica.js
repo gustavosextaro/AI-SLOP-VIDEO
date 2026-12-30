@@ -12,7 +12,7 @@ const NOTAS = [
   ['Começo', 'os 2 primeiros segundos impedem de passar adiante'],
   ['Final', 'fecha a ideia e deixa uma imagem'],
 ];
-const MINIMA = 8;
+const MINIMA = require('./padroes').BASE.critica.notaMinima;
 const hash = s => crypto.createHash('sha256').update('folha:' + s.trim().toUpperCase()).digest('hex');
 const novoCodigo = () => [...crypto.randomBytes(4)].map(b => 'ACDEFHJKLMNPRTUVWXY347'[b % 22]).join('');
 
@@ -55,6 +55,22 @@ async function folhas(mp4, D, cenas, dir) {
     for (let i = 0; i < n; i++) await monta(`folha-${String(i + 1).padStart(2, '0')}.png`, ts.slice(i * 12, i * 12 + 12), 4, 300, `folha ${i + 1} de ${n}`);
     // movimento: quadros colados no tempo, em quatro pontos do vídeo
     const pontos = [0.2, ...[0.35, 0.65].map(p => { const c = cenas.find(c => D * p < c.b) || { a: D * p, b: D }; return (c.a + c.b) / 2; }), D - 1.2].map(t => Math.max(0, Math.min(D - 0.9, t)));
+    /* em tamanho cheio: capa, um quadro de cada close e cada rosto de criança ou mulher. Miniatura esconde defeito de rosto */
+    const pasta = path.resolve(dir, '../..'), est = (() => { try { return JSON.parse(fs.readFileSync(path.join(pasta, 'saida/estado.json'), 'utf8')); } catch { return {}; } })();
+    if (est.planos && est.planos.length && est.estado !== 'rascunho') {
+      const cheio = async (nome, im, titulo) => {
+        const c = createCanvas(1080, 1964), g = c.getContext('2d'), cod = novoCodigo();
+        g.fillStyle = '#17181b'; g.fillRect(0, 0, 1080, 1964); g.drawImage(im, 0, 0, 1080, 1920);
+        g.fillStyle = '#ffd84a'; g.font = 'bold 24px sans-serif'; g.fillText(`${titulo}   código: ${cod}`, 14, 1951);
+        fs.writeFileSync(path.join(dir, nome), c.toBuffer('image/png'));
+        codigos[nome] = hash(cod);
+        saidas.push(path.join(dir, nome));
+      };
+      const capa = ['capa.png', 'TESTE-capa.png'].map(f => path.join(pasta, 'saida', f)).filter(f => fs.existsSync(f)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
+      if (capa) await cheio('cheio-capa.png', await loadImage(capa), 'capa');
+      const L = est.planos.filter(p => /^(close|detalhe)$/.test(p.plano) || /crianca|mulher|idos/.test(p.rosto));
+      for (const [i, p] of L.entries()) await cheio(`cheio-${String(i + 1).padStart(2, '0')}.png`, await tirar((p.t + p.ate) / 2, 1080), `plano ${p.n}, ${((p.t + p.ate) / 2).toFixed(1)} s, ${p.plano}${p.rosto && p.rosto !== '-' ? ', rosto: ' + p.rosto : ''}`);
+    }
     await monta('movimento.png', pontos.flatMap(t => [...Array(7)].map((_, i) => t + i * 0.12)), 7, 210, 'movimento: 0,12 s entre um quadro e outro');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -84,7 +100,11 @@ Seja o crítico mais duro que você conhece, não o autor. Só vale o que você 
 <!-- Abra cada imagem e copie o código impresso no rodapé dela. -->
 ${Object.keys(codigos).map(f => `- ${f}: `).join('\n')}
 
-## Trecho a trecho
+${Object.keys(codigos).some(f => /^cheio-/.test(f)) ? `## Tamanho cheio
+<!-- Uma linha por imagem "cheio": o que viu e o que achou. Rosto: risco ou sombra no queixo que parece barba, olho torto, dente estranho, mão atravessando. Está limpo? Diga o que olhou. -->
+${Object.keys(codigos).filter(f => /^cheio-/.test(f)).map(f => `- ${f}: `).join('\n')}
+
+` : ''}## Trecho a trecho
 <!-- Uma linha por trecho, do começo ao fim. O que se vê, o que funciona e o que está fraco, com objetos e cores pelo nome. -->
 | De | Até | O que vejo | O que está fraco |
 |---|---|---|---|
@@ -121,6 +141,8 @@ function revisar({ pasta, sha, codigos, avisos, D, livre }) {
     if (!c) P.push(`folha não aberta: ${f} (falta o código que está escrito nela)`);
     else if (hash(c) !== h) P.push(`o código "${c}" não é o que está em ${f}: abra a imagem`);
   }
+  const tc = parte(md, 'Tamanho cheio'), semVer = Object.keys(codigos).filter(f => /^cheio-/.test(f) && !new RegExp('^- ' + f.replace('.', '\\.') + ':[ \\t]*\\S.{24,}', 'm').test(tc));
+  if (semVer.length) P.push(`"Tamanho cheio": escreva o que viu em ${semVer.slice(0, 6).join(', ')}${semVer.length > 6 ? ` e mais ${semVer.length - 6}` : ''}`);
   const num = s => +String(s).replace(',', '.').replace(/[^\d.]/g, ''),
     L = parte(md, 'Trecho a trecho').split('\n').filter(l => /^\|/.test(l) && !/^\|[\s|:-]+$/.test(l)).slice(1).map(l => l.split('|').slice(1, -1).map(x => x.trim())),
     min = Math.max(3, Math.min(12, Math.round(D / 6)));
