@@ -1,0 +1,8 @@
+{
+  "titulo": "Personagem 2D",
+  "resumo": "O personagem que a pessoa descrever, em desenho com volume e contorno de adesivo, explica o assunto dentro de cenários em camadas",
+  "bomPara": "por que e como as coisas acontecem, comida, natureza, corpo, dia a dia, mascote de marca, série com personagem próprio",
+  "superficie": "2d",
+  "falas": ["narrado", "pouca-fala", "sem-fala"],
+  "ritmo": "2,8 a 3,2 palavras por segundo; algo muda na tela a cada frase; reação do personagem a cada 1 a 1,5 s"
+}

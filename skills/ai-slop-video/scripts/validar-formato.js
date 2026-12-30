@@ -118,7 +118,7 @@ async function bancada(d) {
     /* objetos criados no bloco "preparo" */
     objetos: async preparo =>
       executa(
-        `${preparo}\nconst q = {};\n${['D', 'no', 'M', 'bicho'].map(n => `if (typeof ${n} !== 'undefined') q.${n} = ${n};`).join('\n')}\nreturn q;`,
+        `${preparo}\nconst q = {};\n${['C', 'D', 'no', 'M', 'bicho', 'H'].map(n => `if (typeof ${n} !== 'undefined') q.${n} = ${n};`).join('\n')}\nreturn q;`,
       ),
     rodar: async cod => {
       V.sup.comeca();
@@ -175,6 +175,7 @@ async function conferirKit(f, d) {
       x => !(x in base) || (typeof o.D[x] === 'function' && String(o.D[x]) !== String(base[x])),
     );
     if (o.bicho) cobrar.bicho = funcoes(o.bicho);
+    if (o.H) cobrar.H = funcoes(o.H);
   }
   const er = await conferir(R, donos, cobrar, B.rodar);
   console.log(`${f.nome}/kit.md: ${R.itens.length} peças conferidas`);

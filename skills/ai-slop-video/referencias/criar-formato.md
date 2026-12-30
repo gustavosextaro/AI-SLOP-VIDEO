@@ -57,13 +57,15 @@ Precisa de outra superfície? Devolva um objeto com `{ tipo, W, H, escala, comec
 | `entrada`, `corTransicao`, `trilha`, `sons` | padrões; `sons` acrescenta efeitos próprios |
 | `preparar()` | opcional, assíncrono: carregar imagens e fontes |
 
-Na tela 2D, `motor.editorial2d(S, opcoes)` entrega toda a camada editorial pronta; troque cores, fontes e estilo, ou só a peça que quiser. `motor.registrar(tipo, x0, y0, x1, y1, texto)` é **obrigatório** em título, rótulo, aviso e legenda feitos à mão, e em `'personagem'` quando houver mascote: é assim que a conferência acha texto fora da zona e personagem cortado. Todas as funções de `motor` estão em [desenho-comum.md](desenho-comum.md).
+Na tela 2D, `motor.editorial2d(S, opcoes)` entrega toda a camada editorial pronta; troque cores, fontes e estilo, ou só a peça que quiser. `motor.registrar(tipo, x0, y0, x1, y1, texto)` é **obrigatório** em título, rótulo, aviso e legenda feitos à mão, e em `'personagem'` quando houver mascote: é assim que a conferência acha texto fora da zona e personagem cortado. `motor.criarPersonagem2d` já se registra sozinho; `motor.criarPersonagem3d`, não. Todas as funções de `motor` estão em [desenho-comum.md](desenho-comum.md).
+
+**Formato com personagem da pessoa:** não desenhe um boneco fixo. Ponha no kit uma peça que recebe a ficha dela e chama `motor.criarPersonagem2d(S, ficha)` ou `motor.criarPersonagem3d(D, ficha)`, como fazem `personagem-2d` e `personagem-3d`. Em `modelo.js`, use uma ficha simples só para a cena rodar. A ficha está em [personagem.md](personagem.md).
 
 ## `kit.md`
 Um título ``### `k.peca(a, b = 1)` `` por função, com o que faz, a unidade de cada parâmetro, as opções entre crases e um exemplo em bloco `js`.
 
 - `→` no título diz que ela devolve algo; sem a seta, o exemplo precisa mudar a imagem.
-- Um bloco `js preparo` no alto cria o que os exemplos usam (`D`, `no`, `bicho`, `M`). `js sem-teste` não é executado.
+- Um bloco `js preparo` no alto cria o que os exemplos usam (`D`, `no`, `bicho`, `H`, `M`). `js sem-teste` não é executado.
 - Constantes também são citadas: `k.COR`.
 
 `validar-formato.js` compara nomes, parâmetros, valores padrão e opções com o código e executa cada exemplo. Mudou a peça, mudou o `kit.md`.

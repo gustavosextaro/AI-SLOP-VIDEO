@@ -1,0 +1,8 @@
+{
+  "titulo": "Personagem 3D",
+  "resumo": "O personagem que a pessoa descrever, em 3D redondo e contínuo, apresenta o assunto com rosto que fala, pisca, olha e reage",
+  "bomPara": "humor, curiosidades, bichos, mascote de marca, listas absurdas, série com personagem próprio",
+  "superficie": "3d-liso",
+  "falas": ["narrado", "pouca-fala", "sem-fala"],
+  "ritmo": "2,8 a 3,2 palavras por segundo; uma reação do personagem a cada frase; corte de câmera a cada 1,5 a 3 s"
+}
