@@ -13,6 +13,7 @@ Cada bloco `// receita:` é a função `cena` de uma cena. Um bloco `// comum`, 
 | [cidade-e-casas](tecnicas/cidade-e-casas.md) | rua, cidade do alto, interior mobiliado |
 | [tipografia](tecnicas/tipografia.md) | texto como protagonista, letra com volume |
 | [papel-recortado](tecnicas/papel-recortado.md) | camadas de papel, teatro, colagem |
+| [ilustracao-em-chapas](tecnicas/ilustracao-em-chapas.md) | filme 2D com gente, profundidade e acabamento trocável (gravura, aquarela, risografia, azulejo, limpo) |
 | [ilustracao](tecnicas/ilustracao.md) | desenho com textura e atuação |
 | [gravura](tecnicas/gravura.md) | xilogravura, carimbo, cartaz impresso, linha entalhada |
 | [aquarela](tecnicas/aquarela.md) | pigmento, papel, mancha que nasce |

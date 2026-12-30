@@ -181,7 +181,11 @@ const preguica = (nome, arq) => {
 preguica('tres', './tres.js');
 preguica('shader', './tres.js');
 preguica('texto3d', './tres.js');
+preguica('chapas', './chapas.js'); // ilustração 2D em chapas, com acabamento trocável
+preguica('amostras', './amostras.js'); // trilha escrita em amostras: await palco.amostras(a)
 Object.assign(palco, await import('./ruido.js'));
+const { ocupa, ocupa3d, zonas, limparZonas } = await import('./zonas.js');
+Object.assign(palco, { ocupa, ocupa3d });
 
 /* ---- monta o vídeo ---- */
 let V;
@@ -332,6 +336,7 @@ async function montar() {
     t = agora = clamp(t, 0, D - 1e-3);
     let i = cenas.findIndex(c => t < c.b);
     if (i < 0) i = cenas.length - 1;
+    limparZonas();
     for (const [j, x] of [...cenas, ...sempre].entries()) {
       const viva = j >= cenas.length || j === i || (!capa && j < i && t < x.b + x.depois);
       x.raiz.style.display = viva ? '' : 'none';
@@ -406,13 +411,27 @@ const wav = b => {
   for (let i = 0; i < n; i++) { o.setInt16(44 + i * 4, E[i] * g * 32767, true); o.setInt16(46 + i * 4, Di[i] * g * 32767, true); }
   return { bytes: o.buffer, mudo: pico < 1e-4 };
 };
+/* o que a cena promete, com os instantes já em segundos. A conferência cobra no MP4 */
+const promessas = (def, V) => ({
+  reservas: lista(def.reservas).map(r => {
+    if (!r.nome || !r.cor || r.desde === undefined) throw Error('cada reserva precisa de { nome, cor: "#rrggbb", desde: instante }');
+    return { ...r, desde: V.em(r.desde) };
+  }),
+  paradas: [
+    ...lista(def.paradas).map(p => ({ de: V.em(p.de), ate: V.em(p.ate), porque: p.porque })),
+    ...V.cenas.filter(c => c.parada).map(c => ({ de: c.a, ate: c.b, porque: c.parada })),
+  ].map(p => {
+    if (typeof p.porque !== 'string' || p.porque.length < 8) throw Error('trecho parado de propósito precisa de porque: "..."');
+    return p;
+  }),
+});
 window.motor = {
   async montar() {
     V = await montar();
     const { def } = V;
     return {
       D: V.D, partes: V.tempo.partes, marcos: V.tempo.marcos, cues: V.cues.map(({ start, end, lines }) => ({ start, end, lines })), vozes: V.vozes, words: V.words,
-      cenas: V.cenas.map(({ id, a, b }) => ({ id, a, b })), efeitos: V.efeitos.length, temTrilha: !!def.trilha,
+      cenas: V.cenas.map(({ id, a, b }) => ({ id, a, b })), efeitos: V.efeitos.length, temTrilha: !!def.trilha, temLegenda: def.legenda !== false, ...promessas(def, V),
       capa: V.em(def.capa && def.capa.em !== undefined ? def.capa.em : Math.min(1.5, V.D / 3)), borrao: Math.max(1, Math.min(8, Math.round(def.borrao || 1))),
     };
   },
@@ -420,6 +439,7 @@ window.motor = {
   quadro: (t, capa) => V.quadro(t, capa),
   textos, fontesFaltando,
   avisos: () => [...avisos],
+  zonas,
   gpu: () => {
     const g = document.createElement('canvas').getContext('webgl2'), e = g && g.getExtension('WEBGL_debug_renderer_info');
     return g ? g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER) : null;

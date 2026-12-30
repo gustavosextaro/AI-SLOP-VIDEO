@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Conferência obrigatória da prévia. node conferir.js PASTA
-   Mede o MP4, compara legenda e roteiro, procura trecho parado, texto fora da zona segura ou em cima de outro,
-   personagem cortado e sinais de vídeo genérico. Depois tira folhas de quadros do próprio MP4, em saida/conferencia/,
+   Mede o MP4, compara legenda e roteiro, procura trecho parado, texto fora da zona segura, em cima de outro ou de rosto,
+   palavra fora da voz, cor antes da hora, quadro que não se repete, planos iguais, personagem cortado e sinais de vídeo genérico. Depois tira folhas de quadros do próprio MP4, em saida/conferencia/,
    e abre critica/rodada-N.md. Quem aprova é a crítica escrita de quem OLHOU as folhas (aprovar.js), não este programa. */
 const fs = require('fs'),
   path = require('path'),
@@ -10,9 +10,12 @@ if (!av[0]) ajuda(__filename);
 exigeDependencias();
 const { normalizar } = require('../motor/util'),
   { montar } = require('../motor/nucleo'),
-  { varrer, revisar } = require('../motor/textos'),
+  { varrer } = require('../motor/textos'),
+  { varrerLivre } = require('../motor/livre/varredura'),
+  { repetir, repetirFormato } = require('../motor/livre/repeticao'),
+  voz = require('../motor/voz'),
   { ehLivre, montarLivre } = require('../motor/livre/livre'),
-  { medidas, avisosDe } = require('../motor/medidas'),
+  { abrirVideo, medidas, avisosDe, parados, coresVazadas, planosIguais } = require('../motor/medidas'),
   critica = require('../motor/critica'),
   entrega = require('../motor/entrega'),
   { medir } = require('../motor/som');
@@ -27,6 +30,8 @@ const { normalizar } = require('../motor/util'),
     rascunho = est.estado === 'rascunho';
   if (!mp4) morre(`não achei o vídeo deste projeto. Rode antes: ${cmd('video.js', V.pasta)}`);
   if (est.estado === 'aprovado' && est.sha256 === entrega.sha(mp4)) console.log('Este arquivo já está aprovado. A conferência abaixo não muda isso.');
+  let estadoVoz = null;
+  const pedeOlho = []; // avisos que a crítica precisa responder
   const R = [],
     /* ok: true, false ou null (aviso: precisa de olho humano, não reprova) */
     add = (nome, ok, det) => {
@@ -111,6 +116,16 @@ const { normalizar } = require('../motor/util'),
             ? 'divergências por revisar em audio/fidelidade.json'
             : `${q.palavras} palavras, ${q.divergencias.length} divergência(s) leve(s)`,
       );
+    /* palavra sobre o silêncio, ou com duração que nenhuma boca consegue: a legenda e a cena saem do lugar */
+    const S = voz.suspeitasDe(V.pasta), E = voz.estadoDaVoz(V.pasta);
+    add(
+      'tempo das palavras',
+      !S.length || (E.antigo || (q && q.aceito) ? null : false),
+      S.length ? `${S.slice(0, 6).map(s => `"${s.palavra}" em ${s.em.toFixed(2)} s ${s.motivo}`).join('; ')}${S.length > 6 ? ` e mais ${S.length - 6}` : ''}` : 'todas sobre a voz, com duração possível',
+    );
+    /* três estados. O do meio entrega, com o aviso à vista. O último só sai de ouvir-voz.js, na mão de uma pessoa */
+    estadoVoz = E;
+    add('estado da voz', E.estado === 'ouvida' ? true : E.estado === 'conferida' || E.antigo ? null : false, E.texto + (E.estado === 'conferida' ? `. Para ouvir e aprovar: ${cmd('ouvir-voz.js', V.pasta)}` : ''));
   }
 
   /* ---- imagem ---- */
@@ -128,31 +143,22 @@ const { normalizar } = require('../motor/util'),
     ]).stderr,
     par = [...fz.matchAll(/freeze_start: ([\d.]+)/g)].map(x => +x[1]),
     pre = [...fz.matchAll(/black_start:([\d.]+)/g)].map(x => +x[1]);
+  const video = abrirVideo(mp4, ['geral', 'miudo', 'parado', 'plano', ...((V.reservas || []).length ? ['cor'] : [])]),
+    pausas = V.paradas || [],
+    { ruins, curtos } = parados(video, pausas),
+    parFora = par.filter(t => !pausas.some(p => t >= p.de - 0.3 && t < p.ate)),
+    faixas = L => L.map(([a, b]) => `${a.toFixed(1)}–${b.toFixed(1)} s`).join(', ');
   add(
     'trechos parados',
-    !par.length && !pre.length,
-    par.length || pre.length
-      ? `parado em ${par.join(', ') || '-'} s; preto em ${pre.join(', ') || '-'} s`
-      : 'nenhum trecho parado (≥1 s) ou preto',
+    !parFora.length && !pre.length && !ruins.length,
+    parFora.length || pre.length || ruins.length
+      ? [parFora.length && `parado em ${parFora.join(', ')} s`, ruins.length && `nada se mexe (fora o grão) em ${faixas(ruins)}`, pre.length && `preto em ${pre.join(', ')} s`].filter(Boolean).join('; ') + '. Se é de propósito, declare em cena.js: parada: "porque..."'
+      : `nenhum trecho parado (≥1 s) ou preto${pausas.length ? `, fora ${pausas.length} pausa(s) declarada(s)` : ''}`,
   );
-  /* no motor livre o navegador diz onde está cada letra. Texto entrando ou saindo não conta: só o que fica 0,4 s */
-  const varrerLivre = async () => {
-    const fora = new Map(), sobre = new Map(), ts = [], achados = [];
-    for (let t = 0.05; t < V.D; t += 0.2) ts.push(t);
-    let n = 0;
-    await Promise.all(V.paginas.map(async p => {
-      while (n < ts.length) {
-        const i = n++;
-        await p.avaliar(t => window.motor.quadro(t), ts[i]);
-        achados[i] = revisar(await p.avaliar(() => window.motor.textos()), V.zona);
-      }
-    }));
-    for (const [k, M] of [['fora', fora], ['sobre', sobre]])
-      achados.forEach((a, i) => a[k].forEach(x => !M.has(x) && achados[i + 1] && achados[i + 2] && achados[i + 1][k].includes(x) && achados[i + 2][k].includes(x) && M.set(x, ts[i])));
-    return { fora, sobre, cortado: [], decorativos: 0 };
-  };
-  const T = livre ? await varrerLivre() : await varrer(V),
+  const T = livre ? await varrerLivre(V) : await varrer(V),
     lst = M => [...M].map(([k, t]) => `${k} em ${t.toFixed(1)} s`).join('; ');
+  const quase = parados(video, pausas, T.faixa).quase;
+  if (curtos.length || quase.length) pedeOlho.push(['quase parado', `${faixas([...curtos, ...quase])}: quase nada se mexe. Respiro de propósito, ou faltou vida (vento, luz, piscada, câmera)?`]);
   add(
     'zona segura',
     !T.fora.size,
@@ -165,10 +171,22 @@ const { normalizar } = require('../motor/util'),
     if (isFinite(m.tam)) add('legenda no celular', !m.problemas.length || (require('../motor/etapas').usa(V.pasta) ? false : null), m.problemas.length ? `${m.problemas.slice(0, 6).join('; ')}. Mínimo: ${g.tamanho} px, peso ${g.peso}, contraste ${g.contraste}. Aumente a letra ou ponha contorno ou fundo` : `letra de ${Math.round(m.tam)} px, peso ${m.peso}, menor contraste ${m.menor.toFixed(1)}`);
   }
   if (livre) {
+    const semZona = !T.declarou && V.cues.length > 0 && V.temLegenda;
+    add('legenda sobre rosto ou objeto', T.cobre.size ? false : semZona ? null : true, T.cobre.size ? `${lst(T.cobre)}. Mude a legenda de lugar (legenda.y aceita função do tempo) ou o enquadramento` : semZona ? 'nenhuma cena declarou onde estão rostos e objetos principais (palco.ocupa): não dá para medir' : V.temLegenda && V.cues.length ? 'nenhuma zona declarada coberta' : 'sem legenda na tela');
+    if (semZona) pedeOlho.push(['zonas não declaradas', 'nenhuma cena usou palco.ocupa. A legenda cobre rosto, mão, pé ou objeto principal em algum plano?']);
+    if (V.reservas.length) {
+      const x = coresVazadas(video, V.reservas), vazou = x.filter(r => !r.ausente), sumiu = x.filter(r => r.ausente);
+      add('cor reservada', vazou.length ? false : sumiu.length ? null : true, x.length ? [...vazou.map(r => `${r.nome} (${r.cor}) aparece em ${r.em.toFixed(1)} s, perto de x ${r.x}, y ${r.y}; só podia a partir de ${r.desde.toFixed(1)} s`), ...sumiu.map(r => `${r.nome} (${r.cor}) não aparece em momento nenhum: o tom na tela é outro, e esta medida não prova nada. Copie a cor de um quadro pronto`)].join('; ') : V.reservas.map(r => `${r.nome} só a partir de ${r.desde.toFixed(1)} s`).join('; '));
+      if (sumiu.length) pedeOlho.push(['cor reservada não encontrada', `${sumiu.map(r => `${r.nome} (${r.cor})`).join(', ')}: a cor declarada não aparece no vídeo pronto. Qual é o tom de verdade, e ele vaza antes da hora?`]);
+    }
     const f = await V.fontesFaltando(), e = V.erros();
     add('fontes', !f.length, f.length ? `não instaladas: ${f.join(', ')}` : 'todas instaladas');
     add('erros na página', !e.length, e.length ? e.join(' | ').slice(0, 400) : 'nenhum');
   }
+  /* o mesmo projeto precisa gerar sempre os mesmos quadros */
+  const passo = Math.max(1, V.cenas.length / 10), alvo = V.cenas.filter((c, i) => Math.floor(i / passo) !== Math.floor((i - 1) / passo)).flatMap(c => (V.cenas.length > 4 ? [0.63] : [0.2, 0.45, 0.7, 0.93]).map(f => ({ t: c.a + (c.b - c.a) * f, nome: c.id }))),
+    rep = await (livre ? repetir : repetirFormato)(V, alvo), mudou = rep.filter(q => q.visivel);
+  add('quadros repetíveis', !mudou.length, mudou.length ? `${mudou.map(q => `${q.nome} em ${q.t.toFixed(2)} s`).join(', ')} muda conforme o que foi desenhado antes: algum valor é acumulado em vez de sair de c.t` : `${rep.length} quadros refeitos fora de ordem, ${rep.filter(q => q.igual).length} idênticos${rep.some(q => !q.igual) ? ', os outros com diferença que não se vê' : ''}`);
   if (T.decorativos)
     add(
       'textos decorativos',
@@ -193,7 +211,10 @@ const { normalizar } = require('../motor/util'),
   );
 
   /* ---- vídeo genérico? ---- */
-  const med = medidas(mp4), avisos = avisosDe(med);
+  const iguais = livre ? planosIguais(video, V.cenas) : []; // nos modelos prontos o quadro fixo é o formato
+  for (const g of iguais) pedeOlho.push(['composição repetida', `${g.cenas.join(', ')} (${g.em.join(', ')} s) usam o mesmo desenho de quadro${g.raios ? ', com jeito de objeto no centro e raios em volta' : ''}. Mude ângulo, distância ou lugar do objeto, ou explique por que a repetição é a ideia`]);
+  const med = medidas(video), avisos = [...avisosDe(med), ...pedeOlho];
+  video.fechar();
   add('sinais de vídeo genérico', avisos.length ? null : true, avisos.length ? avisos.map(([k, d]) => `${k}: ${d}`).join('; ') : `detalhe ${med.detalhe}, movimento ${med.movimento}, ${med.composicoes} composições`);
 
   /* ---- folhas para olhar e crítica ---- */
@@ -207,9 +228,12 @@ const { normalizar } = require('../motor/util'),
     fs.mkdirSync(dir, { recursive: true });
     ({ codigos, saidas: arq } = await critica.folhas(mp4, V.D, V.cenas, dir));
   }
-  const ok = R.every(r => r.ok !== false), rod = critica.abrirRodada(V.pasta, sha, codigos, avisos);
-  fs.writeFileSync(dados, JSON.stringify({ medicoes_ok: ok, sha256: sha, rascunho, livre, teste: V.teste, fala: V.modo, duracao: V.D, itens: R, medidas: med, avisos, codigos, aviso: 'Medições automáticas. O áudio não foi ouvido por ninguém. Medição boa não é aprovação.' }, null, 1));
+  // o mesmo arquivo continua com as perguntas que a crítica dele já respondeu
+  const perguntas = mesma && velha.avisos ? velha.avisos : avisos;
+  const ok = R.every(r => r.ok !== false), rod = critica.abrirRodada(V.pasta, sha, codigos, perguntas);
+  fs.writeFileSync(dados, JSON.stringify({ medicoes_ok: ok, sha256: sha, rascunho, livre, teste: V.teste, fala: V.modo, voz: estadoVoz, duracao: V.D, itens: R, medidas: med, avisos: perguntas, codigos, aviso: `Medições automáticas.${estadoVoz ? ` ${estadoVoz.texto[0].toUpperCase()}${estadoVoz.texto.slice(1)}.` : ''} Medição boa não é aprovação.` }, null, 1));
   if (livre) await V.fechar();
+  if (estadoVoz && estadoVoz.falta) console.log(`\nATENÇÃO, VOZ: ${estadoVoz.texto}. Diga isto a quem vai receber o vídeo.`);
   console.log(`\n${ok ? 'Medições sem falhas, mas isto ainda NÃO é entrega.' : 'HÁ FALHAS: corrija e renderize de novo.'} Ninguém olhou o vídeo ainda. Abra TODAS estas imagens:\n  ${arq.join('\n  ')}`);
   if (!ok) proximo('olhe as folhas, corrija cena.js e rode:', cmd('video.js', V.pasta));
   else proximo(`escreva a crítica em ${rod.arq} (como criticar: referencias/critica.md) e depois:`, cmd('aprovar.js', V.pasta));

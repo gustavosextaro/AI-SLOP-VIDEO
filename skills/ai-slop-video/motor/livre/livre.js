@@ -102,6 +102,7 @@ async function montarLivre(pasta, { escala = 1, paginas = 1 } = {}) {
         return p.avaliar(() => window.motor.textos());
       },
       som: async () => ((await p.avaliar(() => window.motor.som())) ? srv.recebidos['cama.wav'] : null),
+      recebidos: srv.recebidos,
       fontesFaltando: () => p.avaliar(() => window.motor.fontesFaltando()),
       erros: () => [...new Set(pag.flatMap(p => p.erros))],
       fechar,

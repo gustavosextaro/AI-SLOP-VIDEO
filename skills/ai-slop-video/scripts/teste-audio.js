@@ -2,12 +2,13 @@
 /* Áudio de TESTE: tons no lugar da voz, com tempos inventados. Substitui a narração E o alinhamento,
    para montar as cenas sem gastar crédito, sem ElevenLabs e sem whisper.cpp.
    O vídeo sai marcado: selo "TESTE SEM VOZ" na imagem e TESTE- no nome do arquivo. Não é entrega.
-   node teste-audio.js PASTA [--ritmo 3.05] */
+   node teste-audio.js PASTA [--ritmo 3.05]   [pausa 1.2] no roteiro vira silêncio de verdade */
 const fs = require('fs'),
   path = require('path'),
   { av, opt, ajuda, morre, falhou, projeto, cmd, proximo } = require('./comum'),
   { wav } = require('../motor/som'),
-  { lerFalas, separar } = require('../motor/tempo');
+  { lerFalas, separar } = require('../motor/tempo'),
+  { lerPausas } = require('../motor/voz');
 if (!av[0]) ajuda(__filename);
 const P = f => path.join(av[0], f),
   { fala } = projeto(av[0]),
@@ -26,6 +27,7 @@ const silabas = w => Math.max(1, (w.match(/[aeiouáâãàéêíóôõúü]+/gi) 
 function inventar(texto) {
   const W = separar(texto);
   if (!W.length) morre('roteiro.txt está vazio');
+  const pedidas = lerPausas(texto).pausas; // [pausa 1.2] vale também no teste
   const peso = W.map(w => silabas(w) * 0.16 + 0.07),
     pausa = W.map(w => (/[.!?…]$/.test(w) ? 0.3 : /[,;:]$/.test(w) ? 0.16 : 0.02)),
     soma = [...peso, ...pausa.slice(0, -1)].reduce((a, b) => a + b, 0),
@@ -34,7 +36,7 @@ function inventar(texto) {
   const words = W.map((text, i) => {
       const start = t,
         end = t + peso[i] * k;
-      t = end + pausa[i] * k;
+      t = end + (pedidas.get(i) ?? pausa[i] * k);
       return { text, type: 'word', start: +start.toFixed(3), end: +end.toFixed(3) };
     }),
     fim = words.at(-1).end,

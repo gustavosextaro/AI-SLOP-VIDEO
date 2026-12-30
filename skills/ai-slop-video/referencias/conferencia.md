@@ -13,10 +13,24 @@ O passo a passo de crítica e aprovação está em [critica.md](critica.md). Aqu
 | legenda no celular | letra de 60 px ou mais, peso 700, contraste 4,5 com o que a cerca | aumente; contorno ou fundo |
 | legendas = roteiro | mesmas palavras, mesma ordem | realinhe |
 | fala = roteiro | sem divergência grave pendente | a pessoa ouve e decide |
-| trechos parados | nada parado por 1 s ou mais, nem tela preta | dê vida à câmera, ao personagem ou ao fundo |
+| tempo das palavras | nenhuma palavra sobre o silêncio, nem curta ou longa demais para uma boca | rode `alinhar.js` de novo ou corrija o tempo em `alinhamento.json` |
+| estado da voz | conferida (aviso) ou ouvida; não conferida reprova | veja abaixo |
+| trechos parados | nada parado por 1 s ou mais, nem 2,5 s com só o grão mexendo, nem tela preta | dê vida à câmera, ao personagem ou ao fundo; pausa de propósito se declara (`parada`) |
+| legenda sobre rosto ou objeto | nenhuma zona declarada coberta por 0,4 s ou mais | mude o enquadramento ou `legenda.y`; sem zona declarada, vira pergunta na crítica |
+| cor reservada | a cor de `reservas` não aparece antes da hora | o aviso dá o instante e o lugar. Copie o tom de um quadro pronto: cor que nunca aparece vira aviso |
+| quadros repetíveis | refeitos fora de ordem, saem iguais | tire valor acumulado; tudo sai de `c.t` |
 | zona segura, sobreposição | nenhum texto fora ou em cima de outro, inclusive os que a cena escreve com `k.texto` | mova `x`/`y`, encurte ou, se for só cenário, use `k.decorativo` |
 | personagem cortado | aviso quando passa mais de 0,75 s pela metade na borda | abra a câmera ou tire-o inteiro do quadro |
 | exatidão da imagem | aviso até a tabela de `fontes.md` ser preenchida | faça a revisão abaixo |
+
+Também viram pergunta na crítica: planos com a mesma composição, trecho quase parado e zonas não declaradas.
+
+## Estado da voz
+1. **não conferida**: ninguém comparou o áudio com o roteiro, ou ele mudou depois. Não entrega.
+2. **conferida por transcrição e medição**: falta uma pessoa ouvir. Pode entregar, e **diga isso na entrega**.
+3. **ouvida por uma pessoa**: só pela página de `ouvir-voz.js PASTA`, com o áudio tocado até o fim. Você nunca abre nem responde essa página no lugar dela. `--aceitar` registra ressalva e não muda para este estado.
+
+Mexeu no áudio, o estado volta. Nivelar e ajustar pausas mantém o 2 e desfaz o 3.
 
 ## Olhar os quadros
 Abra todas as folhas de `saida/conferencia/` (1 quadro por segundo, tirados do MP4) e a capa. Verifique um a um:
