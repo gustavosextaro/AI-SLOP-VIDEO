@@ -461,7 +461,9 @@ export function figura(X) {
       frente: l => { const o = om(l); return [o[0] + (pd || l) * cm * 0.9, o[1] + cm * 0.12]; }, lado: l => { const o = om(l); return [o[0] + l * cm * 0.92, o[1] + cm * 0.16]; }, alto: l => { const o = om(l); return [o[0] + l * cm * 0.36, o[1] - cm * 0.9]; }, baixo: l => { const o = om(l); return [o[0] + l * cm * 0.12, o[1] + cm * 0.97]; }, joelho: l => { const q = pes[(l + 1) / 2]; return [(hip[0] + q[0]) / 2 + (pd || l) * 16, (hip[1] + q[1]) / 2 - 8]; } };
     const mao = l => { const q = p[l < 0 ? 'maoE' : 'maoD'], o = om(l); if (Array.isArray(q)) return q; if (q && q.em) { if (!ALVO[q.em]) throw Error(`a mão não sabe ir em "${q.em}": ${Object.keys(ALVO).join(', ')}`); const v = ALVO[q.em](l); return [v[0] + l * (q.dx || 0), v[1] + (q.dy || 0)]; } const an = q ? q.a : 0.12, e = (q && q.e) || 0.94; return [o[0] + l * sin(an) * cm * e, o[1] + cos(an) * cm * e]; };
     const maos = [mao(-1), mao(1)];
-    return { a, ca, dir, pd, peso, sola, ln, tr, hip, tq, to, cur, pes, W, rot, de, om, cb, cab, cc, cm, maos, dobras: [-1, 1].map(l => { const o = om(l), m = maos[(l + 1) / 2], cai = m[1] > o[1] + cm * 0.2; return p[l < 0 ? 'dobraE' : 'dobraD'] ?? (cai && a < 0.4 ? -l : pd ? (cai ? pd : -pd) : l); }), joelhos: [-1, 1].map(l => p[l < 0 ? 'joelhoE' : 'joelhoD'] ?? (pd ? -pd : -l * (0.16 + 0.5 * clamp((p.qy || 0) / 40)))), enc };
+    return { a, ca, dir, pd, peso, sola, ln, tr, hip, tq, to, cur, pes, W, rot, de, om, cb, cab, cc, cm, maos, dobras: [-1, 1].map(l => { // o cotovelo cai e abre para fora: para cima e para dentro só se a pose mandar
+        const d = p[l < 0 ? 'dobraE' : 'dobraD'], o = om(l), m = maos[(l + 1) / 2]; if (d !== undefined) return d; if (pd && m[1] > o[1] + cm * 0.5) return pd;
+        const v = s => { const j = junta(o, m, F.braco[0], F.braco[1], s); return j[1] + 0.7 * l * j[0]; }; return v(1) > v(-1) ? 1 : -1; }), joelhos: [-1, 1].map(l => p[l < 0 ? 'joelhoE' : 'joelhoD'] ?? (pd ? -pd : -l * (0.16 + 0.5 * clamp((p.qy || 0) / 40)))), enc };
   }
 
   /* ---- corpo inteiro: a origem é o chão, entre os pés ----
@@ -475,7 +477,7 @@ export function figura(X) {
     com({ x, y, s: esc, sem: F.sem }, () => {
       const K = esqueleto(F, p), { a, ca, dir, pd, hip, tr, ln, sola, W, rot, de, cb, cab } = K, G = { a, tr, hip, ca, abre: max(...K.pes.map(v => abs(v[0] - hip[0] * 0.5))) }, longe = p.v >= 0 ? 1 : -1, tipo = F.roupa.tipo, saia = tipo === 'vestido' || tipo === 'tunica', cc = tipo === 'macacao' ? F.roupa.cor : F.calca, tc = F.calcaTipo || 'reta';
       const perna = l => {
-        const q = K.pes[(l + 1) / 2], nua = saia || !cc, b = [q[0] - (pd || l * 0.2), q[1] - sola], w = nua ? F.pernaW : [F.pernaW[0] * 1.16, F.pernaW[1] * (tc === 'larga' ? 1.5 : 1.16), F.pernaW[2] * (tc === 'larga' ? 1.9 : 1.2)], curta = !nua && tc === 'curta',
+        const q = K.pes[(l + 1) / 2], nua = saia || !cc, gp = q[2] || 0, b = [q[0] - (pd || l * 0.2) + sin(gp) * sola, q[1] - 5 - cos(gp) * (sola - 5)] /* o tornozelo gira com o pé */, w = nua ? F.pernaW : [F.pernaW[0] * 1.16, F.pernaW[1] * (tc === 'larga' ? 1.5 : 1.16), F.pernaW[2] * (tc === 'larga' ? 1.9 : 1.2)], curta = !nua && tc === 'curta',
           r = membro(de(l * F.quad * 0.72 * ca, 4), b, F.coxa[0], F.coxa[1], K.joelhos[(l + 1) / 2], curta ? F.pernaW : w, nua || curta ? F.pele : cc, { h: 1, limpa: nua || curta, manga: curta && 0.96, corManga: cc });
         if (!nua && !curta) { const [jx, jy] = r.j, m = escuro(cc, 0.62), k = w[1]; risco([[jx - k, jy - 5], [jx, jy + 1], [jx + k * 0.5, jy - 3]], 4, 0.6, { modo: m, meio: true }); risco([[jx + k, jy + 5], [jx + k * 0.2, jy + 9]], 3.6, 0.6, { modo: m }); const n = normal(r.j, r.b); risco([anda([r.b[0], r.b[1] - 9], n, w[2]), anda([r.b[0], r.b[1] - 6], n, -w[2])], 3.4, 3.4, { modo: m }); }
         pe([q[0], q[1] - 5], q[2] || 0, F.sapato, F.corSapato, F.peS || 1, pd || (l < 0 ? -0.62 : 0.62), F.pele);
@@ -484,7 +486,7 @@ export function figura(X) {
         const L = l < 0 ? 'E' : 'D', o = K.om(l), m = K.maos[(l + 1) / 2], cor = F.corManga || (tipo === 'macacao' ? F.roupa.corCamisa || 'claro' : tipo === 'poncho' ? 'claro' : F.roupa.cor) || 'acento', dobra = K.dobras[(l + 1) / 2],
           r = membro(o, m, F.braco[0], F.braco[1], dobra, F.bracoW, F.pele, { limpa: 1, manga: F.manga, corManga: cor }), sg = p.segura && p.segura.l === l && p.segura;
         /* a manga nasce do ombro: sem esta emenda ela parece uma caixa encostada no corpo */
-        if (F.manga && typeof F.roupa !== 'function' && !(p['mao' + L] || {}).solta) { const w = F.bracoW[0]; forma(elipse(o[0] - l * w * 0.72, o[1] + w * 0.9, w * 0.95, w * 1.5, 10), { cor, lw: 0, vol: 0, h: 0 }); }
+        if (F.manga && typeof F.roupa !== 'function' && tipo !== 'poncho' && m[1] > o[1] + K.cm * 0.25) { const w = F.bracoW[0]; forma(elipse(o[0] - l * w * 0.72, o[1] + w * 0.9, w * 0.95, w * 1.5, 10), { cor, lw: 0, vol: 0, h: 0 }); }
         if (F.manga > 1) { const [jx, jy] = r.j, k = F.bracoW[1], mm = escuro(cor, 0.6), n = normal(o, r.j), d = dobra; risco([anda([jx, jy], n, -k * d), [jx, jy + 2], anda([jx, jy], n, k * 0.3 * d)], 4, 0.6, { modo: mm, meio: true }); risco([anda([lerp(o[0], jx, 0.82), lerp(o[1], jy, 0.82)], n, -k * d), anda([lerp(o[0], jx, 0.9), lerp(o[1], jy, 0.9)], n, k * 0.2 * d)], 3.6, 0.6, { modo: mm }); }
         if (sg && sg.antes) sg.fn(r.b, r.ang);
         mao(r.b, p['ang' + L] ?? r.ang, p['m' + L] || 'solta', F.pele, F.maoS || 1, l, { velho: F.rugas, ...(p.repouso && { zona: false }) });
