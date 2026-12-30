@@ -47,6 +47,12 @@ module.exports = {
     const d = projeto('receita', { cena: `export default async palco => ({ tempo: { duracao: 3, marcos: {}, partes: undefined }, legenda: false, ${tr.replace("'virada'", '1')}, cenas: [{ id: 'a', cena: ${fn} }] });`.replace(', marcos: {}, partes: undefined', '') });
     await abre(d, async (V, q) => { exige(riscos(await q(1.5), [0, 0, 1079, 1919]) > 0.01, 'quadro vazio'); exige(await V.som(), 'trilha muda'); });
   },
+  'as receitas de transformação desenham e mudam do começo ao meio': async () => {
+    const md = fs.readFileSync(path.join(__dirname, '../referencias/tecnicas/transformacoes.md'), 'utf8'), R = [...md.matchAll(/\/\/ receita: (.*)\n([\s\S]*?)\n```/g)], { mudou } = require('../motor/livre/repeticao');
+    exige(R.length === 5, `${R.length} receitas`);
+    const d = projeto('transforma', { cena: `import * as THREE from 'three';\nexport default async () => ({ tempo: { duracao: ${R.length * 4} }, legenda: false, cenas: [${R.map((r, i) => `{ id: 'r${i}', de: ${i * 4}, cena: ${r[2]} }`).join(',\n')}] });` });
+    await abre(d, async (V, q) => { for (let i = 0; i < R.length; i++) { const a = await q(i * 4 + 0.2), b = await q(i * 4 + 2.2), m = mudou(a, b, 24); exige(m.parte > 0.05, `"${R[i][1]}" quase não muda (${m.parte.toFixed(3)})`); } });
+  },
   'trilha: a cama baixa na fala, e as pistas saem iguais duas vezes': async () => {
     const { roda, ok } = require('./apoio'), d = projeto('trilha', { fala: 'narrado', roteiro: 'O barco sai cedo do porto. [pausa 1.6] A luz gira devagar no alto. [pausa 1.4] Ninguém dorme.', cena: `export default async palco => ({ legenda: false, trilha: a => palco.amostras(a, A => { A.palheta(0, { notas: 'Am', dur: a.D, incha: 1 }); A.chuva(0, { dur: a.D }); A.sino(1); A.gota(2); }), cenas: [{ id: 'a', cena: async () => () => {} }] });` });
     ok(roda('teste-audio.js', d));

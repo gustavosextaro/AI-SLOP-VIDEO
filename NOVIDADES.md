@@ -13,6 +13,7 @@
 - **Variações, testes e séries:** peça versões realmente diferentes do mesmo tema.
 - **Memória:** seus vídeos e correções ficam anotados no seu computador, para a IA não se repetir.
 - **Ilustração com gente:** desenho em 2D com profundidade, rostos e mãos que atuam, em seis acabamentos: limpo, xilogravura, água-forte, risografia, aquarela e azulejo. Dá para criar outros.
+- **Transformações:** uma forma que vira outra, uma planta que se dobra e vira sala, um objeto que abre e fecha, um mundo que muda de técnica no meio da história.
 - **Voz e som mais cuidados:** volume igual entre as frases, pausas onde o roteiro pede e trilha que abaixa quando alguém fala. A IA nunca diz que ouviu: ela avisa se ainda falta uma pessoa ouvir.
 - **Conferência mais exigente:** reprova legenda pequena, apagada ou em cima de rosto, e trecho parado.
 - **Cópia para o celular:** peça uma versão leve para mandar por mensagem.

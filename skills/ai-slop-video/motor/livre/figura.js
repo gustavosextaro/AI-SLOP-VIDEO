@@ -42,7 +42,7 @@ export function figura(X) {
   }
 
   /* ---- mãos ----
-     De longe, uma silhueta. Quando a mão passa de uns 90 px na tela, a mesma pose vira a mão desenhada dedo a dedo:
+     De longe, uma silhueta. Quando a mão passa de uns 60 px na tela, a mesma pose vira a mão desenhada dedo a dedo:
      close de mão com desenho mais pobre que o do rosto é o que mais denuncia o improviso.
      poses: solta punho aponta aberta pinca segura concha */
   const SIMPLES = {
@@ -54,8 +54,8 @@ export function figura(X) {
   Object.assign(SIMPLES, { segura: SIMPLES.punho, pinca: SIMPLES.solta, concha: SIMPLES.solta });
   function mao(p, ang, pose = 'solta', cor, s = 1, lado = 1, o = {}) {
     if (!SIMPLES[pose]) throw Error(`pose de mão "${pose}" não existe: ${Object.keys(SIMPLES).join(', ')}`);
-    if (!o.simples && s * S.esc * 34 > 90) return maoPerto(p, ang, pose, { cor, tam: s * 21, lado, antebraco: 0.5, ...o });
-    com({ x: p[0], y: p[1], r: ang, s, sy: lado }, () => { const [P, R] = SIMPLES[pose]; forma(P, { cor, lw: 4, vol: 0.2, h: 0.4, passo: 6 }); for (const r of R) risco(r, 2.4, 0.6); });
+    if (!o.simples && s * S.esc * 34 > 62) return maoPerto(p, ang, pose, { cor, tam: s * 21, lado, antebraco: 0, lw: 1.9, ...o });
+    com({ x: p[0], y: p[1], r: ang, s, sy: lado }, () => { const [P, R] = SIMPLES[pose]; forma(P, { cor, lw: 3, vol: 0.2, h: 0, limpa: 1, passo: 6 }); forma(elipse(-3, 0, 7, 6.4, 8), { cor, lw: 0, vol: 0, h: 0 }); for (const r of R) risco(r, 2.4, 0.6); });
   }
   /* dedo: caminho de juntas, com largura que afina, unha e dobras */
   function dedo(J, w0, w1, o) {
@@ -69,7 +69,7 @@ export function figura(X) {
     forma([...E, canto(1), ponta, canto(-1), ...D.reverse()], { ...o.pele, passo: 5, vol: 0.3 });
     if (o.unha) {
       const c = [b[0] + ex * w1 * 0.12 + k[0] * w1 * o.unha * 0.12, b[1] + ey * w1 * 0.12 + k[1] * w1 * o.unha * 0.12], q = (u, v) => [c[0] + ex * u * w1 + k[0] * v * w1, c[1] + ey * u * w1 + k[1] * v * w1];
-      forma([q(-0.42, -0.46), q(0.3, -0.52), q(0.62, 0), q(0.3, 0.52), q(-0.42, 0.46), q(-0.55, 0)], { cor: o.corUnha, lw: 1.7, vol: 0, h: 0, limpa: 1, passo: 4 });
+      forma([q(-0.42, -0.46), q(0.3, -0.52), q(0.62, 0), q(0.3, 0.52), q(-0.42, 0.46), q(-0.55, 0)], { cor: o.corUnha, lw: 0.39 * (o.pele.lw || 4.4), vol: 0, h: 0, limpa: 1, passo: 4 });
       if (o.brilho) risco([q(-0.22, -0.2), q(0.2, -0.22)], w1 * 0.1, w1 * 0.04, { modo: claro(o.corUnha, 0.5) });
     }
     for (const i of o.dobras || []) { const p = J[i], q = normal(J[i - 1], J[min(n - 1, i + 1)]), w = lerp(w0, w1, i / (n - 1)) * 0.55; risco([anda(p, q, w), [p[0] + ex * w * 0.18, p[1] + ey * w * 0.18], anda(p, q, -w)], w * 0.16, 0, { meio: 1, modo: o.vinco }); if (o.dorso) risco([anda([p[0] - ex * w * 0.45, p[1] - ey * w * 0.45], q, w * 0.7), anda([p[0] - ex * w * 0.4, p[1] - ey * w * 0.4], q, -w * 0.7)], w * 0.12, 0, { meio: 1, modo: o.vinco }); }
@@ -97,7 +97,10 @@ export function figura(X) {
     com({ x: p[0], y: p[1], r: ang, s: tam, sy: o.lado || 1, un: tam }, () => {
       const objeto = (x, y) => o.objeto && com({ x, y }, o.objeto);
       if (o.punhoCor) forma([[-0.5, -0.36, 1], [-0.12, -0.33, 1], [-0.1, 0.33, 1], [-0.5, 0.36, 1]], { cor: o.punhoCor, lw: 5 });
-      else forma([[-ante, -0.23 - ante * 0.05, 1], [-0.05, -0.25], [-0.05, 0.25], [-ante, 0.23 + ante * 0.05, 1]], pele);
+      else if (!ante) { // presa a um braço: cobre a emenda e continua as duas bordas, sem tampa no pulso
+        forma([[-0.42, -0.2], [0.05, -0.23], [0.05, 0.23], [-0.42, 0.2]], { ...cobre, passo: 5 });
+        for (const q of [-1, 1]) risco([[-0.26, q * 0.225], [0.02, q * 0.255]], 0.045, 0.045);
+      } else forma([[-ante, -0.23 - ante * 0.05, 1], [-0.05, -0.25], [-0.05, 0.25], [-ante, 0.23 + ante * 0.05, 1]], pele);
       if (pose === 'punho' || pose === 'segura') {
         palma([[-0.12, -0.27], [0.2, -0.38], [0.6, -0.45], [0.92, -0.4], [0.98, 0], [0.86, 0.42], [0.45, 0.45], [0.1, 0.33], [-0.12, 0.26]]);
         if (pose === 'segura') objeto(0.72, 0);
@@ -321,7 +324,7 @@ export function figura(X) {
     forma([[-w * 0.6, -T, 1], [0, -T + 9], [w * 0.6, -T, 1], [w + 5, -T + 18], [w - 1 + b, -26], [w + ab + sx, y1, 1], [sx, y1 + 6], [-w - ab + sx, y1, 1], [-w + 1 - b, -26], [-w - 5, -T + 18]], { cor: R.cor, lw: 5, vol: 0.2, dentro: () => {
       const c = R.corEnfeite, alto = T + y1;
       if (R.enfeite === 'listra') for (let i = 0; i < alto / 18; i++) risco([[-90, -T + 16 + i * 18], [0, -T + 21 + i * 18], [90, -T + 16 + i * 18]], 5, 5, { modo: c });
-      if (R.enfeite === 'bolinha') for (let i = 0; i < 26; i++) forma(elipse(-60 + 120 * hash(i, F.sem), -T + (alto + 6) * hash(i, F.sem + 2), 4.4, 4.4, 6), { cor: c, lw: 0, h: 0, vol: 0 });
+      if (R.enfeite === 'bolinha') for (let i = 0; i < 8 * Math.ceil(alto / 19); i++) forma(elipse(-66 + 19 * (i % 8) + (floor(i / 8) % 2) * 9.5 + 5 * (hash(i, F.sem) - 0.5), -T + 14 + 19 * floor(i / 8) + 5 * (hash(i, F.sem + 2) - 0.5), 3.4, 3.4, 6), { cor: c, lw: 0, h: 0, vol: 0 });
       if (R.enfeite === 'barra') risco([[-90, y1 - 14], [0, y1 - 8], [90, y1 - 14]], 6, 6, { modo: c });
     } });
     if (R.tipo === 'casaco') { const x = p.v * 12; risco([[x, -T + 9], [x * 1.2, -30], [x + sx, y1 + 4]], 4, 4); for (let i = 0; i < 4; i++) forma(elipse(x + 9, -T + 28 + i * 28, 4.2, 4.2, 6), { cor: R.corEnfeite, lw: 2.4, h: 0, vol: 0 }); }
@@ -348,7 +351,7 @@ export function figura(X) {
           m = Array.isArray(q) ? q : [om[0] + l * sin(an) * cm * e, om[1] + cos(an) * cm * e],
           r = membro(om, m, F.braco[0], F.braco[1], p['dobra' + L] ?? l, F.bracoW, F.pele, { limpa: 1, manga: F.manga, corManga: F.corManga || F.roupa.cor || 'acento' }), sg = p.segura && p.segura.l === l && p.segura;
         /* a manga nasce do ombro: sem esta emenda ela parece uma caixa encostada no corpo */
-        if (F.manga && typeof F.roupa !== 'function' && !q?.solta) { const w = F.bracoW[0]; forma(elipse(om[0] - l * w * 0.62, om[1] + w * 0.75, w * 0.82, w * 0.98, 9), { cor: F.corManga || F.roupa.cor || 'acento', lw: 0, vol: 0, h: 0 }); }
+        if (F.manga && typeof F.roupa !== 'function' && !q?.solta) { const w = F.bracoW[0]; forma(elipse(om[0] - l * w * 0.78, om[1] + w * 1.05, w * 0.95, w * 1.5, 10), { cor: F.corManga || F.roupa.cor || 'acento', lw: 0, vol: 0, h: 0 }); }
         if (sg && sg.antes) sg.fn(r.b, r.ang);
         mao(r.b, p['ang' + L] ?? r.ang, p['m' + L] || 'solta', F.pele, F.maoS || 1, l, { velho: F.rugas });
         if (sg && !sg.antes) sg.fn(r.b, r.ang);

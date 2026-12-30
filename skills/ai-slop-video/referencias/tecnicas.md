@@ -8,6 +8,7 @@ Cada bloco `// receita:` é a função `cena` de uma cena. Um bloco `// comum`, 
 |---|---|
 | [luz-e-materiais-3d](tecnicas/luz-e-materiais-3d.md) | qualquer 3D: comece por aqui |
 | [camera](tecnicas/camera.md) | planos, movimento, cortes, continuidade |
+| [transformacoes](tecnicas/transformacoes.md) | uma coisa vira outra sem corte: forma, plano que vira lugar, objeto que abre, técnica que muda, 2D dentro do 3D |
 | [personagens](tecnicas/personagens.md) | boneco articulado, emoção, diálogo |
 | [multidao-e-escala](tecnicas/multidao-e-escala.md) | gigante, centenas de pessoas, tochas |
 | [cidade-e-casas](tecnicas/cidade-e-casas.md) | rua, cidade do alto, interior mobiliado |
