@@ -159,6 +159,11 @@ const { normalizar } = require('../motor/util'),
     T.fora.size ? lst(T.fora) : 'todos os textos dentro da zona, inclusive os escritos pela cena',
   );
   add('textos sobrepostos', !T.sobre.size, T.sobre.size ? lst(T.sobre) : 'nenhum');
+  if (livre && V.cues.length) {
+    const g = V.padroes.legenda, m = await require('../motor/livre/legivel').legendas(V, g);
+    // projeto de antes das etapas só recebe o aviso
+    if (isFinite(m.tam)) add('legenda no celular', !m.problemas.length || (require('../motor/etapas').usa(V.pasta) ? false : null), m.problemas.length ? `${m.problemas.slice(0, 6).join('; ')}. Mínimo: ${g.tamanho} px, peso ${g.peso}, contraste ${g.contraste}. Aumente a letra ou ponha contorno ou fundo` : `letra de ${Math.round(m.tam)} px, peso ${m.peso}, menor contraste ${m.menor.toFixed(1)}`);
+  }
   if (livre) {
     const f = await V.fontesFaltando(), e = V.erros();
     add('fontes', !f.length, f.length ? `não instaladas: ${f.join(', ')}` : 'todas instaladas');

@@ -3,6 +3,7 @@
 const fs = require('fs'),
   path = require('path'),
   { pal, chave, frases, onde, nomes, partes, tabela } = require('./texto'),
+  pecas = require('./pecas'),
   historia = require('./historia');
 const ITENS = {
   historia: [
@@ -10,7 +11,8 @@ const ITENS = {
     ['Outro protagonista não chegaria à mesma solução', 'onde o defeito resolve'],
     ['Tudo que a solução usa já tinha aparecido', 'onde a pista passa disfarçada'],
     ['Cada exemplo piora o anterior, e nenhum pode sair', 'o exemplo mais fraco'],
-    ['Há prazo e alguém que se perde', 'a frase do prazo'],
+    ['Algo aperta cada vez mais, dá para ver, e há o que perder', 'a frase em que o aperto aparece'],
+    ['Elenco, lugar, aperto e ameaça nascem desta regra; em outra história, seriam outros', 'onde o personagem menos esperado aparece'],
     ['O final não explica a moral e faz reler o começo', 'a última fala'],
     ['Nenhuma frase serviria em outra história', 'a frase que chegou mais perto de ser genérica'],
     ['Toda frase vira imagem', 'a frase mais difícil de desenhar, e o que se vê nela'],
@@ -36,7 +38,7 @@ const ITENS = {
 const VAGAS = /\b(muit[oa]s?|v[áa]ri[oa]s|divers[oa]s|algum(?:a|as)?|alguns|de repente|faz tempo|h[áa] muito tempo|incr[íi]vel|m[áa]gic[oa]s?|inesquec[íi]vel|especial|simplesmente|literalmente|al[ée]m disso|no entanto|sendo assim)\b/giu;
 const MORAL = /\b(aprende(?:u|ram) que|li[çc][ãa]o (?:de|que|é)|a moral|entende(?:u|ram) que|percebe(?:u|ram) que|no fundo,|o verdadeiro valor|o que realmente importa|e foi assim que|nunca mais foi (?:o|a) mesm[oa]|desde ent[ãa]o,? tod[oa]s? (?:sabe|aprende)m?)/iu;
 /* devolve [estado, nome, detalhe]; estado true passa, false reprova, null só avisa */
-function medir(pasta, texto, tipo, usados = []) {
+function medir(pasta, texto, tipo, usados = [], { pedido = '', recentes = [] } = {}) {
   const F = frases(texto), n = pal(texto).length, o = historia.ler(pasta), R = [], cita = f => `"${f.length > 60 ? f.slice(0, 57) + '...' : f}"`,
     longo = n >= 60, conta = f => pal(f).length;
   if (!n) return R;
@@ -56,7 +58,7 @@ function medir(pasta, texto, tipo, usados = []) {
     const regra = pal(o.Regra).filter(w => w.length > 3), ini = new Set(pal(F.slice(0, 2).join(' '))), acha = regra.filter(w => ini.has(w)).length;
     R.push([regra.length ? acha / regra.length >= 0.4 : false, 'a regra abre o texto', regra.length ? `${acha} de ${regra.length} palavras da regra estão nas duas primeiras frases` : '"Regra" está vazia em historia.md']);
     const num = /\d|\b(dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|duzent[oa]s|mil)\b/iu;
-    R.push([num.test(texto), 'número exato', num.test(texto) ? 'há' : 'nenhum: "quarenta e uma cadeiras" vale mais que "muitas cadeiras"']);
+    R.push([num.test(texto), 'número exato', num.test(texto) ? 'há' : 'nenhum: "dezessete baldes" vale mais que "muitos baldes"']);
     for (const p of String(o['Palavras da pista'] || '').split(/[,;\n]/).map(s => s.replace(/["“”.*-]/g, '').trim()).filter(Boolean)) {
       const a = onde(texto, p), b = onde(texto, p, 0.6);
       R.push([a >= 0 && a < 0.5 && b >= 0, `pista "${p}"`, a < 0 ? 'não está no roteiro' : a >= 0.5 ? `só aparece em ${Math.round(a * 100)}%: plante na primeira metade` : b < 0 ? 'não volta no fim' : `aparece em ${Math.round(a * 100)}% e volta em ${Math.round(b * 100)}%`]);
@@ -67,6 +69,8 @@ function medir(pasta, texto, tipo, usados = []) {
       R.push([pa >= 0 && pb > pa, 'a frase que volta', pa < 0 ? `"${a}" não está no roteiro` : pb < 0 ? `"${b || a}" não volta depois` : `${Math.round(pa * 100)}% e ${Math.round(pb * 100)}%`]);
     }
   }
+  const hm = path.join(pasta, 'historia.md');
+  if (tipo === 'historia' && fs.existsSync(hm)) R.push(...pecas.medir({ historiaMd: fs.readFileSync(hm, 'utf8'), texto, pedido, recentes }));
   const rep = nomes(texto).filter(x => usados.includes(x));
   R.push([!rep.length, 'nomes novos', rep.length ? `${rep.join(', ')} já apareceu em vídeo recente desta pessoa. Troque, ou escreva "- série: nome" em direcao.md` : 'nenhum repetido']);
   return R;

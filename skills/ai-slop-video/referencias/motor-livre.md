@@ -41,6 +41,8 @@ Instante: segundos, `'inicio'`, `'fim'`, nome de parte ou marco, com `+0.5` ou `
 
 **`r` é tempo do vídeo, não da cena.** Dentro da cena use `c.tl` ou os nomes de partes.
 
+**Legenda:** o estilo da letra é livre, mas ela é medida no quadro de 1080×1920: pelo menos 60 px, peso 700 e contraste 4,5 com o que está colado nela. Sobre imagem clara, use contorno (`-webkit-text-stroke:12px #111;paint-order:stroke fill`) ou fundo. `y` aceita função, `y: t => ...`, para sair de cima de rosto e mão.
+
 Curvas: `palco.suave entra sai forte expo quica passa mola` recebem 0→1. Ajuda: `clamp lerp`, `acaso(semente)` devolve um sorteador fixo, `ruido(x,y,z)` e `fbm` de -1 a 1, `mao(c.t, forca)` devolve tremor de câmera `{x,y,z,giro}`.
 
 ## 2D

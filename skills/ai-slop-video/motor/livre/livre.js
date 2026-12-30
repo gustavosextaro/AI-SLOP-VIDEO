@@ -87,7 +87,7 @@ async function montarLivre(pasta, { escala = 1, paginas = 1 } = {}) {
     while (pag.length < paginas) pag.push(...(await Promise.all([...Array(Math.min(2, paginas - pag.length))].map(nova))));
     const p = pag[0];
     return {
-      pasta, projeto: L.projeto, modo: L.modo, teste: !!(L.al && L.al.teste), livre: true,
+      pasta, escala, projeto: L.projeto, modo: L.modo, teste: !!(L.al && L.al.teste), livre: true,
       roteiro: L.modo === 'narrado' ? L.roteiro : Object.values(L.falas).join(' '),
       ...I,
       fimVoz: I.words.length ? I.words.at(-1).end : 0,

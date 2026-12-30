@@ -10,6 +10,7 @@ O passo a passo de crítica e aprovação está em [critica.md](critica.md). Aqu
 | decodificação | nenhum erro no arquivo inteiro | renderize de novo; veja espaço em disco |
 | duração | igual à prevista, qualquer que seja, sem cortar a fala | renderize de novo |
 | volume | -16 LUFS ±1, pico real até -1 dBTP | confira se a voz original não está distorcida |
+| legenda no celular | letra de 60 px ou mais, peso 700, contraste 4,5 com o que a cerca | aumente; contorno ou fundo |
 | legendas = roteiro | mesmas palavras, mesma ordem | realinhe |
 | fala = roteiro | sem divergência grave pendente | a pessoa ouve e decide |
 | trechos parados | nada parado por 1 s ou mais, nem tela preta | dê vida à câmera, ao personagem ou ao fundo |

@@ -29,8 +29,8 @@ function contexto(pasta) {
   return { pasta, p, F, le, livre, fala, bruto, textos, texto, tipo, al, teste: !!(al && al.teste), serie: /^- série:/im.test(le('direcao.md')), padroes: lerPadroes(pasta) };
 }
 const idTexto = c => sha(chave(c.texto)).slice(0, 12);
-const nomesUsados = c => (c.serie ? [] : require('./memoria').recentes(12, c.pasta).flatMap(v => v.nomes || []));
-const medidas = c => reprovacao.medir(c.pasta, c.texto, c.tipo, nomesUsados(c));
+const recentes = c => (c.serie ? [] : require('./memoria').recentes(12, c.pasta));
+const medidas = c => reprovacao.medir(c.pasta, c.texto, c.tipo, recentes(c).flatMap(v => v.nomes || []), { pedido: c.p.pedido, recentes: recentes(c) });
 const md = s => sha(String(s).replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').trim());
 
 /* premissas.md */
@@ -108,6 +108,12 @@ const ENTRADAS = {
   voz: c => (fs.existsSync(c.F('audio/voz.wav')) ? sha(fs.readFileSync(c.F('audio/voz.wav'))) : md(JSON.stringify(c.al || ''))),
   planos: c => md(c.le('planos.md')),
 };
+/* o elenco de sempre também entra pela imagem, sem ninguém falar dele */
+function faltasImagem(c) {
+  if (c.tipo !== 'historia' || c.serie) return [];
+  const g = require('./pecas').gastas([c.texto, c.le('planos.md')].join(' '), c.p.pedido);
+  return g.length > 1 ? [`fala e imagem juntam peças que todo mundo recebe: ${g.join(', ')}. Fique com no máximo uma`] : [];
+}
 const semVoz = c => c.fala === 'sem-fala' && 'o vídeo não tem fala';
 const doModelo = c => !c.livre && 'o modelo pronto já define isto';
 const ETAPAS = [
@@ -118,7 +124,7 @@ const ETAPAS = [
   { id: 'voz', nome: 'Voz', arq: 'audio/voz.wav', deps: ['roteiro'], saida: ENTRADAS.voz, fora: semVoz, falta: faltasVoz, como: c => ['para montar tudo sem gastar crédito:', script('teste-audio.js', c.pasta), 'voz final: referencias/narracao.md'] },
   { id: 'alinhamento', nome: 'Alinhamento', arq: 'audio/alinhamento.json', deps: ['roteiro', 'voz'], saida: c => md(JSON.stringify(c.al || '')), fora: semVoz, falta: faltasAlinhamento, como: c => ['com áudio de teste:', script('teste-audio.js', c.pasta), 'com a voz final:', script('alinhar.js', c.pasta, '--audio', 'ARQUIVO')] },
   { id: 'estilo', nome: 'Quadros de estilo', arq: 'estilo.md', deps: ['direcao'], saida: c => md(c.le('estilo.md') + c.le('estilo/codigos.json')), fora: doModelo, falta: c => estilo.faltas(c.pasta, c.padroes.critica.notaMinima), como: c => ['desenhe em cena.js três momentos diferentes, prontos de verdade, e tire os quadros:', script('video.js', c.pasta, '--estilo', '1,cena:50%,9'), `depois abra cada um e preencha ${c.F('estilo.md')}`] },
-  { id: 'planos', nome: 'Planos', arq: 'planos.md', deps: ['roteiro', 'direcao', 'estilo'], saida: ENTRADAS.planos, fora: doModelo, falta: c => planos.faltas(c.pasta, c.textos), como: c => [...(fs.existsSync(c.F('planos.md')) ? [] : ['crie a tabela, já com as falas:', script('etapa.js', c.pasta, '--planos')]), `preencha ${c.F('planos.md')} e anime um plano por vez em cena.js`] },
+  { id: 'planos', nome: 'Planos', arq: 'planos.md', deps: ['roteiro', 'direcao', 'estilo'], saida: ENTRADAS.planos, fora: doModelo, falta: c => [...planos.faltas(c.pasta, c.textos), ...faltasImagem(c)], como: c => [...(fs.existsSync(c.F('planos.md')) ? [] : ['crie a tabela, já com as falas:', script('etapa.js', c.pasta, '--planos')]), `preencha ${c.F('planos.md')} e anime um plano por vez em cena.js`] },
   { id: 'critica', nome: 'Crítica do rascunho', arq: 'critica/rodada-1.md', deps: ['roteiro', 'direcao', 'planos'], fica: true, saida: () => '', fora: doModelo,
     falta: c => { const r = critica(c); return r.nada ? ['falta o rascunho'] : r.problemas.filter(x => !/^(nota abaixo|primeira versão|a conferência)/.test(x)); },
     como: c => { const r = critica(c), rod = fs.existsSync(c.F('critica')) && fs.readdirSync(c.F('critica')).filter(x => /^rodada-\d+\.md$/.test(x)).sort((a, b) => +a.match(/\d+/)[0] - +b.match(/\d+/)[0]).pop(); return !r.nada && r.k.sha256 === r.id && rod ? [`abra todas as folhas de ${c.F('saida/conferencia')} e escreva ${c.F('critica/' + rod)}`, 'depois corrija cena.js e siga:', script('etapa.js', c.pasta)] : ['faça o rascunho em meia resolução:', script('video.js', c.pasta, '--rapido'), script('conferir.js', c.pasta), 'abra as folhas, escreva a rodada e corrija cena.js']; } },

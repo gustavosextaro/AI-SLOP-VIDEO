@@ -2,21 +2,23 @@
    roteiro.js confere antes de qualquer imagem ou voz. A ordem dos campos é a ordem de trabalho. */
 const fs = require('fs'),
   path = require('path'),
-  { pal, chave, onde, partes, tabela } = require('./texto');
+  { pal, chave, onde, partes, tabela } = require('./texto'),
+  pecas = require('./pecas');
 const HISTORIA = [
   // título, mínimo de letras, dica
   ['Regra', 15, 'A premissa escolhida, em até 15 palavras. Dá para desenhar num quadro só?'],
   ['Defeito', 40, 'O defeito de quem protagoniza, que a regra castiga. É esse mesmo defeito que vai resolver a história.'],
   ['Virada', 60, 'Decida antes do começo. Como a própria regra resolve o problema. Sem sorte, sonho, poder novo nem alguém que chega e salva.'],
   ['Última frase', 8, 'Escreva antes do meio. Retoma a regra ou a primeira frase com outra pessoa ou outro sentido.'],
+  [pecas.CAMPO, 40, pecas.dica],
   ['Pista', 60, 'O objeto, frase, mania ou lugar que torna a virada e o final possíveis.'],
   ['Palavras da pista', 3, 'As palavras exatas do roteiro, separadas por vírgula. O script confere que surgem na primeira metade e voltam no fim.'],
   ['Disfarce da pista', 40, 'Que OUTRA função ela tem quando aparece: piada, carinho, cenário.'],
   ['Sem a pista', 40, 'Tire a pista e conte o final. Ele precisa parar de funcionar. Se ainda funciona, a pista é enfeite: refaça.'],
   ['Primeira frase', 15, 'Lugar e regra, já acontecendo. Sem apresentação.'],
   ['Protagonista', 50, 'Quem é, que lugar tem nesse mundo e o defeito em números ou coisas concretas.'],
-  ['Prazo e perda', 40, 'Até quando, e quem ou o que ele pode perder.'],
-  ['Quem está errado', 30, 'A autoridade, a tradição ou a certeza de todos que a virada desmente.'],
+  ['O que aperta', 40, 'O que piora a cada cena e não deixa esperar, e o que se perde se nada mudar. Tem de dar para ver aumentando ou diminuindo na tela.'],
+  ['Certeza errada', 30, 'O que todos, ou só quem protagoniza, dão por certo e a virada desmente. Não precisa haver vilão nem autoridade.'],
   ['Exemplos', 80, 'Três consequências da regra, uma por linha, com objetos. Cada uma piora a anterior; a última é absurda.'],
   ['Tentativas que falham', 50, 'As saídas óbvias, curtas, e por que a regra não deixa.'],
   ['Escolha', 40, 'O que o protagonista decide, e quanto custa, antes da solução.'],
@@ -36,7 +38,7 @@ const EXPLICACAO = [
 ];
 /* trecho, começo esperado em %. A duração é de quem pede; a proporção é do método */
 const BATIDAS = {
-  historia: [['regra já acontecendo', 0], ['exemplos que pioram', 4], ['protagonista e defeito', 14], ['pista, problema maior, prazo', 22], ['tentativas que falham', 34], ['ideia, em lugar que contrasta', 42], ['dá errado, parece perdido', 58], ['virada pela regra', 68], ['frase que volta mudada', 82], ['vida nova e segundo golpe', 91]],
+  historia: [['regra já acontecendo', 0], ['exemplos que pioram', 4], ['protagonista e defeito', 14], ['pista, problema maior, o que aperta', 22], ['tentativas que falham', 34], ['ideia, em lugar que contrasta', 42], ['dá errado, parece perdido', 58], ['virada pela regra', 68], ['frase que volta mudada', 82], ['vida nova e segundo golpe', 91]],
   explicativo: [['gancho', 0], ['pergunta', 6], ['escalada', 14], ['virada', 62], ['fecho', 88]],
 };
 const FOLGA = 10;
@@ -45,7 +47,7 @@ const modelo = (tipo = 'historia') => `# ${TIPOS[tipo].titulo}
 
 Preencha nesta ordem: o fim vem antes do meio, e o texto corrido vem depois de tudo isto. Como pensar cada parte: referencias/${tipo === 'historia' ? 'historia' : 'roteiro'}.md.
 
-${TIPOS[tipo].campos.map(([t, , d]) => `## ${t}\n<!-- ${d} -->\n`).join('\n')}
+${TIPOS[tipo].campos.map(([t, , d]) => `## ${t}\n<!-- ${d} -->\n${t === pecas.CAMPO ? pecas.modelo() : ''}`).join('\n')}
 ## Batidas
 <!-- Depois de escrever roteiro.txt: copie as primeiras palavras de cada batida. O script mede a posição de cada uma.
      Passou de ${FOLGA} pontos do lugar? Acerte o texto ou diga por que esta ${tipo === 'historia' ? 'história' : 'explicação'} pede assim. -->

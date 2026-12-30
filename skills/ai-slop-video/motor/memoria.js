@@ -21,10 +21,14 @@ function gravar(m) {
   fs.renameSync(ARQ + '.novo', ARQ);
 }
 const linha = (s, n = 220) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
-/* nomes próprios do roteiro: personagem novo a cada vídeo */
 /* o mesmo projeto por outro caminho (atalho) é o mesmo projeto */
 const real = p => { try { return fs.realpathSync(p); } catch { return p && path.resolve(p); } };
 const hoje = () => new Date().toLocaleDateString('sv-SE');
+/* nomes próprios e peças da história: elenco novo a cada vídeo */
+const pecasDe = pasta => {
+  const f = path.join(pasta, 'historia.md'), P = require('./pecas');
+  return fs.existsSync(f) ? P.resumo(P.ler(fs.readFileSync(f, 'utf8'))) || undefined : undefined;
+};
 const nomesDe = pasta => {
   const f = path.join(pasta, 'roteiro.txt');
   return fs.existsSync(f) ? require('./texto').nomes(fs.readFileSync(f, 'utf8')).slice(0, 20) : [];
@@ -37,7 +41,7 @@ function anotar(V, estado) {
       data: hoje(), titulo: V.projeto.nome, pasta: V.pasta, estado,
       formato: V.projeto.formato || 'livre', pedido: linha(d.pedido), duracao_s: V.D ? +V.D.toFixed(1) : null,
       visual: { ideia: linha(d['ideia visual']), estilo: linha(d['estilo e técnica'], 160), paleta: cores(d.paleta).slice(0, 7), tipografia: linha(d.tipografia, 100) },
-      ...combinacao(V.pasta), nomes: nomesDe(V.pasta), gostou: null, correcoes: [], resultado: [],
+      ...combinacao(V.pasta), nomes: nomesDe(V.pasta), pecas: pecasDe(V.pasta), gostou: null, correcoes: [], resultado: [],
     };
   for (const k of ['gostou', 'correcoes', 'resultado']) if (velho[k] !== undefined) novo[k] = velho[k];
   m.videos = [...m.videos.filter(v => v !== velho), novo].slice(-200);
@@ -73,6 +77,7 @@ function resumo(menos) {
     `  - ${v.data} ${v.titulo}: ${(v.visual && v.visual.ideia) || v.formato}`,
     ...(v.visual && v.visual.estilo ? [`      feito de: ${v.visual.estilo}`, `      cores e letra: ${v.visual.paleta.join(' ')} | ${v.visual.tipografia}`] : []),
     ...(v.eixos ? [`      mecânica: ${v.mecanica} | ${EIXOS.filter(k => v.eixos[k]).map(k => `${k}: ${v.eixos[k]}`).join(' | ')}`] : []),
+    ...(v.pecas ? [`      história: ${v.pecas.elenco.join(', ')} | aperto: ${v.pecas.aperto} | ameaça: ${v.pecas.ameaca} | lugar: ${v.pecas.lugar}`] : []),
     ...(v.correcoes || []).map(c => `      ela corrigiu: ${c}`),
   ]));
   return o.join('\n') || 'Nenhum vídeo no registro ainda.';
