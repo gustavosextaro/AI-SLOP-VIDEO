@@ -29,4 +29,11 @@ async function repetir(V, ts, aoLado = V.paginas[1] || V.paginas[0]) {
   }
   return o.sort((a, b) => a.t - b.t);
 }
-module.exports = { repetir, pontos, mudou };
+/* o mesmo, para os formatos prontos (motor de desenho em Node) */
+async function repetirFormato(V, ts) {
+  const foto = async q => { await V.frame(q.t); return Buffer.from(V.sup.bytes()); }, antes = new Map(), o = [];
+  for (const q of ts) antes.set(q, await foto(q));
+  for (const q of embaralha(ts)) { const a = antes.get(q), b = await foto(q); let n = 0; if (Buffer.compare(a, b)) for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 14) n++; o.push({ ...q, igual: !Buffer.compare(a, b), visivel: n > a.length * 0.0002, parte: n / a.length }); }
+  return o.sort((a, b) => a.t - b.t);
+}
+module.exports = { repetir, repetirFormato, pontos, mudou };

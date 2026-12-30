@@ -351,6 +351,8 @@ export function figura(X) {
       for (const l of bracos) if (!atras(l) && !sobre(l)) braco(l);
       cabe();
       for (const l of bracos) if (!atras(l) && sobre(l)) braco(l); // mão que passa na frente do rosto
+      // principal: 'pes' (dança, chute, passo que conta a história) ou 'corpo': a legenda não pode cobrir
+      if (p.principal && !S.silh) { const q = [p.peE || [-F.quad, 0], p.peD || [F.quad, 0]], xs = q.map(v => v[0]), ys = q.map(v => v[1]), corpo = p.principal === 'corpo'; ocupa(`${corpo ? 'corpo' : 'pés'}${F.nome ? ` de ${F.nome}` : ''}`, [[min(...xs, corpo ? -F.ombro : 1e9) - 26, corpo ? cb[1] - F.R : min(...ys) - 46], [max(...xs, corpo ? F.ombro : -1e9) + 26, max(...ys) + 4]]); }
     });
   }
   /* passada de lado: f em ciclos. Some com { ...passo(f), cara } */
