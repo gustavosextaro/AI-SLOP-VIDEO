@@ -10,6 +10,17 @@ Letra é personagem: tem peso, material e intenção. Texto que só aparece com 
 - Texto com volume: `palco.texto3d`. Texto dentro do mundo (placa, muro, tecido) quase sempre vence texto por cima.
 - Kerning de título: `letter-spacing: -.03em` a `-.06em`. Fonte alta em 9:16 (Anton, Bebas Neue) enche a tela com poucas letras.
 
+**Fontes instaladas** (todas livres; não é preciso listar a pasta):
+
+| Voz | Famílias |
+|---|---|
+| cartaz, impacto | Anton, Bebas Neue, Abril Fatface, Unbounded, Syne |
+| cinema, luxo, época | Cinzel, Cormorant Garamond, Italiana, Playfair Display, Fraunces |
+| clara, atual | Archivo, Bricolage Grotesque, Space Grotesk |
+| técnica, documento | IBM Plex Mono, Special Elite |
+| à mão, afeto | Caveat, Amatic SC, Permanent Marker, Baloo 2 |
+| gênero | Creepster (terror de matinê), Monoton (letreiro) |
+
 ```js
 // receita: cartaz que se mexe com a frase
 async (raiz, palco) => {

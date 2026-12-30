@@ -47,7 +47,7 @@ Curvas: `palco.suave entra sai forte expo quica passa mola` recebem 0→1. Ajuda
 - `const g = palco.tela(raiz)`: Canvas 2D em pixels do vídeo; comece o quadro com `g.limpar()`.
 - `palco.svg(raiz, '<path .../>')`, `palco.html(raiz, '<div>...')`, `palco.el(raiz, 'div', { style })`. Traço que se desenha: `pathLength="1"`, `stroke-dasharray="1"`, `strokeDashoffset = 1 - u`.
 - `palco.letras(elemento, 'letra'|'palavra')` devolve os `<span>` para animar um a um.
-- `await palco.fonte('800 90px "Fraunces"')` antes de escrever em canvas. Famílias instaladas: `palco.familias`.
+- `await palco.fonte('800 90px "Fraunces"')` antes de escrever em canvas. As 21 famílias instaladas estão em [tipografia](tecnicas/tipografia.md).
 - `await palco.imagem('foto.png')`; `const v = await palco.clipe('meu.mp4')`, depois `await v(t)`. Arquivos da pessoa, dentro da pasta do projeto.
 - `palco.pintar(w, h, g => ...)`, `palco.porPixel(w, h, (u, v) => [r, g, b])` e `palco.relevo(w, h, altura)` fazem texturas por código.
 
