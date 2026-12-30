@@ -10,6 +10,7 @@ O render sai como `PREVIA-...mp4`. Prévia não é entrega. **"Passou na confer�
 
 ## Como olhar
 Compare com o melhor vídeo que você já viu nesse estilo, não com a versão anterior. Em cada folha:
+- **Encha o olho:** tape o terço do meio com a mão. O de cima e o de baixo têm algo que valha ver?
 - **De longe** (miniatura): dá para saber o que é? Os quadros parecem um filme ou a mesma imagem repetida?
 - **De perto** (`--quadros "4.2" --largura 900`): borda, encaixe, sombra, objeto cortado, mão atravessando, texto apertado.
 - **Rosto em tamanho cheio** (`--quadros "cena:50%" --largura 1080`): um quadro de cada close e a capa. Risco ou sombra no queixo que parece barba, olho torto e dente estranho não aparecem na folha.
@@ -31,6 +32,7 @@ Compare com o melhor vídeo que você já viu nesse estilo, não com a versão a
 |---|---|
 | genérico | volte à direção: a ideia é que está fraca. Refaça o plano mais comum, não a cor |
 | vazio | primeiro plano desfocado, camadas atrás, textura, luz com recorte |
+| terço de baixo morto, assunto miúdo | aproxime a câmera, desça o assunto, ponha algo em primeiro plano. "É por causa dos botões do aplicativo" não vale: só o texto respeita a margem |
 | chapado | uma luz principal, lado escuro, contraluz, sombra de contato |
 | duro | antecipação, curva, atraso entre partes, câmera viva |
 | confuso | um assunto por plano, mais contraste nele, menos texto |

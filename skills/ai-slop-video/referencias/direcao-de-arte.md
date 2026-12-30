@@ -30,6 +30,7 @@ Escolha o mais forte, não o mais fácil. Bom sinal: dá para descrever a imagem
 - **Luz.** Hora do dia, direção, o que fica no escuro. Luz igual em tudo é falta de decisão.
 - **Tipografia.** A letra é ator. Escolha pela voz do vídeo, não pela segurança. Se a imagem diz tudo, deixe sem texto.
 - **Câmera.** Misture tamanhos: aberto (onde), médio (quem), close (o que sente), detalhe (o objeto que importa). Vídeo com um tamanho só cansa.
+- **Quadro cheio.** A margem dos aplicativos vale **para o texto**, nunca para a imagem: o desenho ocupa os 1920 px, do topo ao rodapé. O vertical pede três andares: algo perto embaixo (chão com vida, mato, nuca, mesa), o assunto no meio, algo no alto. Na maioria dos planos o assunto ocupa pelo menos um terço da altura; se a ideia pede distância, alterne com closes.
 - **Ritmo.** Alguma coisa muda na tela o tempo todo: ação, câmera, luz, foco. Corte quando a informação acabou. Narrado rápido pede cortes frequentes; contemplação pede plano longo com vida dentro. Acelere antes da virada e **pare** nela.
 - **Som.** Clima, ambiente do lugar e três sons que contam a história. Silêncio também é som.
 - **Começo.** O primeiro quadro já é o assunto em conflito, em movimento, sem título de apresentação. Funciona como capa.
