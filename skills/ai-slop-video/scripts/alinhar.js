@@ -7,7 +7,9 @@
                                                                  (com --palavras, um arquivo de tempos por parte)
    No modo pouca-fala, um áudio com todas as falas na ordem do roteiro é separado sozinho; para trocar só uma,
    use --fala NOME.
-   node alinhar.js PASTA --aceitar "motivo"   registra que a pessoa ouviu as divergências e aprovou
+   node alinhar.js PASTA --aceitar "motivo"   aceita as divergências e os tempos suspeitos, com o motivo por escrito.
+                                              Não diz que alguém ouviu: isso só a pessoa faz, em ouvir-voz.js
+   As palavras vizinhas de uma pausa são encostadas no silêncio medido (--sem-afinar desliga).
    Saída: áudio em 48 kHz, audio/alinhamento.json e audio/fidelidade.json. Código 2 = precisa de revisão. */
 const fs = require('fs'),
   path = require('path'),
@@ -15,7 +17,8 @@ const fs = require('fs'),
   { av, opt, ajuda, morre, falhou, sh, dur, projeto, cmd, proximo, MODELOS, whisper } = require('./comum'),
   { normalizar } = require('../motor/util'),
   { limparPalavras, lerFalas, separar } = require('../motor/tempo'),
-  { abrirNumeros } = require('./numeros');
+  { abrirNumeros } = require('./numeros'),
+  voz = require('../motor/voz');
 if (!av[0]) ajuda(__filename);
 const P = f => path.join(av[0], f),
   FID = P('audio/fidelidade.json'),
@@ -28,7 +31,7 @@ if (opt('--aceitar') && !opt('--audio')) {
   const f = JSON.parse(fs.readFileSync(FID));
   f.aceito = opt('--aceitar');
   fs.writeFileSync(FID, JSON.stringify(f, null, 1));
-  console.log('Revisão registrada.');
+  console.log('Ressalvas aceitas e anotadas. Estado: ' + voz.estadoDaVoz(av[0]).texto);
   depois();
   process.exit();
 }
@@ -81,39 +84,13 @@ if (audios.length > 1) {
 } else if (audios[0] !== path.resolve(VOZ)) sh('ffmpeg', ['-v', 'error', '-nostdin', '-y', '-i', audios[0], '-ar', '48000', '-ac', '1', VOZ]);
 const total = dur(VOZ);
 let ouvido;
-if (opt('--palavras')) {
-  let desloca = 0;
-  const ler = arq => {
-    const j = JSON.parse(fs.readFileSync(arq)),
-      a = j.alignment || j;
-    if (a.characters) {
-      const cs = a.characters,
-        s = a.character_start_times_seconds,
-        e = a.character_end_times_seconds,
-        w = [];
-      let k = null;
-      cs.forEach((c, i) => {
-        if (/\s/.test(c)) k = null;
-        else {
-          if (!k) w.push((k = { text: '', start: s[i], end: e[i] }));
-          k.text += c;
-          k.end = e[i];
-        }
-      });
-      return limparPalavras(w);
-    }
-    return limparPalavras(j);
-  };
-  ouvido = varios('--palavras').flatMap((arq, i) => {
-    const w = ler(arq).map(p => ({ ...p, start: p.start + desloca, end: p.end + desloca }));
-    desloca += duracoes[i] + PAUSA;
-    return w;
-  });
-} else {
+function transcrever(obrigatorio) {
   const cli = whisper();
+  if (!cli && !obrigatorio) return null;
   if (!cli) morre(`whisper.cpp não encontrado. Rode: ${cmd('preparar.js', '--voz')}`);
   const pedido = opt('--modelo', 'small'),
     m = [pedido, 'small', 'base'].find(x => fs.existsSync(path.join(MODELOS, `ggml-${x}.bin`)));
+  if (!m && !obrigatorio) return null;
   if (!m) morre(`falta o modelo de transcrição. Rode: ${cmd('preparar.js', '--baixar-modelo', 'small')}`);
   if (m !== pedido) console.log(`Aviso: usando o modelo ${m}`);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'alinhar-')),
@@ -156,11 +133,41 @@ if (opt('--palavras')) {
     '-of',
     path.join(tmp, 't'),
   ]);
-  ouvido = JSON.parse(fs.readFileSync(path.join(tmp, 't.json')))
+  const r = JSON.parse(fs.readFileSync(path.join(tmp, 't.json')))
     .transcription.map(s => ({ text: s.text.trim(), start: s.offsets.from / 1000, end: s.offsets.to / 1000 }))
     .filter(s => /[\p{L}\p{N}]/u.test(s.text));
   fs.rmSync(tmp, { recursive: true });
+  return r;
 }
+if (opt('--palavras')) {
+  let desloca = 0;
+  const ler = arq => {
+    const j = JSON.parse(fs.readFileSync(arq)),
+      a = j.alignment || j;
+    if (a.characters) {
+      const cs = a.characters,
+        s = a.character_start_times_seconds,
+        e = a.character_end_times_seconds,
+        w = [];
+      let k = null;
+      cs.forEach((c, i) => {
+        if (/\s/.test(c)) k = null;
+        else {
+          if (!k) w.push((k = { text: '', start: s[i], end: e[i] }));
+          k.text += c;
+          k.end = e[i];
+        }
+      });
+      return limparPalavras(w);
+    }
+    return limparPalavras(j);
+  };
+  ouvido = varios('--palavras').flatMap((arq, i) => {
+    const w = ler(arq).map(p => ({ ...p, start: p.start + desloca, end: p.end + desloca }));
+    desloca += duracoes[i] + PAUSA;
+    return w;
+  });
+} else ouvido = transcrever(true);
 const ouvidas = ouvido.length;
 // "135" vira "cento e trinta e cinco" quando é isso que o roteiro diz
 if (idioma.slice(0, 2).toLowerCase() === 'pt') ouvido = abrirNumeros(ouvido, esperado, normalizar);
@@ -179,8 +186,10 @@ const dist = (a, b) => {
   return d[b.length] / Math.max(a.length, b.length, 1);
 };
 const E = esperado.map(normalizar),
-  O = ouvido.map(w => normalizar(w.text)),
-  n = E.length,
+  n = E.length;
+/* tempo de cada palavra do roteiro e o que a transcrição ouviu de diferente */
+function comparar(ouvido) {
+const O = ouvido.map(w => normalizar(w.text)),
   m = O.length,
   C = Array.from({ length: n + 1 }, () => new Float64Array(m + 1));
 for (let i = n; i >= 0; i--)
@@ -248,6 +257,18 @@ const tempo = Array(n).fill(null),
   }
   fecha();
 }
+return { tempo, div };
+}
+let { tempo, div } = comparar(ouvido),
+  fonte = opt('--palavras') ? 'tempos fornecidos' : 'whisper.cpp local, sem ver o roteiro';
+/* tempos prontos dizem quando, não provam o que foi dito: a transcrição confere, se estiver instalada */
+if (opt('--palavras')) {
+  const w = transcrever(false);
+  if (w) {
+    div = comparar(idioma.slice(0, 2).toLowerCase() === 'pt' ? abrirNumeros(w, esperado, normalizar) : w).div;
+    fonte = 'tempos fornecidos, texto conferido por whisper.cpp local sem ver o roteiro';
+  }
+}
 for (let i = 0; i < n; i++)
   if (!tempo[i]) {
     let j = i;
@@ -262,22 +283,26 @@ for (let i = 0; i < n; i++) {
   if (tempo[i][1] < tempo[i][0] + 0.04)
     tempo[i][1] = Math.min(i + 1 < n ? Math.max(tempo[i + 1][0], tempo[i][0] + 0.04) : total, tempo[i][0] + 0.12);
 }
-const words = esperado.map((text, i) => ({
+let words = esperado.map((text, i) => ({
   text,
   type: 'word',
   start: +tempo[i][0].toFixed(3),
   end: +Math.max(tempo[i][0] + 0.02, tempo[i][1]).toFixed(3),
 }));
 limparPalavras(words);
-/* a transcrição às vezes espreme uma palavra ao lado de uma pausa: a legenda e o corte cairiam fora da fala */
-const espremidas = words.filter(w => { const l = normalizar(w.text).length; return l > 3 && w.end - w.start < l * 0.022; });
+const energia = voz.envelope(voz.lerVoz(VOZ));
+if (!opt('--palavras') && !av.includes('--sem-afinar')) words = voz.afinar(words, energia);
+/* palavra no silêncio ou com duração impossível: a legenda e o corte cairiam fora da fala */
+const suspeitas = voz.palavrasSuspeitas(words, energia);
 const graves = div.filter(d => d.grave),
   fala = words.at(-1).end - words[0].start,
   fid = {
-    fonte: opt('--palavras') ? 'tempos fornecidos' : 'whisper.cpp local, sem ver o roteiro',
+    versao: 2,
+    fonte,
     palavras: n,
     ouvidas,
     divergencias: div,
+    suspeitas,
     revisar: graves.length > 0,
     aceito: opt('--aceitar'),
     aviso: 'Comparação automática. Ninguém ouviu o áudio.',
@@ -314,15 +339,18 @@ else {
   fid.divergencias = Object.values(partes).flatMap(p => p.divergencias);
   fid.revisar = Object.values(partes).some(p => p.revisar);
 }
+fid.sha256 = voz.digital(av[0]); // de qual áudio esta conferência fala
 fs.writeFileSync(FID, JSON.stringify(fid, null, 1));
 console.log(`${n} palavras alinhadas, ${(n / fala).toFixed(2)} palavras/s, fala até ${words.at(-1).end.toFixed(2)} s`);
 for (const d of div)
   console.log(
     `  ${d.grave ? 'REVISAR' : 'ok     '} ${d.em === null ? '' : d.em.toFixed(2) + ' s '}"${d.esperado}" → "${d.ouvido}" (${d.tipo})`,
   );
-if (espremidas.length) console.log(`  Tempo suspeito, curto demais para a palavra: ${espremidas.slice(0, 12).map(w => `"${w.text}" em ${w.start.toFixed(2)} s`).join(', ')}. Confira legenda e cortes nesses pontos.`);
+for (const q of suspeitas) console.log(`  TEMPO   ${q.em.toFixed(2)} s "${q.palavra}": ${q.motivo}`);
 if (!div.length) console.log('  Transcrição idêntica ao roteiro.');
-if (graves.length && !fid.aceito) {
-  proximo('peça para a pessoa ouvir os pontos marcados REVISAR. Se estiverem certos:', cmd('alinhar.js', path.resolve(av[0]), '--aceitar', 'motivo'));
+const est = voz.estadoDaVoz(av[0]);
+console.log('Estado: ' + est.texto);
+if ((graves.length || suspeitas.length) && !fid.aceito) {
+  proximo('confira os pontos marcados REVISAR e TEMPO: corrija o áudio, ou os tempos em audio/alinhamento.json. Se estiverem certos:', cmd('alinhar.js', path.resolve(av[0]), '--aceitar', 'motivo'));
   process.exitCode = 2;
 } else depois();

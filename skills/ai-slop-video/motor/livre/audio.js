@@ -116,7 +116,7 @@ export async function compor(palco, V) {
   };
   const quando = r => Math.max(0, T(r));
   const a = {
-    ctx, D, em, SR, hz, midi, acorde, notas, eco, perto, musica, efeitos: fx, acaso: rnd,
+    ctx, D, em, SR, hz, midi, acorde, notas, eco, perto, mestre, musica, efeitos: fx, palavras: words, acaso: rnd,
     /* ---- instrumentos ---- */
     pad(r, o) {
       const t = quando(r), dur = o.dur || 4, at = o.ataque === undefined ? 0.9 : o.ataque, L = notas(o.notas, o.oitava || 3), f = filtro('lowpass', 300, 0.6), e = env(t, at, 0.09 / Math.sqrt(L.length), 0, 0, dur, o.solta || 1.6);

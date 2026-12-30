@@ -33,7 +33,7 @@ export function figura(X) {
     const D = hypot(b[0] - a[0], b[1] - a[1]);
     if (D > l1 + l2) { const k = (l1 + l2) / D; b = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
     const j = junta(a, b, l1, l2, lado), n1 = normal(a, j), n2 = normal(j, b), nj = [(n1[0] + n2[0]) / 2, (n1[1] + n2[1]) / 2];
-    forma([anda(a, n1, w[0]), anda(j, nj, w[1]), anda(b, n2, w[2]), anda(b, n2, -w[2]), anda(j, nj, -w[1]), anda(a, n1, -w[0])], { cor, lw: o.lw || 4.6, h: o.h ?? 0.6, vol: 0.3 });
+    forma([anda(a, n1, w[0]), anda(j, nj, w[1]), anda(b, n2, w[2]), anda(b, n2, -w[2]), anda(j, nj, -w[1]), anda(a, n1, -w[0])], { cor, lw: o.lw || 4.6, h: o.h ?? 0.6, vol: 0.3, limpa: o.limpa });
     if (o.manga) {
       const u = o.manga, ate = u <= 1, f = ate ? [lerp(a[0], j[0], u), lerp(a[1], j[1], u)] : [lerp(j[0], b[0], u - 1), lerp(j[1], b[1], u - 1)], nf = ate ? n1 : n2, wf = (ate ? lerp(w[0], w[1], u) : lerp(w[1], w[2], u - 1)) * 1.28, c = q => [...q, 1];
       forma([anda(a, n1, w[0] * 1.06), ...(ate ? [] : [anda(j, nj, w[1] * 1.2)]), c(anda(f, nf, wf)), c(anda(f, nf, -wf)), ...(ate ? [] : [anda(j, nj, -w[1] * 1.2)]), anda(a, n1, -w[0] * 1.06)], { cor: o.corManga, lw: o.lw || 4.6, vol: 0.2 });
@@ -329,13 +329,13 @@ export function figura(X) {
       const G = { a, tr, hip, ca }, longe = p.v >= 0 ? 1 : -1, pd = a > 0.25 ? dir : 0, saia = F.roupa.tipo === 'vestido';
       const perna = l => {
         const q = (l < 0 ? p.peE : p.peD) || [l * F.quad * lerp(1, 0.45, a), 0, 0];
-        membro([hip[0] + l * F.quad * 0.72 * ca, hip[1] + 4], [q[0] - (pd || l * 0.2), q[1] - sola], F.coxa[0], F.coxa[1], pd ? -pd : l * -0.6, F.pernaW, saia || !F.calca ? F.pele : F.calca, { h: saia ? 0.4 : 1 });
+        membro([hip[0] + l * F.quad * 0.72 * ca, hip[1] + 4], [q[0] - (pd || l * 0.2), q[1] - sola], F.coxa[0], F.coxa[1], pd ? -pd : l * -0.6, F.pernaW, saia || !F.calca ? F.pele : F.calca, { h: 1, limpa: saia || !F.calca });
         pe([q[0], q[1] - 5], q[2] || 0, F.sapato, F.corSapato, F.peS || 1, pd || (l < 0 ? -0.55 : 0.55), F.pele);
       };
       const braco = l => {
         const L = l < 0 ? 'E' : 'D', om = rot(l * F.ombro * ca, -tr + 12), q = p['mao' + L], cm = F.braco[0] + F.braco[1], an = q ? q.a : 0.12, e = (q && q.e) || 0.94,
           m = Array.isArray(q) ? q : [om[0] + l * sin(an) * cm * e, om[1] + cos(an) * cm * e],
-          r = membro(om, m, F.braco[0], F.braco[1], p['dobra' + L] ?? l, F.bracoW, F.pele, { h: 0.4, manga: F.manga, corManga: F.corManga || F.roupa.cor || 'acento' }), sg = p.segura && p.segura.l === l && p.segura;
+          r = membro(om, m, F.braco[0], F.braco[1], p['dobra' + L] ?? l, F.bracoW, F.pele, { limpa: 1, manga: F.manga, corManga: F.corManga || F.roupa.cor || 'acento' }), sg = p.segura && p.segura.l === l && p.segura;
         if (sg && sg.antes) sg.fn(r.b, r.ang);
         mao(r.b, p['ang' + L] ?? r.ang, p['m' + L] || 'solta', F.pele, F.maoS || 1, l, { velho: F.rugas });
         if (sg && !sg.antes) sg.fn(r.b, r.ang);
