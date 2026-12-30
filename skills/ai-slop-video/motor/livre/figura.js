@@ -294,6 +294,11 @@ export function figura(X) {
     risco(domo, 0.06, 0.08);
     fios(F, [...Array(7)].map((_, i) => { const l = i % 2 ? 1 : -1, u = i / 6, a = f(clamp(r + l * (0.12 + 0.55 * u), -0.8, 0.8), -0.58 + 0.26 * u * u); return [[a[0], a[1] - 0.03], [lerp(a[0], l * 0.5, 0.5), a[1] - 0.24], [lerp(a[0], l * 0.62, 0.7), -0.92 + 0.12 * u]]; }));
   }
+  /* até onde o nariz desce na tela; com a cabeça baixa ele cai sobre a boca, e aí quem desce é a boca */
+  const PE_NARIZ = { botao: 0.09, largo: 0.14, arrebitado: 0.07, comprido: 0.18, adunco: 0.18, triangulo: 0.09, reto: 0.12 };
+  const baseNariz = (F, h) => { const N = F.nariz, w = 0.11 * N.larg; return h(0, 0.12 + 0.16 * N.comp, 1.12 + 0.14 * N.salta)[1] + (N.tipo === 'batata' ? w * 1.7 + 0.02 : N.tipo === 'redondo' ? max(w * 1.25, 0.1) + 0.02 : PE_NARIZ[N.tipo]); };
+  const topoBoca = (F, h, q) => { const cheia = F.boca.tipo === 'cheia' && clamp(q.boca || 0) <= 0.06; return h(0, F.boca.y - clamp(q.boca || 0) * 0.04, 0.86)[1] - (cheia ? 0.06 : 0.03); };
+  const desceBoca = (F, h, q) => F.bigode ? 0 : clamp(baseNariz(F, h) + 0.035 - topoBoca(F, h, q), 0, 0.26);
   function nariz(F, h) {
     const N = F.nariz, w = 0.11 * N.larg, c = mistura(F.pele, '#c4552f', 0.16), l = escuro(F.pele, 0.55), n = h(0, 0.12 + 0.16 * N.comp, 1.12 + 0.14 * N.salta);
     if (N.tipo === 'botao') { risco([[n[0] - w, n[1] - 0.03], [n[0] - w * 0.7, n[1] + 0.05], [n[0], n[1] + 0.07], [n[0] + w * 0.7, n[1] + 0.05], [n[0] + w, n[1] - 0.03]], 0.045, 0.045, { modo: l }); return; }
@@ -342,7 +347,7 @@ export function figura(X) {
     if (F.barba) { const b = F.barba, n = 13; cabelos({ ...F, cabelo: { ...F.cabelo, cor: b.cor || F.cabelo.cor } }, rosto(h, [[-0.86, 0.1], [-0.5, 0.42], [0, 0.36], [0.5, 0.42], [0.86, 0.1], ...[...Array(n)].map((_, i) => { const u = i / (n - 1), y = 0.62 + (b.tam || 0.5) * Math.pow(sin(u * PI), 0.6); return [lerp(0.86, -0.86, u) * (1 - 0.25 * sin(u * PI)), y + (i % 2 ? 0.05 : -0.03)]; })])); }
     nariz(F, h);
     if (F.bigode) for (const l of h.a > 0 ? [1, -1] : [-1, 1]) { const g = F.bigode.tam || 1, m = h(0, 0.44, 1.02), e = h(l * 0.5 * g, 0.5, 0.86); cabelos(F, [[m[0], m[1] - 0.06], [lerp(m[0], e[0], 0.6), m[1] - 0.07], [e[0], e[1], 1], [lerp(m[0], e[0], 0.5), m[1] + 0.12 * g], [m[0], m[1] + 0.06]]); }
-    boca(h, F, q);
+    const db = desceBoca(F, h, q); boca(db ? Object.assign((...a) => { const p = h(...a); p[1] += db; return p; }, h) : h, F, q);
     cabeloFrente(F, h);
     if (F.oculos) { const c = F.oculos.cor || 'tinta', p = []; for (const l of [-1, 1]) { const o = h(l * E.x, E.y); if (o[2] < 0.05) continue; p.push(o); forma(elipse(o[0], o[1], max(E.tam * 1.5, 0.24) * h.fx(l * E.x), max(E.tam * 1.55, 0.25), 12), { vazia: true, lw: 4.4, h: 0 }); } if (p.length === 2) risco([[p[0][0] + 0.2 * h.fx(E.x), p[0][1] - 0.04], h(0, E.y - 0.1, 1.05), [p[1][0] - 0.2 * h.fx(E.x), p[1][1] - 0.04]], 0.05, 0.05, c === 'tinta' ? {} : { modo: c }); }
     if (F.chapeu) chapeu(F, h);
@@ -528,5 +533,5 @@ export function figura(X) {
   }
   const interno = { ficha, pessoa, esqueleto, atua, passo, passoFrente, suave, NEUTRO, segura: SIMPLES };
   const atos = atuacao(X, interno), { pose } = atos;
-  return { esqueleto, ...atos, OLHOS, NARIZES, CABELOS: TIPOS, CORTES: Object.keys(CORTE), PORTES: Object.keys(PORTES), ficha, pessoa, cabeca, pintaRosto, mao, maoPerto, pe, membro, junta, esfera, rosto, espelha, pele, olho, sobrancelha, boca, nariz, orelha, atua, piscar, falar, passo, passoFrente };
+  return { esqueleto, desceBoca, baseNariz, topoBoca, ...atos, OLHOS, NARIZES, CABELOS: TIPOS, CORTES: Object.keys(CORTE), PORTES: Object.keys(PORTES), ficha, pessoa, cabeca, pintaRosto, mao, maoPerto, pe, membro, junta, esfera, rosto, espelha, pele, olho, sobrancelha, boca, nariz, orelha, atua, piscar, falar, passo, passoFrente };
 }
