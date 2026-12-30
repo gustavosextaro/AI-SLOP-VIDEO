@@ -1,6 +1,6 @@
 # História narrada
 
-Para ficção: "nessa cidade...", conto, fábula, suspense, comédia. Serve para qualquer estilo visual. `novo.js PASTA --historia` cria `historia.md`; `roteiro.js` confere.
+Para ficção: "nessa cidade..." (gênero de lugar inventado com uma regra maluca; invente a cidade, não pergunte qual é), conto, fábula, suspense, comédia. Serve para qualquer estilo visual. `novo.js PASTA --historia` cria `historia.md`; `roteiro.js` confere.
 
 ## Escreva de trás para a frente
 1. **Última frase e virada primeiro.** Se você não sabe o fim, não tem história, tem situação.
