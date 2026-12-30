@@ -177,7 +177,11 @@ const preguica = (nome, arq) => {
 preguica('tres', './tres.js');
 preguica('shader', './tres.js');
 preguica('texto3d', './tres.js');
+preguica('chapas', './chapas.js'); // ilustração 2D em chapas, com acabamento trocável
+preguica('amostras', './amostras.js'); // trilha escrita em amostras: await palco.amostras(a)
 Object.assign(palco, await import('./ruido.js'));
+const { ocupa, ocupa3d, zonas, limparZonas } = await import('./zonas.js');
+Object.assign(palco, { ocupa, ocupa3d });
 
 /* ---- monta o vídeo ---- */
 let V;
@@ -328,6 +332,7 @@ async function montar() {
     t = agora = clamp(t, 0, D - 1e-3);
     let i = cenas.findIndex(c => t < c.b);
     if (i < 0) i = cenas.length - 1;
+    limparZonas();
     for (const [j, x] of [...cenas, ...sempre].entries()) {
       const viva = j >= cenas.length || j === i || (!capa && j < i && t < x.b + x.depois);
       x.raiz.style.display = viva ? '' : 'none';
@@ -416,6 +421,7 @@ window.motor = {
   quadro: (t, capa) => V.quadro(t, capa),
   textos, fontesFaltando,
   avisos: () => [...avisos],
+  zonas,
   gpu: () => {
     const g = document.createElement('canvas').getContext('webgl2'), e = g && g.getExtension('WEBGL_debug_renderer_info');
     return g ? g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER) : null;
