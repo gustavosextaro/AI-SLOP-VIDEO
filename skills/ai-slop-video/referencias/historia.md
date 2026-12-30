@@ -24,10 +24,10 @@ Proporções, não segundos. Estique ou corte partes para caber no tempo pedido;
 
 Exemplo pequeno, para ver as peças (não reaproveite):
 - *Regra:* nesta rua, nenhuma porta abre para quem bate por si mesmo.
-- *Escada:* o carteiro entra em todas; o ladrão, em nenhuma; o prefeito dorme três noites na calçada.
+- *Escada:* o carteiro entra em todas; o ladrão, em nenhuma; o dono do prédio dorme três noites na calçada.
 - *Protagonista:* Nina mora sozinha e não conhece ninguém. *Prazo:* a nevasca chega às oito.
 - *Pista disfarçada:* todo dia ela deixa pão para o cachorro da rua, que lambe a fechadura. Parece só ternura.
-- *Tentativa:* pede ao prefeito que bata por ela; ele só bate se ela bater pela dele antes, e os dois mentem: nada abre.
+- *Tentativa:* pede ao vizinho que bata por ela; ele só bate se ela bater pela dele antes, e os dois mentem: nada abre.
 - *Virada:* quase congelada, ela desiste de si e bate para o cachorro entrar. A porta abre.
 - *Sem a pista:* não há por quem bater. O final morre. Passou.
 - *Última frase:* "Nesta rua, nenhuma porta abre para quem bate por si. É por isso que ninguém mora sozinho."
@@ -37,13 +37,14 @@ Exemplo pequeno, para ver as peças (não reaproveite):
 - a virada vem de sorte, poder novo, sonho ou alguém que chega e salva;
 - a pista não apareceu, ou apareceu e gritou;
 - a moral é dita em voz alta;
-- o exemplo é abstrato ("as pessoas sofriam") em vez de coisa ("o padeiro dormia de sapato");
+- o exemplo é abstrato ("as pessoas sofriam") em vez de coisa ("a dentista dormia de sapato");
 - dá para adivinhar o fim na metade: troque a virada, não a esconda melhor.
 
 **Voz:** primeira pessoa, presente, frases curtas, nomes e objetos. Humor seco no detalhe. Uma pausa antes da virada.
 
 ## Na tela
 - **Mostre, não ilustre.** A regra acontece no primeiro quadro. A narração diz uma coisa e a imagem soma outra.
+- **Elenco que ninguém espera.** Padeiro, prefeito, carteiro e avó sábia são os primeiros que aparecem na cabeça de todo mundo, e por isso cansam. Escolha ofícios e idades que nasçam da regra (a afinadora de sinos, o menino que aluga guarda-chuva, a juíza de corrida de pombo) e nomes que você ainda não usou com esta pessoa.
 - **Elenco com ficha.** Silhueta, uma cor só de cada um, cabelo ou chapéu, jeito de andar. Uma função cria cada personagem e todas as cenas usam essa função: igual do começo ao fim.
 - **Atuação.** Cada plano tem uma emoção lida sem som: olhar primeiro, depois cabeça, depois corpo. Quem escuta também reage.
 - **Poucos lugares, muito bem feitos,** vistos de vários ângulos e horas. Detalhe que conta quem mora ali: louça de um só, bota pequena na porta.
