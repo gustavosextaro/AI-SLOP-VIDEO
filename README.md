@@ -4,15 +4,24 @@
 
 Criada por [@gustavosextaro](https://github.com/gustavosextaro).
 
+Cada vídeo abaixo saiu de uma frase só, sem mais nenhuma instrução:
+
+<table>
+<tr><td align="center"><img src="imagens/pedido-bola.webp" width="300" alt="Trecho do vídeo feito com o pedido: Faz um vídeo sobre bola de futebol"><br>“Faz um vídeo sobre bola de futebol”</td><td align="center"><img src="imagens/pedido-terror.webp" width="300" alt="Trecho do vídeo feito com o pedido: Faz um trailer de terror sobre a segunda-feira"><br>“Faz um trailer de terror sobre a segunda-feira”</td></tr>
+<tr><td align="center"><img src="imagens/pedido-tempestade.webp" width="300" alt="Trecho do vídeo feito com o pedido: Quero um vídeo de papel recortado mostrando como nasce uma tempestade"><br>“Quero um vídeo de papel recortado mostrando como nasce uma tempestade”</td><td align="center"><img src="imagens/pedido-perfume.webp" width="300" alt="Trecho do vídeo feito com o pedido: Faz um comercial de um perfume chamado Aurora, bem luxuoso"><br>“Faz um comercial de um perfume chamado Aurora, bem luxuoso”</td></tr>
+</table>
+
+Ninguém escolheu modelo de uma lista. Peça duas vezes o mesmo tema e saem dois vídeos diferentes.
+
 ## O que dá para pedir
 
 O que você imaginar. Alguns pedidos para começar:
 
-> Faz um trailer de terror sobre a segunda-feira.
+> Faz um vídeo em gravura antiga contando a lenda do lugar onde eu nasci.
 
-> Quero um vídeo de papel recortado mostrando como nasce uma tempestade.
+> Explica como o café chega na xícara, tudo em massinha.
 
-> Faz um comercial bem luxuoso do meu perfume, chamado Aurora.
+> Faz um comercial da minha padaria que pareça filme.
 
 > Cria uma história de uma cidade com uma regra maluca, em 3D com bonequinhos, e final surpreendente.
 
