@@ -202,7 +202,7 @@ const { normalizar } = require('../motor/util'),
   );
 
   /* ---- vídeo genérico? ---- */
-  const iguais = planosIguais(video, V.cenas || []);
+  const iguais = livre ? planosIguais(video, V.cenas) : []; // nos modelos prontos o quadro fixo é o formato
   for (const g of iguais) pedeOlho.push(['composição repetida', `${g.cenas.join(', ')} (${g.em.join(', ')} s) usam o mesmo desenho de quadro${g.raios ? ', com jeito de objeto no centro e raios em volta' : ''}. Mude ângulo, distância ou lugar do objeto, ou explique por que a repetição é a ideia`]);
   const med = medidas(video), avisos = [...avisosDe(med), ...pedeOlho];
   video.fechar();
