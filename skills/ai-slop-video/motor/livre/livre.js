@@ -7,6 +7,12 @@ const fs = require('fs'),
   { abrir } = require('./navegador');
 const ZONAS = { organico: { x0: 56, x1: 984, y0: 210, y1: 1500 }, anuncio: { x0: 65, x1: 1015, y0: 269, y1: 1248 } };
 
+const TRAVOU = Symbol('travou'),
+  prazo = (p, ms) => {
+    let r;
+    p.catch(() => {});
+    return Promise.race([p, new Promise(ok => (r = setTimeout(ok, ms, TRAVOU)))]).finally(() => clearTimeout(r));
+  };
 const ehLivre = pasta => {
   try {
     return JSON.parse(fs.readFileSync(path.join(pasta, 'projeto.json'), 'utf8')).motor === 'livre';
@@ -42,7 +48,7 @@ async function montarLivre(pasta, { escala = 1, paginas = 1 } = {}) {
   };
   try {
     nav = await abrir({ escala });
-    const nova = async () => {
+    const criar = async () => {
       const p = await nav.pagina(srv.url);
       for (let i = 0; !(await p.avaliar(() => !!window.pronto).catch(() => false)); i++) {
         if (p.erros.length) throw Error(p.erros[0]);
@@ -50,9 +56,28 @@ async function montarLivre(pasta, { escala = 1, paginas = 1 } = {}) {
         await new Promise(r => setTimeout(r, 50));
       }
       p.info = await p.avaliar(() => window.motor.montar());
+      return p;
+    };
+    const nova = async () => {
+      const p = await criar();
+      let maior = 0;
       p.quadro = async (t, { capa = false, tipo = 'jpeg' } = {}) => {
-        await p.avaliar((t, c) => window.motor.quadro(t, c), t, capa);
-        return p.foto(tipo === 'png' ? {} : { format: 'jpeg', quality: 98 });
+        for (let vez = 0; ; vez++) {
+          // o navegador às vezes deixa de responder. Como o quadro só depende do tempo, dá para refazer em outra página
+          const t0 = Date.now(),
+            r = await prazo((async () => {
+              await p.avaliar((t, c) => window.motor.quadro(t, c), t, capa);
+              return p.foto(tipo === 'png' ? {} : { format: 'jpeg', quality: 98 });
+            })(), +process.env.AI_SLOP_PRAZO || (maior ? Math.max(60000, maior * 15) : 180000));
+          if (r !== TRAVOU) return (maior = Math.max(maior, Date.now() - t0)), r;
+          if (vez > 1) throw Error(`o navegador parou de responder no instante ${t.toFixed(2)} s, em três tentativas. Feche outros programas pesados e rode de novo com --jobs 1`);
+          console.log(`Aviso: o navegador parou de responder em ${t.toFixed(2)} s. Abri outra página e estou refazendo este quadro.`);
+          const n = await prazo(criar(), 180000);
+          if (n === TRAVOU) throw Error('o navegador parou de responder. Feche outros programas pesados e rode de novo');
+          p.fechar();
+          n.erros.unshift(...p.erros.filter(e => !n.erros.includes(e)));
+          Object.assign(p, n);
+        }
       };
       return p;
     };
