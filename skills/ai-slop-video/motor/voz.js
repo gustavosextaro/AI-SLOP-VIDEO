@@ -116,6 +116,16 @@ function afinar(words, E) {
     p.end = Math.min(p.end, s + 0.03);
     q.start = e - 0.02;
   }
+  // palavra espremida no meio da fala: a transcrição deu o tempo dela à vizinha. Devolve só o mínimo, tirado de quem tem sobra
+  const letras = p => Math.max(1, normalizar(p.text).length), sobra = p => p.end - p.start - letras(p) * 0.045;
+  for (let i = 0; i < w.length; i++) {
+    const p = w[i], falta = letras(p) * 0.04 - (p.end - p.start), a = w[i - 1], b = w[i + 1];
+    if (letras(p) < 3 || falta <= 0) continue;
+    const da = a && p.start - a.end < 0.03 ? Math.max(0, sobra(a)) : 0, db = b && b.start - p.end < 0.03 ? Math.max(0, sobra(b)) : 0, tira = Math.min(falta, da + db);
+    if (tira <= 0) continue;
+    if (da) { p.start -= (tira * da) / (da + db); a.end = Math.min(a.end, p.start); }
+    if (db) { p.end += (tira * db) / (da + db); b.start = Math.max(b.start, p.end); }
+  }
   for (let i = 1; i < w.length; i++) { if (w[i].start < w[i - 1].start + 0.02) w[i].start = w[i - 1].start + 0.02; if (w[i - 1].end > w[i].start) w[i - 1].end = Math.max(w[i - 1].start + 0.02, w[i].start); if (w[i].end < w[i].start + 0.02) w[i].end = w[i].start + 0.02; }
   for (const p of w) { p.start = +p.start.toFixed(3); p.end = +p.end.toFixed(3); }
   return w;
