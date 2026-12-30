@@ -134,22 +134,25 @@ function lab(r, g, b) {
   return [0.2104542553 * x + 0.793617785 * y - 0.0040720468 * z, 1.9779984951 * x - 2.428592205 * y + 0.4505937099 * z, 0.0259040371 * x + 0.7827717662 * y - 0.808675766 * z];
 }
 const hexa = s => { const m = String(s).match(/^#([0-9a-f]{6})$/i); if (!m) throw Error(`cor reservada "${s}": escreva como #rrggbb`); return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)); };
-/* R: [{ nome, cor, desde, tolerancia (graus, padrão 20), parte (fração do quadro, padrão 0,0005) }] → as que vazaram, com o primeiro instante e o lugar */
+/* R: [{ nome, cor, desde, tolerancia (graus, padrão 20), parte (fração do quadro, padrão 0,0005) }] → as que vazaram, com o primeiro instante e o lugar.
+   ausente: a cor declarada nem aparece depois da hora. Aí a medida não provou nada: o tom escrito não é o que está na tela */
 function coresVazadas({ cor: P }, R) {
   return R.flatMap(r => {
     const [L, a, b] = lab(...hexa(r.cor)), c = Math.hypot(a, b), co = Math.cos(((r.tolerancia || 20) * Math.PI) / 180);
     if (c < 0.05) throw Error(`cor reservada "${r.nome}" (${r.cor}) é quase cinza: só dá para vigiar cor viva`);
     const serve = new Map(), eh = v => { let q = serve.get(v); if (q === undefined) { const [l, x, y] = lab(((v >> 10) << 3) + 4, (((v >> 5) & 31) << 3) + 4, ((v & 31) << 3) + 4), m = Math.hypot(x, y); serve.set(v, (q = m >= c * 0.5 && l > 0.2 && (x * a + y * b) / (m * c) >= co)); } return q; };
-    let seguidos = 0, achou = null;
-    for (let i = 0; i < P.n && i / P.fps < r.desde - 0.15; i++) {
+    let seguidos = 0, achou = null, aparece = false;
+    for (let i = 0; i < P.n && !aparece; i++) {
+      const antes = i / P.fps < r.desde - 0.15;
       const q = P.quadro(i);
       let n = 0, sx = 0, sy = 0;
       for (let k = 0; k < q.length; k += 3) if (eh(((q[k] >> 3) << 10) | ((q[k + 1] >> 3) << 5) | (q[k + 2] >> 3))) { n++; const p = k / 3; sx += p % P.w; sy += (p / P.w) | 0; }
       if (n / (P.w * P.h) < (r.parte || 0.0005)) { seguidos = 0; achou = null; continue; }
+      if (!antes) { aparece = true; break; }
       achou = achou || { nome: r.nome, cor: r.cor, desde: r.desde, em: i / P.fps, parte: n / (P.w * P.h), x: Math.round((sx / n / P.w) * 1080), y: Math.round((sy / n / P.h) * 1920) };
       if (++seguidos >= 2) return [achou];
     }
-    return [];
+    return aparece ? [] : [{ nome: r.nome, cor: r.cor, desde: r.desde, ausente: true }];
   });
 }
 

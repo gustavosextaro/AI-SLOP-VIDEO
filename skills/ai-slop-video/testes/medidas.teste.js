@@ -19,5 +19,6 @@ module.exports = {
     const f = filme('cores', DUR, (g, t) => { chao(g, '#2c3a44'); bola(g, 60, 100, '#e2ab80'); bola(g, 60, 300, '#e8952a'); if (t > 3) bola(g, 200 - t, 300, '#d81e2c'); }), R = desde => [{ nome: 'vermelho', cor: '#d81e2c', desde }];
     mede(f, ['cor'], v => { const x = M.coresVazadas(v, R(3)); exige(!x.length, JSON.stringify(x)); const y = M.coresVazadas(v, R(5)); exige(y.length === 1 && Math.abs(y[0].em - 3.1) < 0.4 && Math.abs(y[0].x - 788) < 60, JSON.stringify(y)); });
   },
+  'cor reservada: tom declarado que não existe no vídeo não passa em silêncio': () => mede(filme('outro-tom', 2, (g, t) => { chao(g, '#2c3a44'); bola(g, 60 + t * 9, 300, '#d81e2c'); }), ['cor'], v => { const x = M.coresVazadas(v, [{ nome: 'verde', cor: '#1ea04a', desde: 1 }]); exige(x.length === 1 && x[0].ausente, JSON.stringify(x)); }),
   'cor reservada: cinza é recusado': () => { let e; mede(filme('cinza', 1, g => chao(g, '#333333')), ['cor'], v => { try { M.coresVazadas(v, [{ nome: 'cinza', cor: '#808080', desde: 1 }]); } catch (x) { e = x; } }); exige(e, 'aceitou cinza'); },
 };

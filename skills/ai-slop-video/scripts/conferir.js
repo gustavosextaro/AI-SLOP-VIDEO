@@ -169,7 +169,11 @@ const { normalizar } = require('../motor/util'),
     const semZona = !T.declarou && V.cues.length > 0 && V.temLegenda;
     add('legenda sobre rosto ou objeto', T.cobre.size ? false : semZona ? null : true, T.cobre.size ? `${lst(T.cobre)}. Mude a legenda de lugar (legenda.y aceita função do tempo) ou o enquadramento` : semZona ? 'nenhuma cena declarou onde estão rostos e objetos principais (palco.ocupa): não dá para medir' : V.temLegenda && V.cues.length ? 'nenhuma zona declarada coberta' : 'sem legenda na tela');
     if (semZona) pedeOlho.push(['zonas não declaradas', 'nenhuma cena usou palco.ocupa. A legenda cobre rosto, mão, pé ou objeto principal em algum plano?']);
-    if (V.reservas.length) { const x = coresVazadas(video, V.reservas); add('cor reservada', !x.length, x.length ? x.map(r => `${r.nome} (${r.cor}) aparece em ${r.em.toFixed(1)} s, perto de x ${r.x}, y ${r.y}; só podia a partir de ${r.desde.toFixed(1)} s`).join('; ') : V.reservas.map(r => `${r.nome} só a partir de ${r.desde.toFixed(1)} s`).join('; ')); }
+    if (V.reservas.length) {
+      const x = coresVazadas(video, V.reservas), vazou = x.filter(r => !r.ausente), sumiu = x.filter(r => r.ausente);
+      add('cor reservada', vazou.length ? false : sumiu.length ? null : true, x.length ? [...vazou.map(r => `${r.nome} (${r.cor}) aparece em ${r.em.toFixed(1)} s, perto de x ${r.x}, y ${r.y}; só podia a partir de ${r.desde.toFixed(1)} s`), ...sumiu.map(r => `${r.nome} (${r.cor}) não aparece em momento nenhum: o tom na tela é outro, e esta medida não prova nada. Copie a cor de um quadro pronto`)].join('; ') : V.reservas.map(r => `${r.nome} só a partir de ${r.desde.toFixed(1)} s`).join('; '));
+      if (sumiu.length) pedeOlho.push(['cor reservada não encontrada', `${sumiu.map(r => `${r.nome} (${r.cor})`).join(', ')}: a cor declarada não aparece no vídeo pronto. Qual é o tom de verdade, e ele vaza antes da hora?`]);
+    }
     const f = await V.fontesFaltando(), e = V.erros();
     add('fontes', !f.length, f.length ? `não instaladas: ${f.join(', ')}` : 'todas instaladas');
     add('erros na página', !e.length, e.length ? e.join(' | ').slice(0, 400) : 'nenhum');

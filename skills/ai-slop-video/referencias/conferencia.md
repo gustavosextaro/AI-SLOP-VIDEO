@@ -16,7 +16,7 @@ O passo a passo de crítica e aprovação está em [critica.md](critica.md). Aqu
 | estado da voz | conferida (aviso) ou ouvida; não conferida reprova | veja abaixo |
 | trechos parados | nada parado por 1 s ou mais, nem 2,5 s com só o grão mexendo, nem tela preta | dê vida à câmera, ao personagem ou ao fundo; pausa de propósito se declara (`parada`) |
 | legenda sobre rosto ou objeto | nenhuma zona declarada coberta por 0,4 s ou mais | mude o enquadramento ou `legenda.y`; sem zona declarada, vira pergunta na crítica |
-| cor reservada | a cor de `reservas` não aparece antes da hora | o aviso dá o instante e o lugar |
+| cor reservada | a cor de `reservas` não aparece antes da hora | o aviso dá o instante e o lugar. Copie o tom de um quadro pronto: cor que nunca aparece vira aviso |
 | quadros repetíveis | refeitos fora de ordem, saem iguais | tire valor acumulado; tudo sai de `c.t` |
 | zona segura, sobreposição | nenhum texto fora ou em cima de outro, inclusive os que a cena escreve com `k.texto` | mova `x`/`y`, encurte ou, se for só cenário, use `k.decorativo` |
 | personagem cortado | aviso quando passa mais de 0,75 s pela metade na borda | abra a câmera ou tire-o inteiro do quadro |
