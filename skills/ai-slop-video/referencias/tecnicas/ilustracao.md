@@ -6,7 +6,7 @@ Vetor liso é o visual padrão de máquina. O que dá mão de artista: textura d
 - Regra de três valores: claro, médio, escuro. Desfoque os olhos olhando a folha: se não dá para ler a silhueta, os valores estão perto demais.
 - Granulado só na sombra: `g.globalCompositeOperation = 'multiply'` com pontilhado recortado pela forma.
 - Personagem em 2D: monte por partes com pivô (ombro, cotovelo, quadril), desenhe de trás para a frente, e atrase cabelo, orelha e roupa alguns quadros em relação ao corpo.
-- Variações: hachura de gravura, contorno trêmulo de caderno (2 ou 3 versões da linha trocando a 8 por segundo), risografia (2 tintas em `multiply` com 4 px fora de registro), guache (borda irregular, sem contorno).
+- Variações: contorno trêmulo de caderno (2 ou 3 versões da linha trocando a 8 por segundo), risografia (2 tintas em `multiply` com 4 px fora de registro), guache (borda irregular, sem contorno).
 
 ```js
 // receita: ilustração com granulado e atuação

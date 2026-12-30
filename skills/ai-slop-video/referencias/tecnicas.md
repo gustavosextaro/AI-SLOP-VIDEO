@@ -14,6 +14,7 @@ Cada bloco `// receita:` é a função `cena` de uma cena. Um bloco `// comum`, 
 | [tipografia](tecnicas/tipografia.md) | texto como protagonista, letra com volume |
 | [papel-recortado](tecnicas/papel-recortado.md) | camadas de papel, teatro, colagem |
 | [ilustracao](tecnicas/ilustracao.md) | desenho com textura e atuação |
+| [gravura](tecnicas/gravura.md) | xilogravura, carimbo, cartaz impresso, linha entalhada |
 | [aquarela](tecnicas/aquarela.md) | pigmento, papel, mancha que nasce |
 | [massinha](tecnicas/massinha.md) | stop motion, marca de dedo |
 | [neon](tecnicas/neon.md) | noite, chuva, letreiro, reflexo |
@@ -27,4 +28,4 @@ Cada bloco `// receita:` é a função `cena` de uma cena. Um bloco `// comum`, 
 | [fogo-e-fumaca](tecnicas/fogo-e-fumaca.md) | chama, explosão, fumaça |
 | [espaco](tecnicas/espaco.md) | planeta, estrelas, nave |
 
-**Estilo que não está aqui** (gravura, vitral, fita antiga, bordado, giz, desenho infantil, jogo antigo...): decomponha em material, borda, cor, luz e jeito de mexer. Pergunte o que daria errado feito à mão: tinta fora do lugar, papel torto, linha que treme, 12 quadros por segundo. Imite esses defeitos.
+**Estilo que não está aqui** (vitral, fita antiga, bordado, giz, desenho infantil, jogo antigo...): decomponha em material, borda, cor, luz e jeito de mexer. Pergunte o que daria errado feito à mão: tinta fora do lugar, papel torto, linha que treme, 12 quadros por segundo. Imite esses defeitos.

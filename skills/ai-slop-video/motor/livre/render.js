@@ -6,7 +6,7 @@ const fs = require('fs'),
   { once } = require('events'),
   { createCanvas, loadImage } = require('@napi-rs/canvas'),
   { montarLivre } = require('./livre'),
-  { conferirDirecao } = require('./direcao'),
+  { conferirDirecao, faltas } = require('./direcao'),
   { mixarPronta } = require('../som'),
   { srt } = require('../legendas'),
   { cmd, proximo, opt, has } = require('../../scripts/comum'),
@@ -73,8 +73,18 @@ async function repetivel(V) {
   if (ruins.length) throw Error(`o quadro de ${ruins.join(' s e ')} s muda conforme o que foi desenhado antes. No motor livre tudo sai de c.t: troque valores acumulados (x += ...) por contas com c.t, ou use palco.simular`);
 }
 
+/* "cena" ou "cena:40%" além de segundos, marcos e partes */
+const instante = async (V, s) => {
+  if (!isNaN(s)) return +s;
+  const m = s.match(/^([^:]+?)(?::([\d.]+)%)?$/), c = m && V.cenas.find(c => c.id === m[1]);
+  return c && !V.partes[m[1]] && !V.marcos[m[1]] ? c.a + ((c.b - c.a) * (m[2] === undefined ? 50 : +m[2])) / 100 : V.em(s);
+};
 module.exports = async function render(pasta) {
-  conferirDirecao(pasta);
+  // medir tempos e olhar um quadro são parte do trabalho: aí a direção incompleta só avisa
+  if (has('--info') || has('--quadros')) {
+    const f = faltas(pasta);
+    if (f.length) console.log(`Aviso: a direção de arte ainda está incompleta (${f.join('; ')}). A folha e o render não saem sem ela.`);
+  } else conferirDirecao(pasta);
   const rapido = has('--rapido'), mini = has('--folha');
   const V = await montarLivre(pasta, { escala: rapido || mini ? 0.5 : 1, paginas: 1 }),
     saida = path.join(V.pasta, 'saida'), O = f => path.join(saida, f),
@@ -101,7 +111,7 @@ module.exports = async function render(pasta) {
     }
     if (has('--quadros')) {
       const ts = [];
-      for (const s of opt('--quadros', '1').split(',')) ts.push(isNaN(s) ? await V.em(s.trim()) : +s);
+      for (const s of opt('--quadros', '1').split(',')) ts.push(await instante(V, s.trim()));
       await folha(V, ts, Math.min(ts.length, +opt('--colunas', 3)), +opt('--largura', 540), O('quadros.png'));
       await avisa();
       return proximo('olhe a imagem, corrija cena.js e veja de novo; quando o conjunto estiver forte, renderize:', cmd('video.js', V.pasta));

@@ -269,6 +269,8 @@ const words = esperado.map((text, i) => ({
   end: +Math.max(tempo[i][0] + 0.02, tempo[i][1]).toFixed(3),
 }));
 limparPalavras(words);
+/* a transcrição às vezes espreme uma palavra ao lado de uma pausa: a legenda e o corte cairiam fora da fala */
+const espremidas = words.filter(w => { const l = normalizar(w.text).length; return l > 3 && w.end - w.start < l * 0.022; });
 const graves = div.filter(d => d.grave),
   fala = words.at(-1).end - words[0].start,
   fid = {
@@ -318,6 +320,7 @@ for (const d of div)
   console.log(
     `  ${d.grave ? 'REVISAR' : 'ok     '} ${d.em === null ? '' : d.em.toFixed(2) + ' s '}"${d.esperado}" → "${d.ouvido}" (${d.tipo})`,
   );
+if (espremidas.length) console.log(`  Tempo suspeito, curto demais para a palavra: ${espremidas.slice(0, 12).map(w => `"${w.text}" em ${w.start.toFixed(2)} s`).join(', ')}. Confira legenda e cortes nesses pontos.`);
 if (!div.length) console.log('  Transcrição idêntica ao roteiro.');
 if (graves.length && !fid.aceito) {
   proximo('peça para a pessoa ouvir os pontos marcados REVISAR. Se estiverem certos:', cmd('alinhar.js', path.resolve(av[0]), '--aceitar', 'motivo'));

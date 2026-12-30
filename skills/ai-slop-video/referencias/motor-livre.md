@@ -106,7 +106,7 @@ trilha: a => {
 A música abaixa sozinha quando há voz.
 
 ## Ver enquanto faz
-`video.js PASTA --info` (tempos), `--folha` (visão geral), `--quadros "3.2,queda+0.4" --largura 700` (de perto). Olhe **cada cena de perto antes de escrever a próxima**. Erro de código aparece com o nome da cena.
+`video.js PASTA --info` (tempos), `--folha` (visão geral), `--quadros "3.2,queda+0.4,praca:40%" --largura 700` (de perto; aceita segundo, marco, parte e id de cena). Olhe **cada cena de perto antes de escrever a próxima**. Erro de código aparece com o nome da cena.
 
 ## Se demorar
 O motor mede sua máquina e escolhe quantas páginas abrir. O que pesa, em ordem: `borrao`, vidro com `transmission`, `foco` com `maximo` alto, sombra em muitos objetos, shader com muitos passos. `--rapido` faz rascunho em tamanho menor. Multidão: `sombra: false` no fundo e menos gente longe da câmera. Muitas peças soltas: `T.fundir` ou `T.repetir`.
