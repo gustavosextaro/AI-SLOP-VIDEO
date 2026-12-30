@@ -212,9 +212,9 @@ const { normalizar } = require('../motor/util'),
   );
 
   /* ---- vídeo genérico? ---- */
-  const iguais = livre ? planosIguais(video, V.cenas) : []; // nos modelos prontos o quadro fixo é o formato
+  const iguais = livre ? planosIguais(video, (est.planos || []).length > V.cenas.length ? est.planos.map(p => ({ id: 'plano ' + p.n, a: p.t, b: p.ate })) : V.cenas) : []; // nos modelos prontos o quadro fixo é o formato
   for (const g of iguais) pedeOlho.push(['composição repetida', `${g.cenas.join(', ')} (${g.em.join(', ')} s) usam o mesmo desenho de quadro${g.raios ? ', com jeito de objeto no centro e raios em volta' : ''}. Mude ângulo, distância ou lugar do objeto, ou explique por que a repetição é a ideia`]);
-  const med = medidas(video), avisos = [...avisosDe(med), ...pedeOlho];
+  const med = medidas(video), avisos = [...avisosDe(med, V.projeto.tipo === 'historia'), ...pedeOlho];
   video.fechar();
   add('sinais de vídeo genérico', avisos.length ? null : true, avisos.length ? avisos.map(([k, d]) => `${k}: ${d}`).join('; ') : `detalhe ${med.detalhe}, movimento ${med.movimento}, ${med.composicoes} composições`);
 

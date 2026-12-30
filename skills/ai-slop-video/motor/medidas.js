@@ -85,12 +85,12 @@ function detalhe({ miudo }) {
 }
 /* limites calibrados com vídeos aprovados e com vídeos reprovados por parecerem genéricos. Cada aviso pede uma
    resposta na crítica: ou se corrige, ou se explica por que é de propósito (minimalismo, plano-sequência, silêncio) */
-function avisosDe(m) {
+function avisosDe(m, historia) {
   const a = [];
   if (m.detalhe < 0.32) a.push(['pouco detalhe', `só ${Math.round(m.detalhe * 100)}% do quadro tem desenho miúdo (vídeos ricos passam de 50%). Cenário vazio? Falta textura, camada, objeto?`]);
   if (m.chapado >= 0.5) a.push(['quadro chapado', `${Math.round(m.chapado * 100)}% do quadro é cor lisa na maior parte do tempo. Falta fundo, luz ou profundidade?`]);
-  if (m.movimento < 1) a.push(['pouco movimento', `a imagem quase não muda de um instante ao outro (${m.movimento}; vídeos vivos passam de 2). Câmera parada? Personagem duro?`]);
-  if (m.parada[1] - m.parada[0] > 7) a.push(['mesma composição', `de ${m.parada[0]} a ${m.parada[1]} s o enquadramento é praticamente o mesmo. Falta corte, avanço de câmera ou acontecimento?`]);
+  if (m.movimento < (historia ? 5 : 1)) a.push(['pouco movimento', `a imagem quase não muda de um instante ao outro (${m.movimento}; ${historia ? 'histórias com gente atuando passam de 8' : 'vídeos vivos passam de 2'}). Câmera parada? Personagem duro${historia ? ' ou pequeno demais no quadro? Quem escuta não reage' : ''}?`]);
+  if (m.parada[1] - m.parada[0] > (historia ? 4.5 : 7)) a.push(['mesma composição', `de ${m.parada[0]} a ${m.parada[1]} s o enquadramento é praticamente o mesmo. Falta corte, avanço de câmera ou acontecimento?`]);
   return a;
 }
 

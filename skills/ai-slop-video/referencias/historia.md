@@ -65,6 +65,7 @@ Peça boa repetida vira molde. Em **Peças**, declare elenco, aperto, ameaça e 
 - **Mostre, não ilustre.** A regra acontece no primeiro quadro. A narração diz uma coisa e a imagem soma outra.
 - **Elenco com ficha.** Silhueta, uma cor só de cada um, cabelo ou chapéu, jeito de andar. Uma função cria cada personagem e todas as cenas usam essa função: igual do começo ao fim.
 - **Atuação.** Cada plano tem uma emoção lida sem som: olhar primeiro, depois cabeça, depois corpo. Quem escuta também reage.
+- **Rosto nas três horas que importam:** quando quem protagoniza quer, perde e vira. Uma ideia de câmera forte (tudo de cima, de costas, só pés) segura o mundo, e o rosto quebra essa regra nesses planos; é aí que a quebra vale mais. Sem ele, a pessoa entende a história, mas não sente.
 - **Poucos lugares, muito bem feitos,** vistos de vários ângulos e horas. Detalhe que conta quem mora ali: louça de um só, bota pequena na porta.
 - **Alterne escala.** O lugar do alto, duas pessoas, rosto, objeto. O objeto da pista ganha um detalhe quando parece piada e outro quando salva.
 - **Multidão** nas viradas públicas; vazio para a solidão. **Cor e hora do dia** acompanham o sentimento.

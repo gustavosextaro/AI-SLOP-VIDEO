@@ -14,6 +14,7 @@ Um plano para cada ideia, com corte na palavra. Frase com duas imagens: divida a
 - **Plano:** ${TAMANHOS.join(', ')}. Varie: três iguais seguidos reprovam.
 - **Acontece:** um verbo. O que muda do começo ao fim do plano, e o que a imagem conta que a fala não conta.
 - **Rosto:** ${ROSTOS.join(', ')} ou "-". Close e rosto de criança ou mulher serão abertos em tamanho cheio na crítica.
+  Em história, a emoção de quem protagoniza aparece no rosto em pelo menos 3 planos, um deles close: quando quer, quando perde e quando vira. Reação de quem assiste à cena também conta.
 
 ## Planos
 | # | Fala | Instante | Plano | Acontece | Câmera | Som | Rosto |
@@ -22,15 +23,18 @@ ${L.map((f, i) => `| ${i + 1} | ${f.replace(/\|/g, '/')} | | | | | | |`).join('\
 
 ## Exceção
 <!-- Só se este vídeo pede plano-sequência ou um tamanho só, de propósito: diga por quê. -->
+
+## Sem rosto
+<!-- Só em história cujo mundo não tem rosto (elenco de objetos, sombras). Diga o que faz o papel dele nos três planos (quer, perde, vira) e como a emoção é lida sem som. Câmera que esconde o rosto não é motivo: baixe a câmera nesses planos. -->
 `;
 }
 const ler = pasta => {
   const f = path.join(pasta, ARQ);
   if (!fs.existsSync(f)) return null;
   const o = partes(fs.readFileSync(f, 'utf8'));
-  return { excecao: o['Exceção'] || '', L: tabela(o.Planos).map(l => ({ n: l[0], fala: l[1] || '', instante: (l[2] || '').replace(/`/g, ''), plano: sem((l[3] || '').split(/[\s,(]/)[0]), acontece: l[4] || '', camera: l[5] || '', som: l[6] || '', rosto: sem(l[7] || '') })) };
+  return { excecao: o['Exceção'] || '', semRosto: o['Sem rosto'] || '', L: tabela(o.Planos).map(l => ({ n: l[0], fala: l[1] || '', instante: (l[2] || '').replace(/`/g, ''), plano: sem((l[3] || '').split(/[\s,(]/)[0]), acontece: l[4] || '', camera: l[5] || '', som: l[6] || '', rosto: sem(l[7] || '') })) };
 };
-function faltas(pasta, textos) {
+function faltas(pasta, textos, tipo) {
   const o = ler(pasta), P = [];
   if (!o) return [`falta ${ARQ}`];
   const { L } = o, quais = f => L.filter(f).map(l => l.n).slice(0, 8).join(', '), livre = o.excecao.length >= 40;
@@ -43,6 +47,10 @@ function faltas(pasta, textos) {
   if ((q = quais(l => l.acontece.length < 20))) P.push(`"Acontece" vago ou vazio: ${q}`);
   if ((q = quais(l => l.camera.length < 3))) P.push(`sem câmera: ${q}`);
   if ((q = quais(l => !l.rosto))) P.push(`"Rosto" vazio (use "-" se não há): ${q}`);
+  if (tipo === 'historia' && L.length >= 5 && o.semRosto.length < 80) {
+    const R = L.filter(l => ROSTOS.map(sem).includes(l.rosto));
+    if (R.length < 3 || !R.some(l => l.plano === 'close')) P.push(`a história tem ${R.length} plano(s) com rosto${R.length < 3 ? ', de 3' : ', nenhum em close'}: mostre quem protagoniza quando quer, quando perde e quando vira, ou explique em "Sem rosto" o que faz esse papel`);
+  }
   if (new Set(L.map(l => chave(l.acontece))).size < L.length) P.push('há planos com o mesmo "Acontece"');
   if (!livre && L.length >= 5) {
     if (new Set(L.map(l => l.plano)).size < 3) P.push('só há um ou dois tamanhos de plano: use pelo menos 3');
