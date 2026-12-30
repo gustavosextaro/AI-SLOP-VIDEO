@@ -92,7 +92,7 @@ function faltasAlinhamento(c) {
   if (chave(w.map(x => x.text).join(' ')) !== chave(c.texto)) return ['o áudio foi preparado para outro texto: o roteiro mudou depois'];
   if (c.teste) return [];
   const v = require('./voz').estadoDaVoz(c.pasta);
-  return v.estado === 'nao-conferida' && !v.antigo ? [`voz ${v.texto}`] : [];
+  return v.estado === 'nao-conferida' && !v.antigo ? [v.texto] : [];
 }
 function critica(c) {
   const V = { pasta: c.pasta, projeto: c.p, teste: c.teste }, mp4 = entrega.atual(V), k = json(c.F('saida/conferencia/conferencia.json')) || {};

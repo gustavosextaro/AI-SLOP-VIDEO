@@ -45,7 +45,11 @@ async function emProjeto(nome, modo, preparar, fn) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'formato-')),
     d = path.join(base, 'video');
   try {
-    roda('novo.js')(d, '--formato', nome, '--fala', modo);
+    roda('novo.js')(d, '--formato', nome, '--fala', modo, '--pedido', 'conferência do formato ' + nome);
+    // aqui se prova o modelo, não um vídeo: as etapas de quem cria ficam de fora
+    const pj = path.join(d, 'projeto.json'),
+      { etapas, ...resto } = JSON.parse(fs.readFileSync(pj, 'utf8'));
+    fs.writeFileSync(pj, JSON.stringify(resto, null, 2));
     if (modo === 'narrado') fs.writeFileSync(path.join(d, 'roteiro.txt'), TEXTO);
     preparar(d);
     roda('teste-audio.js')(d);

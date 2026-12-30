@@ -26,7 +26,7 @@ Mecânica é o motivo de alguém continuar vendo. **Ela não diz como o vídeo s
 | [Trailer do que não existe](mecanicas/gancho-de-trailer.md) | Linguagem de cinema aplicada a algo banal | humor, evento, lançamento, segunda-feira |
 
 ## Primeira imagem e primeira frase
-Escreva três ganchos de **tipos** diferentes e fique com o melhor: ação no meio, impossível tratado como normal, pergunta com resposta que parece errada, objeto fora do lugar, consequência antes da causa, promessa com prazo. A imagem mostra o que a frase diz. Não entregue a resposta, a menos que o vídeo seja sobre o porquê.
+Escreva três ganchos de **tipos** diferentes e fique com o melhor: ação no meio, impossível tratado como normal, pergunta com resposta que parece errada, objeto fora do lugar, consequência antes da causa, promessa com prazo, palavra-problema que é riscada na tela, personagem que olha para quem assiste e espera uma escolha, dois quadros iguais empilhados com uma única diferença, objeto comum tão de perto que não se reconhece. A imagem mostra o que a frase diz. Não entregue a resposta, a menos que o vídeo seja sobre o porquê.
 
 ## Variações
 O vídeo tem oito eixos: gancho, ponto de vista, estrutura, tom, câmera, ritmo, final e som.

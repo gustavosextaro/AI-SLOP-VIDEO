@@ -315,7 +315,7 @@ gl_FragColor=vec4(c,1.);}` }));
   };
   K.cabelos = Object.keys(CABELOS);
   K.chapeus = Object.keys(CHAPEUS);
-  /* const lia = T.boneco({ cor: '#d94f30', corpo: 'gota', cabelo: 'cachos' }); no quadro: lia.quadro(c.t, { pose: 'susto', rosto: 'medo' })
+  /* const ela = T.boneco({ cor: '#d94f30', corpo: 'gota', cabelo: 'cachos' }); no quadro: ela.quadro(c.t, { pose: 'susto', rosto: 'medo' })
      altura em unidades · cabeca e pernas são proporções · material(cor, parte) troca o acabamento · extras(b, T) acrescenta peças */
   K.boneco = (o = {}) => {
     o = { altura: 1, corpo: 'feijao', cor: '#c8553d', calca: '#3b3f58', pele: '#e0a878', sapato: '#2b2622', cabelo: 'curto', corCabelo: '#33221c', chapeu: null, corChapeu: '#caa45a', cabeca: 1, largura: 1, pernas: 1, braco: 1, rosto: {}, semente: 1, ...o };

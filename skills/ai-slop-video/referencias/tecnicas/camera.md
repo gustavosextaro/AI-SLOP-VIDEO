@@ -6,6 +6,7 @@ Cada plano faz UMA coisa: apresenta, mostra emoção, mostra objeto, dá escala.
 - **Lente em 9:16:** `lente` é o ângulo vertical. Largura visível = altura visível × 0,56. Abertas (45 a 60) para lugar apertado e exagero; longas (18 a 28) para rosto e produto.
 - **Quase todo plano anda:** avanço de 5% a 12% com começo e fim suaves. Parado só para dar peso.
 - **Movimentos com sentido:** avançar = perceber; recuar = solidão ou revelação; subir = liberdade ou insignificância; de baixo = poder; de cima = destino; na mão = nervoso (`palco.mao`).
+- **Movimentos que carregam o plano inteiro:** ponto de vista de quem vive a cena (mãos entrando pela borda, respiração no enquadramento); mergulho por escalas, sem corte (cidade → janela → xícara → bolha); recuo para fora da moldura, que revela onde a imagem estava; câmera parada com o mundo correndo atrás de uma janela; subida vertical que mostra a altura, a que mais aproveita o 9:16.
 - **Cortes:** corte no meio do movimento; corte por forma (a lua vira prato); corte por luz; varrida (`borrao: 4` e giro rápido). Fade só para passagem de tempo.
 - **Foco que troca:** mude `T.foto.foco.alvo` do primeiro plano para o fundo na hora em que a atenção muda.
 - **Continuidade:** quem olha para a direita continua olhando para a direita no plano seguinte; o objeto fica na mesma mão.

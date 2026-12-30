@@ -13,3 +13,5 @@
 **Troque à vontade:** a grandeza; a âncora; o movimento (afastar, mergulhar, corrida, empilhar).
 
 **Evite:** misturar unidade; salto parecido com o anterior; dado sem fonte.
+
+**Em 9:16, duas situações se comparam empilhadas,** uma em cima da outra, com o mesmo cenário, a mesma câmera e o mesmo relógio. Lado a lado, cada metade vira um corredor estreito.
