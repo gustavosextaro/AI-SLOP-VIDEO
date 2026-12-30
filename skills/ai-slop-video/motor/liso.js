@@ -1143,4 +1143,4 @@ function criar3dLiso(S, { escala = 1, amostras = 2 } = {}) {
     },
   };
 }
-module.exports = { criar3dLiso, G };
+module.exports = { criar3dLiso, G, normaisDe };

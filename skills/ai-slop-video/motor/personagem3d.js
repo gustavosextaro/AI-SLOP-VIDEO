@@ -127,15 +127,17 @@ function boca(D, pai, forma, { centro = [0, 0], largura = 0.13, frente = 3, labi
 }
 
 /* ================= materiais por nome ================= */
+/* grão do material: ruído com a altura e a frequência em cada eixo. É menor que a malha: no motor livre fica de fora (fino), e o material aparece no brilho e na cor */
+const grao = (D, a, x, y, z) => Object.assign((u, v, w) => a * D.ruido(u * x, v * y, w * z), { fino: true });
 const MATERIAIS = D => ({
   pele: { rug: 0.55, pele: 0.9, verniz: 0.12 },
-  pelo: { rug: 0.85, veludo: 1, pele: 0.25, relevo: (x, y, z) => 0.006 * D.ruido(x * 34, y * 22, z * 34) },
+  pelo: { rug: 0.85, veludo: 1, pele: 0.25, relevo: grao(D, 0.006, 34, 22, 34) },
   penas: { rug: 0.8, veludo: 0.8, pele: 0.3 },
-  tecido: { rug: 0.9, veludo: 0.7, relevo: (x, y, z) => 0.02 * D.ruido(x * 9, y * 6, z * 9) },
+  tecido: { rug: 0.9, veludo: 0.7, relevo: grao(D, 0.02, 9, 6, 9) },
   molhado: { rug: 0.42, verniz: 0.8, pele: 0.5 },
   plastico: { rug: 0.35, verniz: 0.5 },
-  casca: { rug: 0.5, verniz: 0.35, relevo: (x, y, z) => 0.004 * D.ruido(x * 14, y * 14, z * 14) },
-  massa: { rug: 0.9, pele: 0.5, relevo: (x, y, z) => 0.012 * D.ruido(x * 16, y * 16, z * 16) },
+  casca: { rug: 0.5, verniz: 0.35, relevo: grao(D, 0.004, 14, 14, 14) },
+  massa: { rug: 0.9, pele: 0.5, relevo: grao(D, 0.012, 16, 16, 16) },
   metal: { rug: 0.25, metal: 1 },
   asa: { rug: 0.2, alfa: 0.45, verniz: 0.6, duplo: true, semSombra: true },
   fosco: { rug: 0.95 },
@@ -422,7 +424,9 @@ function criarPersonagem3d(D, ficha) {
     },
     /* atua(c, [[quando, gesto, cara, muda], ...], onde): a cena inteira do personagem. onde é um objeto ou uma função de t */
     atua(c, L, onde = {}) {
-      const pos = t => { const o = { x: 0, y: 0, z: 0, esc: 1, ...(typeof onde === 'function' ? onde(t) : onde) }; return { ...o, olho: o.y + yOlho * o.esc, cima: 1 }; },
+      const pos = t => { const o = { x: 0, y: 0, z: 0, esc: 1, ...(typeof onde === 'function' ? onde(t) : onde) }; // quem está virado vê o alvo pelo lado dele: é isso que escolhe a mão e a direção do olhar
+          const v = o.vira || 0, local = q => [o.x + (q[0] - o.x) * Math.cos(v) - ((q[2] || 0) - o.z) * Math.sin(v), q[1]];
+          return { ...o, olho: o.y + yOlho * o.esc, cima: 1, local }; },
         pose = roteiro(c, L, pos, ficha.semente || 0), t = c.t, h = 0.09, P = pose(t), Q = pose(t - h), a = pos(t), b = pos(t - h),
         A = { giro: P.inclina - Q.inclina + (P.cabeca[2] - Q.cabeca[2]) * 0.7, vx: (a.x - b.x) / h, vy: (a.y - b.y) / h + ((P.pula - Q.pula) * altura * 0.16) / h };
       return H.desenhar({ ...P, fala: a.fala === undefined ? c.fala : a.fala, anda: a.anda || P.anda }, a, t, A);

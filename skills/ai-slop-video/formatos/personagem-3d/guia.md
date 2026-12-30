@@ -8,7 +8,7 @@ Curiosidade, humor, bichos, mascote, listas absurdas, "você sabia" sem dizer "v
 Evite em dado com muitos números (`infografico-animado`), em mecanismo por dentro (`pixel-explicativo`) e em tema de luto, doença ou crime: careta em assunto sério afasta. Quer desenho em vez de 3D? `personagem-2d`. Cara de videogame antigo? `low-poly-retro`.
 
 ## Estrutura
-Sugestão: 20 a 45 s. Funciona melhor com 3 a 5 blocos curtos de forma igual do que com um texto corrido.
+Funciona melhor com 3 a 5 blocos curtos de forma igual do que com um texto corrido.
 
 | Bloco | Exemplo de tempo | O que acontece |
 |---|---|---|

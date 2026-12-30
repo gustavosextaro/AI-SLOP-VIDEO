@@ -2,10 +2,10 @@
 
 Qualquer um: bicho, comida, objeto, criatura, robô, gente. Não existe personagem padrão nem elenco pronto. A pessoa descreve, você escreve uma **ficha** e o motor dá volume, junta, rosto, gestos e peso. A mesma lista de gestos vale para uma abelha, um tomate sem braço e um polvo.
 
-**Ordem:** perguntas → decisões → ficha → folha → sim da pessoa → cena.
+**Ordem:** decisões → ficha → folha → sim da pessoa → cena.
 
 ## 1. Decidir antes de desenhar
-As perguntas estão em [pedido.md](pedido.md). Com as respostas, escreva cinco linhas no alto da ficha:
+O que a pessoa não disse, decida você e conte na hora de mostrar a folha. Escreva cinco linhas no alto da ficha:
 
 1. **Quem é, em uma frase com contradição.** "Abelha apressada que nunca chega na hora" dá atuação; "abelha feliz" não dá.
 2. **Forma principal.** Redondo parece gentil; quadrado, teimoso e firme; triangular, rápido ou perigoso. Uma manda, outra contrasta.
@@ -187,5 +187,29 @@ Corrija até passar. **Mostre a folha à pessoa e espere o sim antes de fazer a 
 ## 7. Guardar e reusar
 `personagem.js PASTA/personagem.js --guardar mel` põe a ficha na coleção da pessoa, fora da skill. O nome só leva letras minúsculas sem acento, números e hífen: `maria-mel`. `personagem.js --lista` mostra os guardados; `personagem.js --usar mel PASTA` copia um para outro vídeo.
 
-## Em outros formatos
+## No motor livre
+A mesma ficha serve em qualquer vídeo, com qualquer estilo em volta. Grave-a em `PASTA/personagem.js` e, na cena:
+
+```js sem-teste
+async function rua(raiz, palco) {                       // 2D: ficha com tipo '2d'
+  const g = palco.tela(raiz), H = await palco.personagem(g, 'personagem.js');
+  return c => { g.limpar(); H.atua(c, [['rua', 'tchau', 'feliz'], ['susto-0.1', 'para-tras', 'espanto']], { x: 540, y: 1240 }); };
+}
+async function praia(raiz, palco) {                     // 3D: ficha com tipo '3d'
+  const T = await palco.tres(raiz, { lente: 27, fundo: '#f2d9a0' }), H = await palco.personagem(T, 'personagem.js');
+  T.estudio({ luzes: [{ pos: [-3, 4, 4], tam: [3, 3], forca: 6 }] });
+  T.luz({ pos: [-3, 5, 4], forca: 2.4 });
+  return c => { T.olhar([0, 1.2, 6], [0, 0.8, 0]); H.atua(c, [['praia', 'fala', 'sorriso']], { x: 0, y: 0 }); T.render(c); };
+}
+```
+- `H.atua`, gestos, caras e `alvo` são os mesmos. No 3D, `alvo` é em metros: `[x, y, z]`.
+- A boca acompanha a voz ou a frase da tela sozinha. Com dois personagens em cena, cale quem só escuta: `fala: null` em `onde`.
+- O rosto entra nas zonas que a legenda não pode cobrir: não precisa de `palco.ocupa`. Quem marca a zona é `H.atua`; no 3D, chame `T.olhar` antes dele, porque a zona é medida pela câmera do quadro. Personagem de uma peça só (pão de queijo, monstro redondo) ganha um quadrado em volta do rosto, com 40% da altura dele.
+- Para tirar o personagem 3D de um trecho, `H.mostrar(false)`; ele volta no próximo `H.atua`. No 2D, basta não chamar `H.atua`.
+- No 3D, `H.grupo` é o grupo do Three.js: serve para `T.foto.foco.alvo` e para prender o personagem em outro objeto.
+- A ficha roda dentro da página: escreva tudo no próprio arquivo, sem `require`.
+- **Limites do motor livre:** o grão fino de `pelo`, `tecido`, `casca` e `massa` só sai nos modelos prontos; aqui o material aparece na cor e no brilho. E `balbucio` (sílaba inventada no som) também é só dos modelos prontos: aqui a boca mexe em silêncio.
+- Gente com roupa, cabelo e dezenas de poses de corpo inteiro: `T.boneco` e [ilustração em chapas](tecnicas/ilustracao-em-chapas.md) já fazem melhor. Use a ficha para bicho, objeto, comida, criatura e mascote.
+
+## Nos modelos prontos
 `personagem-2d` e `personagem-3d` já trazem tudo no kit. Num formato 2D qualquer, `motor.criarPersonagem2d(k.S, ficha)`; num que use o 3D liso, `motor.criarPersonagem3d(D, ficha)`. Pixel e low-poly têm bonecos próprios.
