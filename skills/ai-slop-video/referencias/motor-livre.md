@@ -37,7 +37,7 @@ Instante: segundos, `'inicio'`, `'fim'`, nome de parte ou marco, com `+0.5` ou `
 | `c.ate(a, b, curva)` `c.entre(a, b, f)` | 0→1 de a até b · 1 só entre a e b |
 | `c.batida(r, q)` `c.desde(r)` | 1 que some depois de `r` (susto, tremor) · segundos desde `r` |
 | `c.kf([[t, v], ...])` | quadros-chave, com números ou listas |
-| `c.falando` | há voz neste instante (boca) |
+| `c.falando` `c.fala` | há voz neste instante · forma da boca, `{ abre, largo, forca }` (`forca`: 0 em silêncio, 1 no meio da sílaba), com voz ou só com a frase na tela |
 
 **`r` é tempo do vídeo, não da cena.** Dentro da cena use `c.tl` ou os nomes de partes.
 
@@ -85,6 +85,7 @@ return c => { T.olhar([x, y, z], [alvo], giro); T.render(c); };
 | `T.repetir(geo, mat, [{ x, y, z, giro, tam, cor }])` | milhares de cópias de uma vez |
 | `T.nuvem({ tam, semente, cor })` | nuvem volumosa |
 | `T.boneco({...})` · `T.multidao({...})` | personagem articulado; centenas de pessoas. Veja [personagens](tecnicas/personagens.md) e [multidão](tecnicas/multidao-e-escala.md) |
+| `await palco.personagem(T, 'personagem.js')` | qualquer personagem, de uma ficha: bicho, objeto, comida, criatura. Em 2D, passe a tela no lugar de `T`. Veja [personagem](personagem.md) |
 | `palco.texto3d('OI', { fonte, tam, fundo })` | letra com volume. Veja [tipografia](tecnicas/tipografia.md) |
 
 Também há `cannon-es` para física de verdade: `await import('cannon-es')`, dentro de `palco.simular`. Exemplo em [dados](tecnicas/dados.md).

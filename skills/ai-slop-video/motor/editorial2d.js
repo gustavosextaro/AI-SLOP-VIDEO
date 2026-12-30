@@ -1,7 +1,7 @@
 /* Camada editorial pronta para formatos em tela 2D: título, rótulo, aviso, legenda e capa.
    Já respeita a zona segura e avisa a conferência. O formato troca cores, fontes e estilo, ou substitui só a peça
    que quiser: return { ...motor.editorial2d(S, { ... }), titulo: minhaFuncao }.
-   Opções: cor {tinta, papel, forte, apoio}, fonte {titulo, texto},
+   Opções: cor {tinta, papel, forte, apoio, sub (texto do subtítulo; padrão branco)}, fonte {titulo, texto},
            titulo 'placa' | 'limpo', legenda 'placa' | 'contorno' | 'nenhuma', tam {titulo, legenda, rotulo},
            avisoY: altura do aviso, num lugar que o formato deixa livre (padrão: logo abaixo do título) */
 module.exports = (motor, S, op = {}) => {
@@ -40,7 +40,7 @@ module.exports = (motor, S, op = {}) => {
           ws = S.medir(o.sub, s, fonte.texto) / 2 + 24;
         m = Math.max(m, ws);
         S.ret(-ws, 70, ws * 2, 62, { r: 31, cor: cor.forte });
-        S.texto(o.sub, 0, 101 + s * 0.35, { tam: s, fonte: fonte.texto, al: 'c', cor: '#ffffff' });
+        S.texto(o.sub, 0, 101 + s * 0.35, { tam: s, fonte: fonte.texto, al: 'c', cor: cor.sub || '#ffffff' });
       }
     });
     if (t > o.a + 0.3 && !sai) nota('título', CX - m, y0, CX + m, y0 + (o.sub ? 132 : 120), o.texto);

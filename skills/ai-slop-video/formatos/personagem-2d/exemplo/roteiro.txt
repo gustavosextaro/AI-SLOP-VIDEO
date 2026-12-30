@@ -1,0 +1,7 @@
+espaco: Abram espaço! Eu estou com pressa!
+festa: Festa? Que festa? Eu estou trabalhando!
+flor: Achei flor! Agora, guarda o rumo do Sol.
+rumo: Aqui no escuro, para cima é o Sol.
+tempo: Rebolei pouco, é perto. Rebolei muito, é longe!
+antenas: Antenas em mim, gente! Sintam o endereço!
+denovo: Entenderam? Não? Danço de novo!

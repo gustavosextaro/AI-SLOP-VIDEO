@@ -1,5 +1,13 @@
 # Novidades
 
+## 2.1.0
+
+- **Personagem próprio:** descreva um bicho, objeto, comida, criatura ou pessoa, ou mande uma imagem de referência. A IA desenha em 2D ou 3D, mostra uma folha com poses e caras e espera o seu sim. Dá para guardar e usar em qualquer vídeo, ou pedir só o personagem.
+- **Dois exemplos novos, Personagem 2D e Personagem 3D:** o personagem explica, aponta, faz careta e reage, com voz ou só com a frase na tela.
+- **Boca no tempo da fala:** o rosto acompanha cada sílaba, com voz ou só com a frase na tela. Vale para o personagem novo e para os bonecos e ilustrações que já existiam.
+- **Tempo de leitura:** nos modelos prontos, a conferência avisa quando um título, rótulo ou aviso some antes de dar tempo de ler.
+- **Para quem mantém a skill:** `validar-formato.js` gasta bem menos memória, e `--todos` não diz mais "Tudo certo" quando o sistema interrompe um dos testes.
+
 ## 2.0.0
 
 **Agora dá para criar qualquer vídeo, em qualquer estilo.**

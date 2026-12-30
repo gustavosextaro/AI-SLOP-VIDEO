@@ -8,9 +8,10 @@ const fs = require('fs'),
   { av, ajuda, sh, morre, falhou, exigeDependencias, cmd, proximo } = require('./comum');
 if (!av[0]) ajuda(__filename);
 exigeDependencias();
+process.env.VIDEO_RAPIDO = '1'; // daqui saem as caixas de texto e de personagem e a prova de que o quadro se repete: metade da resolução basta no 3D liso
 const { normalizar } = require('../motor/util'),
   { montar } = require('../motor/nucleo'),
-  { varrer } = require('../motor/textos'),
+  { varrer, corridos, leitura } = require('../motor/textos'),
   { varrerLivre } = require('../motor/livre/varredura'),
   { repetir, repetirFormato } = require('../motor/livre/repeticao'),
   voz = require('../motor/voz'),
@@ -166,6 +167,16 @@ const { normalizar } = require('../motor/util'),
     T.fora.size ? lst(T.fora) : 'todos os textos dentro da zona, inclusive os escritos pela cena',
   );
   add('textos sobrepostos', !T.sobre.size, T.sobre.size ? lst(T.sobre) : 'nenhum');
+  if (!livre) {
+    const cr = corridos(V);
+    add(
+      'tempo de leitura',
+      cr.length ? null : true,
+      cr.length
+        ? cr.map(x => `${x.tipo} "${x.texto}" em ${x.t.toFixed(1)} s fica ${x.dura.toFixed(1)} s, precisa de ${leitura(x.texto).toFixed(1)}`).join('; ')
+        : 'todo título, rótulo e aviso fica na tela o bastante para ser lido',
+    );
+  }
   if (livre && V.cues.length) {
     const g = V.padroes.legenda, m = await require('../motor/livre/legivel').legendas(V, g);
     // projeto de antes das etapas só recebe o aviso

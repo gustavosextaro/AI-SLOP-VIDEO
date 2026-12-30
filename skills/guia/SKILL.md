@@ -1,6 +1,6 @@
 ---
 name: guia
-description: Mostra o guia de uso da skill de vídeos ai-slop-video - primeiros passos, o que dá para pedir, exemplos, conectar a voz, atualizar e resolver problemas. Use quando perguntarem como usar, por onde começar, quais estilos existem ou o que dá para fazer com a skill de vídeos.
+description: Mostra o guia de uso da skill de vídeos ai-slop-video - primeiros passos, o que dá para pedir, exemplos, criar um personagem, conectar a voz, atualizar e resolver problemas. Use quando perguntarem como usar, por onde começar, quais estilos existem ou o que dá para fazer com a skill de vídeos.
 ---
 
 # Guia de uso

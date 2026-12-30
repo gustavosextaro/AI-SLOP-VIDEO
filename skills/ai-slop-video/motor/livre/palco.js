@@ -14,17 +14,37 @@ performance.now = () => agora * 1000;
 Date.now = () => 1.7e12 + agora * 1000;
 
 /* os módulos do motor antigo servem aqui também: mesma régua de tempo e mesmas legendas */
-const guardados = {};
+/* no navegador, a tela de desenho já existe. Só falta ao caminho dizer a caixa em que cabe, que a tela do Node sabe: aqui quem mede é o SVG */
+let regua;
+class Caminho extends Path2D {
+  constructor(d) {
+    super(d);
+    this.d = d;
+  }
+  computeTightBounds() {
+    if (this.caixa || typeof this.d !== 'string') return this.caixa || [0, 0, 0, 0];
+    if (!regua) {
+      const s = document.body.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
+      s.setAttribute('style', 'position:absolute;width:0;height:0;visibility:hidden');
+      regua = s.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+    }
+    regua.setAttribute('d', this.d);
+    const b = regua.getBBox();
+    return (this.caixa = [b.x, b.y, b.x + b.width, b.y + b.height]);
+  }
+}
+const guardados = {},
+  TELA = { createCanvas: (w, h) => new OffscreenCanvas(w, h), Path2D: Caminho };
 async function comum(nome) {
   if (guardados[nome]) return guardados[nome];
   const src = await (await fetch(`/motor/${nome}.js`)).text(),
     deps = {};
   for (const [, d] of src.matchAll(/require\('\.\/(\w+)'\)/g)) deps[`./${d}`] = await comum(d);
   const m = { exports: {} };
-  new Function('module', 'exports', 'require', src)(m, m.exports, n => deps[n]);
+  new Function('module', 'exports', 'require', src)(m, m.exports, n => deps[n] || (n === '@napi-rs/canvas' ? TELA : undefined));
   return (guardados[nome] = m.exports);
 }
-const [util, { criarTempo, limparPalavras, separar }, { legendar }, dados] = await Promise.all([comum('util'), comum('tempo'), comum('legendas'), fetch('/dados.json').then(r => r.json())]);
+const [util, { criarTempo, limparPalavras, separar }, { legendar }, { silabas, boca }, dados] = await Promise.all([comum('util'), comum('tempo'), comum('legendas'), comum('boca'), fetch('/dados.json').then(r => r.json())]);
 SEM = (((dados.projeto.padroes || {}).semente || 1) - 1) * 7919;
 semente += SEM;
 const { clamp, lerp, ease, lin, ramp, win, back, kf } = util,
@@ -180,12 +200,13 @@ const preguica = (nome, arq) => {
 };
 preguica('tres', './tres.js');
 preguica('shader', './tres.js');
+preguica('personagem', './personagem.js'); // qualquer personagem, em 2D ou 3D, a partir de uma ficha
 preguica('texto3d', './tres.js');
 preguica('chapas', './chapas.js'); // ilustração 2D em chapas, com acabamento trocável
 preguica('amostras', './amostras.js'); // trilha escrita em amostras: await palco.amostras(a)
 Object.assign(palco, await import('./ruido.js'));
 const { ocupa, ocupa3d, zonas, limparZonas, anota, desenho } = await import('./zonas.js');
-Object.assign(palco, { ocupa, ocupa3d, anota });
+Object.assign(palco, { ocupa, ocupa3d, anota, comum });
 
 /* ---- monta o vídeo ---- */
 let V;
@@ -198,6 +219,7 @@ async function montar() {
   if (!def || !Array.isArray(def.cenas) || !def.cenas.length) throw Error('cena.js não devolveu "cenas"');
   if (def.estilo) el(document.head, 'style').textContent = def.estilo;
   let words = narrado ? limparPalavras(dados.al) : [];
+  let SIL = silabas(words);
   const tempo = criarTempo(words, def.marcos, { cauda: def.cauda || 1.2, roteiro: narrado ? def.tempo && { partes: def.tempo.partes } : { partes: { video: 1 }, ...def.tempo } }),
     { D, em } = tempo,
     vozes = narrado ? [{ arquivo: 'voz.wav', t: 0 }] : [];
@@ -265,6 +287,7 @@ async function montar() {
     });
     words = L.flatMap(f => f.ws);
     tempo.marcar(def.marcos, words);
+    SIL = silabas(words); // também sem voz: a boca acompanha a frase que está na tela
     if (dados.modo === 'sem-fala') words = [];
   }
 
@@ -285,6 +308,7 @@ async function montar() {
     desde: r => t - em(r),
     kf: k => kf(t, k.map(q => [em(q[0]), ...q.slice(1)])),
     falando: words.some(w => t >= w.start - 0.02 && t < w.end + 0.03),
+    fala: boca(SIL, t), // forma da boca: { abre, largo, forca }
   });
   const ids = new Set(),
     monta = async (x, i, z) => {

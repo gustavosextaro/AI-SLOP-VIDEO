@@ -371,7 +371,7 @@ gl_FragColor=vec4(c,1.);}` }));
     let chave = '';
     const b = {
       grupo, partes, materiais: M, medidas: { rc, hp, hc, rt },
-      /* u: mistura de pose → para, e de rosto → rostoPara. anda: passos por segundo × t (fase). fala: 0..1 abre a boca */
+      /* u: mistura de pose → para, e de rosto → rostoPara. anda: passos por segundo × t (fase). fala: 0..1 abre a boca; c.fala segue cada sílaba */
       quadro(t, { pose = 'neutro', para, u = 0, rosto = 'neutro', rostoPara, uRosto = u, olhar = [0, 0], anda, corre = 0, fala = 0, vivo = 1, pisca = true } = {}) {
         const p = misturaPose(pose, para, u), S = o.semente * 1.7, resp = Math.sin(t * 2.1 + S) * vivo;
         let { bE, bD, pE, pD, tronco: tr, cabeca: cb, y } = p;
@@ -394,7 +394,10 @@ gl_FragColor=vec4(c,1.);}` }));
         tronco.scale.set(1 + resp * 0.006, 1 + resp * 0.012, 1 + resp * 0.012);
         cabeca.rotation.set(cb[0] * G + Math.sin(t * 1.3 + S) * 0.018 * vivo, cb[2] * G + Math.sin(t * 0.83 + S * 2) * 0.03 * vivo, cb[1] * G);
         const e = { ...misturaRosto(rosto, rostoPara, uRosto) };
-        if (fala) e.fala = Math.max(e.fala * 0.5, fala * (0.35 + 0.65 * Math.abs(Math.sin(t * 17 + Math.sin(t * 7.3) * 2))));
+        if (fala && fala.abre !== undefined) {
+          e.fala = Math.max(e.fala * (1 - 0.6 * (fala.forca ?? 1)), fala.abre);
+          e.larga *= 1 + 0.35 * fala.largo * fala.abre;
+        } else if (fala) e.fala = Math.max(e.fala * 0.5, fala * (0.35 + 0.65 * Math.abs(Math.sin(t * 17 + Math.sin(t * 7.3) * 2))));
         if (pisca && e.abre > 0.3) { const ciclo = 2.6 + (o.semente % 1.7), f = (t + S) % ciclo; if (f < 0.13) e.abre *= Math.abs(f - 0.065) / 0.065; }
         const k = JSON.stringify([e, olhar], (_, v) => (typeof v === 'number' ? Math.round(v * 50) / 50 : v));
         if (k !== chave) { chave = k; pintaRosto(g, tela.width, e, o.rosto, olhar); tex.needsUpdate = true; }

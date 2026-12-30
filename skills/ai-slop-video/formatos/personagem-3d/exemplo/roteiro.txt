@@ -1,0 +1,4 @@
+tres: Eu tenho três corações.
+azul: E o meu sangue é azul!
+para: Quando eu nado, um coração para.
+anda: Por isso eu prefiro andar.

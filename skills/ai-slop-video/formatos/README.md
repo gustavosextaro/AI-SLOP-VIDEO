@@ -1,6 +1,6 @@
 # Modelos de vídeo
 
-São 10 **exemplos** do que a skill faz. Você não precisa escolher um: qualquer ideia, em qualquer estilo, vale. Se gostar de um destes, abra a pasta de cada um para ver a foto, para que serve e como pedir. No pedido, use o nome da primeira coluna.
+São 12 **exemplos** do que a skill faz. Você não precisa escolher um: qualquer ideia, em qualquer estilo, vale. Se gostar de um destes, abra a pasta de cada um para ver a foto, para que serve e como pedir. No pedido, use o nome da primeira coluna.
 
 <!-- formatos -->
 | Modelo | Para que serve | Precisa de voz? | Modos |
@@ -12,6 +12,8 @@ São 10 **exemplos** do que a skill faz. Você não precisa escolher um: qualque
 | [Infográfico animado](infografico-animado/README.md) | ciência, finanças, consumo, produto, processos, dados e curiosidades com números | Sim | narrado, pouca fala, sem fala |
 | [Low-poly retrô](low-poly-retro/README.md) | curiosidades, humor leve, histórias curtas, séries com personagem fixo, explicações para todas as idades | Sim | narrado |
 | [Mapa que muda](mapa-que-muda/README.md) | história, geografia, clima, migração, rotas, expansão de empresas, qualquer tema que mude no tempo e no espaço | Sim | narrado, sem fala |
+| [Personagem 2D](personagem-2d/README.md) | por que e como as coisas acontecem, comida, natureza, corpo, dia a dia, mascote de marca, série com personagem próprio | Sim | narrado, pouca fala, sem fala |
+| [Personagem 3D](personagem-3d/README.md) | humor, curiosidades, bichos, mascote de marca, listas absurdas, série com personagem próprio | Sim | narrado, pouca fala, sem fala |
 | [Pixel explicativo](pixel-explicativo/README.md) | ciência, corpo humano, natureza, máquinas, comida, processos invisíveis | Sim | narrado, sem fala |
 | [Ranking em faixas](ranking-em-faixas/README.md) | ferramentas, hábitos, comidas, profissões, erros comuns, produtos e qualquer lista que dê discussão | Sim | narrado, pouca fala |
 | [Teste de zero a cem](teste-zero-a-cem/README.md) | física, materiais, comida, textura, qualidade, qualquer "quanto mais X" | Não | sem fala, pouca fala |

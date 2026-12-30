@@ -31,6 +31,14 @@ if (has('--lista')) {
 }
 exigeDependencias();
 process.env.VIDEO_RAPIDO = '1'; // 3D liso com metade da resolução: basta para validar
+/* as telas ocupam memória que o Node não enxerga: sem pedir a limpeza, um vídeo montado atrás do outro passa de 10 GB */
+require('v8').setFlagsFromString('--expose-gc');
+const gc = require('vm').runInNewContext('gc'),
+  limpar = async () => {
+    gc();
+    await new Promise(setImmediate); // as telas só são soltas depois que o Node respira
+    gc();
+  };
 
 const SECOES = ['Quando usar', 'Estrutura', 'Ritmo', 'Visual', 'Áudio', 'Erros que descaracterizam', 'Peças do kit'],
   TEXTO =
@@ -56,6 +64,7 @@ async function emProjeto(nome, modo, preparar, fn) {
     return await fn(d);
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
+    await limpar();
   }
 }
 const marca = b => crypto.createHash('md5').update(b).digest('hex');
@@ -74,12 +83,14 @@ async function assistir(d, exigente) {
     ida = [];
   for (const t of T) ida.push(await foto(V, t));
   // de trás para a frente, e com a simulação calculada outra vez
-  const W = await montar(d, { semCache: true });
+  let W = await montar(d, { semCache: true });
   for (let i = T.length - 1; i >= 0; i--)
     if ((await foto(W, T[i])) !== ida[i])
       er.push(
         `a imagem de ${T[i].toFixed(1)} s muda conforme a ordem dos quadros (Math.random, Date ou estado guardado entre quadros?)`,
       );
+  W = null;
+  await limpar();
   const r = await varrer(V, exigente ? 0.2 : 0.4);
   for (const [k, t] of r.fora) er.push(`texto fora da zona segura: ${k} em ${t.toFixed(1)} s`);
   for (const [k, t] of r.sobre) er.push(`textos sobrepostos: ${k} em ${t.toFixed(1)} s`);
@@ -107,7 +118,7 @@ async function bancada(d) {
     /* objetos criados no bloco "preparo" */
     objetos: async preparo =>
       executa(
-        `${preparo}\nconst q = {};\n${['D', 'no', 'M', 'bicho'].map(n => `if (typeof ${n} !== 'undefined') q.${n} = ${n};`).join('\n')}\nreturn q;`,
+        `${preparo}\nconst q = {};\n${['C', 'D', 'no', 'M', 'bicho', 'H'].map(n => `if (typeof ${n} !== 'undefined') q.${n} = ${n};`).join('\n')}\nreturn q;`,
       ),
     rodar: async cod => {
       V.sup.comeca();
@@ -164,6 +175,7 @@ async function conferirKit(f, d) {
       x => !(x in base) || (typeof o.D[x] === 'function' && String(o.D[x]) !== String(base[x])),
     );
     if (o.bicho) cobrar.bicho = funcoes(o.bicho);
+    if (o.H) cobrar.H = funcoes(o.H);
   }
   const er = await conferir(R, donos, cobrar, B.rodar);
   console.log(`${f.nome}/kit.md: ${R.itens.length} peças conferidas`);
@@ -245,8 +257,9 @@ async function conferirFormato(nome) {
           let s = '';
           p.stdout.on('data', x => (s += x));
           p.stderr.on('data', x => (s += x));
-          p.on('close', c => {
-            if (c) ruim++;
+          p.on('close', (c, sinal) => {
+            if (sinal) s += `\nERRO: interrompido pelo sistema (${sinal}), provavelmente por falta de memória. Rode sozinho: validar-formato.js ${n}`;
+            if (c || sinal) ruim++;
             console.log(`== ${n}\n${s.trim()}`);
             ok();
           });

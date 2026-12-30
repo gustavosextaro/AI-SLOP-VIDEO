@@ -22,7 +22,7 @@ async (raiz, palco) => {
       [360, 1350, () => C.arvore({ tipo: 'seca', sem: 3 }), 90],
       [250, 960, () => C.objeto('bicicleta'), 80],
       [40, 1250, () => F.figurante('varre', 31, 0, 0, c.t), 60],
-      [-130, 760, () => F.vive(dona, 0, 0, [[0, 'bronca'], [1.6, 'bracosCruzados']], c.tl, { fala: c.falando && F.falar(c.t) }), 80],
+      [-130, 760, () => F.vive(dona, 0, 0, [[0, 'bronca'], [1.6, 'bracosCruzados']], c.tl, { fala: F.falar(c) }), 80],
       [170, 760, () => F.vive(moco, 0, 0, [[0, 'espera'], [0.7, 'vergonha', { lado: -1 }]], c.tl), 80],
     ]);
     C.frente('folhas', { lado: 1 });                                          // o que passa rente à câmera

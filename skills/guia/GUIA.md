@@ -48,7 +48,17 @@ Pedidos prontos:
 
 **Quer versões diferentes?** Peça *"faça três variações deste vídeo"*, *"quero testar dois começos"* ou *"transforme isto numa série"*.
 
-## Dez exemplos prontos
+## Um personagem seu
+
+> Crie um mascote para os meus vídeos: um cacto tímido que quer abraço, em 3D.
+
+1. **Descreva:** quem é, que jeito tem, desenho ou 3D. O que você não disser, a IA decide.
+2. **Folha:** você recebe uma imagem com poses, caras e silhueta. Peça mudanças à vontade.
+3. **Guardar:** depois do seu sim, ele fica guardado. Peça *"crie um vídeo sobre fogos com o meu cacto"*.
+
+Mandou uma imagem? Diga quem desenhou ou quem aparece nela. Personagem de outra marca não dá para usar: a IA cria um original com a mesma energia.
+
+## Doze exemplos prontos
 
 Mostram o que dá para fazer. Você não precisa escolher um deles; se gostar de algum, peça pelo nome.
 
@@ -58,6 +68,7 @@ Mostram o que dá para fazer. Você não precisa escolher um deles; se gostar de
 <tr><td align="center"><img src="../../imagens/mapa-que-muda.webp" width="240" alt="Exemplo animado do modelo Mapa que muda"><br>Mapa que muda</td><td align="center"><img src="../../imagens/dias-no-corpo.webp" width="240" alt="Exemplo animado do modelo Dias no corpo"><br>Dias no corpo</td></tr>
 <tr><td align="center"><img src="../../imagens/bolinhas-com-contador.webp" width="240" alt="Exemplo animado do modelo Bolinhas com contador"><br>Bolinhas com contador</td><td align="center"><img src="../../imagens/boneco-em-metafora.webp" width="240" alt="Exemplo animado do modelo Boneco em metáfora"><br>Boneco em metáfora</td></tr>
 <tr><td align="center"><img src="../../imagens/comparacao-de-escala.webp" width="240" alt="Exemplo animado do modelo Comparação de escala"><br>Comparação de escala</td><td align="center"><img src="../../imagens/teste-zero-a-cem.webp" width="240" alt="Exemplo animado do modelo Teste de zero a cem"><br>Teste de zero a cem</td></tr>
+<tr><td align="center"><img src="../../imagens/personagem-2d.webp" width="240" alt="Exemplo animado do modelo Personagem 2D"><br>Personagem 2D</td><td align="center"><img src="../../imagens/personagem-3d.webp" width="240" alt="Exemplo animado do modelo Personagem 3D"><br>Personagem 3D</td></tr>
 </table>
 
 | Modelo | Bom para | Precisa de voz? |
@@ -72,6 +83,8 @@ Mostram o que dá para fazer. Você não precisa escolher um deles; se gostar de
 | [Boneco em metáfora](../ai-slop-video/formatos/boneco-em-metafora/README.md) | Contar uma ideia sobre hábito, trabalho ou dinheiro só com o corpo de um boneco. | Não. Se quiser, aceita uma ou duas frases. |
 | [Comparação de escala](../ai-slop-video/formatos/comparacao-de-escala/README.md) | Comparar tamanhos, distâncias ou valores, do pequeno ao gigantesco. | Não. Se quiser, aceita duas frases curtas. |
 | [Teste de zero a cem](../ai-slop-video/formatos/teste-zero-a-cem/README.md) | Repetir a mesma experiência de 0% a 100% e ver o resultado mudar. | Não. Se quiser, aceita duas frases curtas. |
+| [Personagem 2D](../ai-slop-video/formatos/personagem-2d/README.md) | Explicar por que ou como algo acontece com um personagem seu, em desenho colorido, que se mete no assunto e reage. | Sim. Também sai com pouca fala ou sem fala. |
+| [Personagem 3D](../ai-slop-video/formatos/personagem-3d/README.md) | Contar algo estranho, engraçado ou curioso com um personagem 3D seu, que fala, faz careta e reage. | Sim. Também sai com pouca fala ou sem fala. |
 
 Para uma historinha sem fala, peça *"um conto curto em pixel art"*: é uma variante do Pixel explicativo.
 

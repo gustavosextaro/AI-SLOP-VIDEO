@@ -81,7 +81,9 @@ const TIMBRES = {
   grave: (f, t) =>
     (Math.sin(((TAU * f) / 2) * t) + 0.35 * Math.sin(TAU * f * 1.5 * t)) * Math.exp(-t * 8) * Math.min(1, t * 200),
 };
-/* cada efeito recebe ({ruido, tom}, início em s, opções) */
+/* ressonâncias da boca em cada vogal (Hz): é o que faz um "a" soar diferente de um "i" */
+const VOGAL = { a: [780, 1250, 2550], e: [470, 1850, 2550], i: [300, 2250, 3000], o: [500, 900, 2500], u: [320, 760, 2300] };
+/* cada efeito recebe ({ruido, tom, voz}, início em s, opções) */
 const SONS = {
   whoosh: ({ ruido }, t, o) => {
     const d = o.dur || 0.5;
@@ -138,6 +140,8 @@ const SONS = {
     tom(t, 587, 587, 0.14, 0.045, 0.8);
     tom(t + 0.2, 587, 587, 0.14, 0.045, 0.8);
   },
+  /* sílaba sem palavra, para personagem que "fala" sem voz gravada. Quem costuma criar é balbucio, em cena.js */
+  silaba: ({ voz }, t, o) => voz(t, o.f || 175, (o.f || 175) * (o.sobe || 0.93), o.dur || 0.13, 0.13, o.vogal),
   escrita: ({ ruido }, t, o) => {
     const d = o.dur || 0.6;
     for (let i = 0; i < d * 12; i++) ruido(t + i / 12, 0.06, 0.16, 0.5, 0.7);
@@ -218,6 +222,20 @@ async function mixar({ efeitos, trilha, sons = {}, words, D, vozes = [], fala = 
       add(fx, at, d, g * G, (t, p) => {
         ph += (TAU * (f0 + (f1 - f0) * p)) / SR;
         return (Math.sin(ph) + (w * Math.sin(ph * 3)) / 3) * env(p) * Math.min(1, t * 300);
+      });
+    },
+    voz: (at, f0, f1, d, g, vogal = 'a') => {
+      const F = VOGAL[vogal] || VOGAL.a,
+        H = Array.from({ length: Math.min(24, Math.floor(4200 / f0)) }, (_, i) => {
+          const f = (i + 1) * f0;
+          return F.reduce((s, q, j) => s + [1, 0.6, 0.25][j] / (1 + ((f - q) / (60 + q * 0.07)) ** 2), 0.02) / (i + 1) ** 0.35;
+        });
+      let ph = 0;
+      add(fx, at, d, g * G, (t, p) => {
+        ph += (TAU * (f0 + (f1 - f0) * p) * (1 + 0.012 * Math.sin(TAU * 6 * t))) / SR;
+        let s = 0;
+        for (let i = 0; i < H.length; i++) s += H[i] * Math.sin(ph * (i + 1));
+        return s * Math.min(1, t * 90, ((1 - p) * d) / 0.035);
       });
     },
   });
