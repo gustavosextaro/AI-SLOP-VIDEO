@@ -60,7 +60,7 @@ const leitura = s => 0.5 + 0.3 * String(s).split(/\s+/).filter(w => /[\p{L}\p{N}
 const corridos = V =>
   V.cenas.flatMap(c =>
     [['título', c.T], ['rótulo', c.R], ['aviso', c.V]].flatMap(([tipo, L]) =>
-      L.map(x => ({ tipo, texto: [x.texto, x.sub].filter(Boolean).join(' '), t: x.a, dura: x.b - x.a })).filter(x => x.dura < leitura(x.texto) - 0.05),
+      L.map(x => ({ tipo, texto: [x.texto, x.sub].filter(Boolean).join(' '), t: x.a, dura: Math.min(x.b, c.b) - Math.max(x.a, c.a) })).filter(x => x.dura < leitura(x.texto) - 0.05),
     ),
   );
 module.exports = { corridos, leitura, revisar, varrer, visivel };

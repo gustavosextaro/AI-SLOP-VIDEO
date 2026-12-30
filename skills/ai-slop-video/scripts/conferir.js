@@ -8,7 +8,7 @@ const fs = require('fs'),
   { av, ajuda, sh, morre, falhou, exigeDependencias, cmd, proximo } = require('./comum');
 if (!av[0]) ajuda(__filename);
 exigeDependencias();
-process.env.VIDEO_RAPIDO = '1'; // daqui só saem as caixas de texto e de personagem: metade da resolução basta no 3D liso
+process.env.VIDEO_RAPIDO = '1'; // daqui saem as caixas de texto e de personagem e a prova de que o quadro se repete: metade da resolução basta no 3D liso
 const { normalizar } = require('../motor/util'),
   { montar } = require('../motor/nucleo'),
   { varrer, corridos, leitura } = require('../motor/textos'),

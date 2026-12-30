@@ -1,6 +1,13 @@
 const { exige, filme } = require('./apoio'), M = require('../motor/medidas'), { cobertas } = require('../motor/livre/varredura');
 const DUR = 6, bola = (g, x, y, cor) => { g.fillStyle = cor; g.beginPath(); g.arc(x, y, 30, 0, 7); g.fill(); }, chao = (g, cor) => { g.fillStyle = cor; g.fillRect(0, 0, 270, 480); }, mede = (f, quais, fn) => { const v = M.abrirVideo(f, quais); try { return fn(v); } finally { v.fechar(); } };
 module.exports = {
+  'tempo de leitura: texto que some cedo vira aviso, e o tempo fora da cena não conta': () => {
+    const { corridos, leitura } = require('../motor/textos'), cena = (a, b, T) => ({ a, b, T, R: [], V: [] }), t = (texto, a, b) => ({ texto, a, b });
+    exige(Math.abs(leitura('Três palavras aqui') - 1.4) < 1e-9, 'conta errada: ' + leitura('Três palavras aqui'));
+    const r = corridos({ cenas: [cena(0, 4, [t('Três palavras aqui', 0.5, 1.2), t('Três palavras aqui', 2, 3.5)]), cena(4, 5, [t('Três palavras aqui', 4.2, 6)])] });
+    exige(r.length === 2 && r[0].t === 0.5 && Math.abs(r[1].dura - 0.8) < 1e-9, JSON.stringify(r));
+    return `${r.length} avisos em 3 textos`;
+  },
   'zonas: cobrir a borda não conta, cobrir o meio conta': () => {
     const z = { nome: 'sino', tipo: 'objeto', x0: 300, y0: 1000, x1: 700, y1: 1400 }, l = (y0, y1) => [{ tipo: 'legenda', texto: 'a', x0: 200, x1: 880, y0, y1 }];
     exige(!cobertas(l(1390, 1500), [z]).length && !cobertas(l(1450, 1560), [z]).length, 'acusou legenda ao lado');
