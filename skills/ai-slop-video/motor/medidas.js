@@ -95,14 +95,21 @@ function avisosDe(m) {
 }
 
 /* ---- trecho parado, mesmo com grão por cima ----
-   A média de cada quadradinho apaga o grão. Conta quantos quadradinhos mudaram desde o começo do trecho.
+   A média de cada quadradinho, em meio segundo, apaga o grão. Conta quantos quadradinhos mudaram desde o começo do trecho.
    sem quase nada mudando: parado (10 em 5184). Só um pedacinho mudando: quase parado. Pausa declarada pela cena não conta */
-const FOLGA_GRAO = 5, REPROVA = 2.5;
-function trechos({ parado: P }, parte, minimo) {
+const FOLGA_GRAO = 5, REPROVA = 2.5, MEIO = 5;
+function trechos({ parado: P }, parte, minimo, tampa) {
   const o = [];
-  let base = P.n ? P.quadro(0) : null, b = 0;
+  // média de meio segundo: grão e linha que ferve no lugar somem, o que anda continua andando
+  const T = W * H * 3, soma = new Uint16Array(T), fila = [], faixa = tampa && [Math.max(0, Math.floor((tampa[0] / 1920) * H)) * W * 3, Math.min(H, Math.ceil((tampa[1] / 1920) * H)) * W * 3];
+  let lido = 0;
+  const ler = i => {
+    while (lido < Math.min(P.n, i + MEIO)) { const q = P.quadro(lido++); if (faixa) q.fill(0, ...faixa); fila.push(q); for (let k = 0; k < T; k++) soma[k] += q[k]; if (fila.length > MEIO) { const v = fila.shift(); for (let k = 0; k < T; k++) soma[k] -= v[k]; } }
+    return Float32Array.from(soma, v => v / fila.length);
+  };
+  let base = P.n ? ler(0) : null, b = 0;
   for (let i = 1; i <= P.n; i++) {
-    const q = i < P.n ? P.quadro(i) : null;
+    const q = i < P.n ? ler(i) : null;
     let c = q ? 0 : 1e9;
     if (q) for (let k = 0; k < q.length; k += 3) if (Math.abs(q[k] - base[k]) > FOLGA_GRAO || Math.abs(q[k + 1] - base[k + 1]) > FOLGA_GRAO || Math.abs(q[k + 2] - base[k + 2]) > FOLGA_GRAO) c++;
     if (c <= parte * W * H) continue;
@@ -113,9 +120,10 @@ function trechos({ parado: P }, parte, minimo) {
   return o;
 }
 const declarada = (D, a, b) => D.some(p => a >= p.de - 0.3 && b <= p.ate + 0.3);
-function parados(video, declaradas = []) {
+/* tampa: [y0, y1] da legenda. Texto trocando por cima de imagem imóvel não é vida: vira pergunta */
+function parados(video, declaradas = [], tampa) {
   const livre = L => L.filter(([a, b]) => !declarada(declaradas, a, b)), T = livre(trechos(video, 0.002, 1.2));
-  return { ruins: T.filter(([a, b]) => b - a >= REPROVA), curtos: T.filter(([a, b]) => b - a < REPROVA), quase: livre(trechos(video, 0.005, REPROVA)).filter(([a, b]) => !T.some(t => t[0] < b && t[1] > a)) };
+  return { ruins: T.filter(([a, b]) => b - a >= REPROVA), curtos: T.filter(([a, b]) => b - a < REPROVA), quase: livre(trechos(video, 0.005, REPROVA, tampa)).filter(([a, b]) => !T.some(t => t[0] < b && t[1] > a)) };
 }
 
 /* ---- cor reservada ----

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* Testes da própria skill: cada conferência tem um caso que falha de propósito e um que passa.
-   node testar.js [parte do nome]     sem nada, roda tudo (uns 3 minutos). Partes: conferencias, voz, motor, ferramentas
+   node testar.js [parte do nome]     sem nada, roda tudo, em um ou dois minutos. Partes: conferencias, medidas, motor, ferramentas, voz
    Não precisa de internet nem de voz de verdade, e não mexe nos seus vídeos: trabalha numa pasta temporária. */
-const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process'),
+const fs = require('fs'), path = require('path'), os = require('os'), { spawn } = require('child_process'),
   { av, exigeDependencias, morre } = require('./comum');
 if (av.includes('--ajuda')) require('./comum').ajuda(__filename);
 exigeDependencias();
@@ -13,14 +13,27 @@ if (!dados) {
   fs.mkdirSync(pes);
   for (const f of ['node_modules', 'modelos']) if (fs.existsSync(path.join(PESSOAL, f))) fs.symlinkSync(fs.realpathSync(path.join(PESSOAL, f)), path.join(pes, f), 'junction');
   for (const f of ['package.json', 'package-lock.json']) if (fs.existsSync(path.join(PESSOAL, f))) fs.copyFileSync(path.join(PESSOAL, f), path.join(pes, f));
-  const r = spawnSync(process.execPath, [__filename, ...av], { stdio: 'inherit', env: { ...process.env, AI_SLOP_TESTE: d, AI_SLOP_VIDEO: pes } });
-  for (const f of ['node_modules', 'modelos']) fs.rmSync(path.join(pes, f), { force: true }); // só o atalho
+  // um processo por arquivo de teste, dois de cada vez
+  const F = fs.readdirSync(T).filter(f => f.endsWith('.teste.js')).sort(), quer = av.filter(a => !a.startsWith('--')), fila = F.filter(f => !quer.length || quer.some(q => `${f.replace('.teste.js', '')}: ${Object.keys(require(path.join(T, f))).join(`\n${f.replace('.teste.js', '')}: `)}`.includes(q)));
+  if (!fila.length) morre('nenhum teste com esse nome');
+  let falhas = 0, total = 0;
+  const um = f => new Promise(pronto => {
+    const sub = path.join(d, f.replace('.teste.js', ''));
+    fs.mkdirSync(sub);
+    const p = spawn(process.execPath, [__filename, ...av], { env: { ...process.env, AI_SLOP_TESTE: sub, AI_SLOP_ARQUIVO: f, AI_SLOP_VIDEO: pes } });
+    let o = '';
+    for (const s of [p.stdout, p.stderr]) s.on('data', b => (o += b));
+    p.on('close', () => { const m = o.match(/(\d+) de (\d+) testes passaram/); if (m) { total += +m[2]; falhas += m[2] - m[1]; } else falhas++; console.log(o.replace(/\n\d+ de \d+ testes passaram\.\n/, '')); pronto(); });
+  });
+  Promise.all([0, 1].map(async () => { while (fila.length) await um(fila.shift()); })).then(() => {
+  for (const f of ['node_modules', 'modelos']) try { fs.unlinkSync(path.join(pes, f)); } catch {} // só o atalho, nunca a pasta de verdade
   if (av.includes('--guardar')) console.log('Pasta dos testes: ' + d);
   else fs.rmSync(d, { recursive: true, force: true });
-  process.exit(r.status === null ? 1 : r.status);
-}
-(async () => {
-  const quer = av.filter(a => !a.startsWith('--')), L = fs.readdirSync(T).filter(f => f.endsWith('.teste.js')).sort().flatMap(f => Object.entries(require(path.join(T, f))).map(([nome, fn]) => ({ nome: `${f.replace('.teste.js', '')}: ${nome}`, fn }))).filter(t => !quer.length || quer.some(q => t.nome.includes(q)));
+  console.log(falhas ? `${falhas} teste(s) falharam.` : `Todos os ${total} testes passaram.`);
+  process.exit(falhas ? 1 : 0);
+  });
+} else (async () => {
+  const quer = av.filter(a => !a.startsWith('--')), L = [process.env.AI_SLOP_ARQUIVO].flatMap(f => Object.entries(require(path.join(T, f))).map(([nome, fn]) => ({ nome: `${f.replace('.teste.js', '')}: ${nome}`, fn }))).filter(t => !quer.length || quer.some(q => t.nome.includes(q)));
   if (!L.length) morre('nenhum teste com esse nome');
   let ruins = 0;
   for (const { nome, fn } of L) {

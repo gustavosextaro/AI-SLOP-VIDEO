@@ -352,7 +352,7 @@ export async function chapas(palco, o = {}) {
   function imprime(t, fn, op = {}) {
     Object.assign(quadro, { mascara: null, clarao: 0, desliza: [0, 0], periodo: 13, ajuste: {}, acabamento: base, tinta: TINTA, papel: paleta.papel }, op);
     const ac = typeof quadro.acabamento === 'string' ? ACABAMENTOS[quadro.acabamento] : quadro.acabamento;
-    if (!ac) throw Error(`acabamento "${quadro.acabamento}" não existe`);
+    if (!ac) throw Error(`acabamento "${quadro.acabamento}" não existe. Use ${Object.keys(ACABAMENTOS).join(', ')}, ou escreva o seu: { nome, papel, tinta, glsl }`);
     TR = tracoDe(ac);
     const passe = i => {
       if (!mundos[i]) mundos[i] = jogo();

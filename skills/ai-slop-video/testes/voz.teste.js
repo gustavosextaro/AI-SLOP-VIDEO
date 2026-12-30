@@ -11,6 +11,7 @@ const PRO = () => projeto('voz', { fala: 'narrado', roteiro: 'O barco pequeno pr
 module.exports = {
   'palavra no silêncio é acusada': () => { const s = palavras(w => { w[1].start = 1.3; w[1].end = 1.9; }); exige(s.length === 1 && /silêncio/.test(s[0].motivo), JSON.stringify(s)); },
   'palavra com duração impossível é acusada': () => { const s = palavras(w => { w[1].end = 0.66; w[3].start = 0; w[3].end = 3.4; }); exige(s.some(x => /curta/.test(x.motivo)) && s.some(x => /longa/.test(x.motivo)), JSON.stringify(s)); },
+  'palavra depois do fim do áudio é acusada': () => { const s = palavras(w => { w[3].start = 4.1; w[3].end = 4.6; }); exige(s.length === 1, JSON.stringify(s)); },
   'palavras no lugar certo passam': () => exige(!palavras(() => {}).length, 'acusou palavra certa'),
   'afinar encosta a palavra na fala, e não na pausa': () => { const x = som(4, [[0.2, 1.1, 0.3], [2.2, 3.4, 0.3]]), r = voz.afinar(W(['farol.', 0.2, 1.6], ['Gira', 1.6, 3.4]), voz.envelope(x)); exige(Math.abs(r[0].end - 1.1) < 0.08 && Math.abs(r[1].start - 2.2) < 0.08, JSON.stringify(r)); },
   'nivelar aproxima as frases sem achatar': () => { const x = som(5, [[0.2, 1, 0.4], [1.5, 2.3, 0.08], [3, 4, 0.2]]), r = voz.nivelar(x, W(['um', 0.2, 1], ['dois', 1.5, 2.3], ['três', 3, 4])); exige(r.depois < r.antes * 0.6 && r.depois > 0.3, `${r.antes} → ${r.depois}`); return `${r.antes.toFixed(1)} → ${r.depois.toFixed(1)} dB de diferença entre frases`; },

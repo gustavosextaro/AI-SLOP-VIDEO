@@ -122,7 +122,7 @@ function afinar(words, E) {
 }
 /* palavra que caiu no silêncio, ou com duração que nenhuma boca consegue. Limites de fala real em português */
 function palavrasSuspeitas(words, E) {
-  const S = silencios(E, limiar(E), 0.14), o = [];
+  const S = [...silencios(E, limiar(E), 0.14), [E.length * QUADRO, Infinity]], o = []; // depois do fim do áudio também não há voz
   words.forEach((w, i) => {
     const l = normalizar(w.text).length, d = w.end - w.start, motivos = [];
     // o "p" e o "t" calam a voz por um instante: só conta silêncio de verdade cobrindo a maior parte da palavra

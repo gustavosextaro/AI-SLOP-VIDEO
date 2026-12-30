@@ -14,7 +14,7 @@ const direcao = () => {
 function projeto(nome, { cena, roteiro = '', fala = 'sem-fala' }) {
   const d = pasta(nome);
   fs.writeFileSync(path.join(d, 'projeto.json'), JSON.stringify({ nome, motor: 'livre', fala, zona: 'organico' }));
-  fs.writeFileSync(path.join(d, 'roteiro.txt'), roteiro || 'sem fala');
+  fs.writeFileSync(path.join(d, 'roteiro.txt'), roteiro);
   fs.writeFileSync(path.join(d, 'cena.js'), cena);
   fs.writeFileSync(path.join(d, 'direcao.md'), direcao());
   return d;

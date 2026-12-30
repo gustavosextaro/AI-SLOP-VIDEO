@@ -145,7 +145,7 @@ const { normalizar } = require('../motor/util'),
     pre = [...fz.matchAll(/black_start:([\d.]+)/g)].map(x => +x[1]);
   const video = abrirVideo(mp4, ['geral', 'miudo', 'parado', 'plano', ...((V.reservas || []).length ? ['cor'] : [])]),
     pausas = V.paradas || [],
-    { ruins, curtos, quase } = parados(video, pausas),
+    { ruins, curtos } = parados(video, pausas),
     parFora = par.filter(t => !pausas.some(p => t >= p.de - 0.3 && t < p.ate)),
     faixas = L => L.map(([a, b]) => `${a.toFixed(1)}–${b.toFixed(1)} s`).join(', ');
   add(
@@ -155,9 +155,10 @@ const { normalizar } = require('../motor/util'),
       ? [parFora.length && `parado em ${parFora.join(', ')} s`, ruins.length && `nada se mexe (fora o grão) em ${faixas(ruins)}`, pre.length && `preto em ${pre.join(', ')} s`].filter(Boolean).join('; ') + '. Se é de propósito, declare em cena.js: parada: "porque..."'
       : `nenhum trecho parado (≥1 s) ou preto${pausas.length ? `, fora ${pausas.length} pausa(s) declarada(s)` : ''}`,
   );
-  if (curtos.length || quase.length) pedeOlho.push(['quase parado', `${faixas([...curtos, ...quase])}: quase nada se mexe. Respiro de propósito, ou faltou vida (vento, luz, piscada, câmera)?`]);
   const T = livre ? await varrerLivre(V) : await varrer(V),
     lst = M => [...M].map(([k, t]) => `${k} em ${t.toFixed(1)} s`).join('; ');
+  const quase = parados(video, pausas, T.faixa).quase;
+  if (curtos.length || quase.length) pedeOlho.push(['quase parado', `${faixas([...curtos, ...quase])}: quase nada se mexe. Respiro de propósito, ou faltou vida (vento, luz, piscada, câmera)?`]);
   add(
     'zona segura',
     !T.fora.size,
