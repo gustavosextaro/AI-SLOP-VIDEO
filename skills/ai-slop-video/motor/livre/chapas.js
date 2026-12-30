@@ -36,7 +36,9 @@ const CAM = { x: 0, y: -260, z: 0, f: 1250, hy: 860, r: 0 };
 export async function chapas(palco, o = {}) {
   const base = typeof o.acabamento === 'object' ? o.acabamento : ACABAMENTOS[o.acabamento || 'xilogravura'];
   if (!base) throw Error(`acabamento "${o.acabamento}" não existe. Use ${Object.keys(ACABAMENTOS).join(', ')}, ou passe o seu: { glsl: 'vec3 imprime(vec2 px){ ... }' }`);
-  const tracoDe = a => ({ contorno: 1, hachura: 1, volume: 1, falha: 1, ferve: 7.5, ...a.traco, ...o.traco });
+  /* marca: com que tinta o material se desenha. 1 = tinta do traço; menos que isso = a cor da própria coisa, puxada para a tinta.
+     trama: sombra construída com golpes nos acabamentos que não têm hachura */
+  const tracoDe = a => ({ contorno: 1, hachura: 1, volume: 1, falha: 1, ferve: 7.5, marca: 0.5, trama: 0.7, ...a.traco, ...o.traco });
   let TR = tracoDe(base);
   const paleta = { ...NEUTRA, ...(base.papel && { papel: base.papel }), ...o.paleta },
     paleta2 = { ...paleta, ...o.paleta2 },
@@ -48,7 +50,7 @@ export async function chapas(palco, o = {}) {
 
   /* S: estado do pincel, refeito a cada quadro. tapa: quem está na frente apaga a sombra de trás (desligue de noite,
      quando a sombra é o ambiente). mundo: 0 ou 1, qual dos dois mundos está sendo desenhado */
-  const S = { t: 0, mundo: 0, pal: paleta, tinta: TINTA, tinta0: TINTA, sem: SEM, luz: LUZ, m: [1, 0, 0, 1, 0, 0], fora: null, esc: 1, un: 1, tapa: true, silh: 0, rostos: [] };
+  const S = { t: 0, mundo: 0, pal: paleta, tinta: TINTA, tinta0: TINTA, sem: SEM, luz: LUZ, m: [1, 0, 0, 1, 0, 0], fora: null, esc: 1, un: 1, tapa: true, silh: 0, rostos: [], base: 'claro', ton: null, prof: 0 };
   const cor = n => S.pal[n] || n;
   const cache = new Map();
   const rgb = h => {
@@ -62,6 +64,21 @@ export async function chapas(palco, o = {}) {
   const mistura = (a, b, u) => { const x = rgb(cor(a)), y = rgb(cor(b)); return hex(x.map((v, i) => lerp(v, y[i], u))); };
   const escuro = (h, k = 0.76) => hex(rgb(cor(h)).map((v, i) => v * lerp(k, k * k, i / 2.6))); // escurece puxando para o quente
   const claro = (h, k = 0.35) => mistura(h, S.pal.branco, k);
+
+  /* S.ton: o ar e a hora do dia mudam a cor na hora de pintar. [[cor, força, modo]] com modo 'x' multiplica e 'ar' mistura */
+  const tons = new Map();
+  const tinge = c => {
+    if (!S.ton || !S.ton.length || typeof c !== 'string') return c;
+    const k = c + S.tonK;
+    if (tons.has(k)) return tons.get(k);
+    let v = rgb(c);
+    for (const [q, f, m] of S.ton) { const w = rgb(cor(q)); v = v.map((x, i) => lerp(x, m === 'ar' ? w[i] : (x * w[i]) / 255, f)); }
+    if (tons.size > 20000) tons.clear();
+    const h = hex(v);
+    tons.set(k, h);
+    return h;
+  };
+  const comTon = (L, fn) => { const g = [S.ton, S.tonK]; S.ton = [...(S.ton || []), ...L]; S.tonK = JSON.stringify(S.ton); fn(); [S.ton, S.tonK] = g; };
 
   /* ---- chapas ---- */
   const nova = (w, h, alpha) => { const e = document.createElement('canvas'); e.width = w; e.height = h; return e.getContext('2d', { alpha }); },
@@ -135,7 +152,7 @@ export async function chapas(palco, o = {}) {
      luz direção própria · h hachura (0 = lisa) · limpa: nenhum acabamento risca aqui (rosto) · tinta: true forma toda de tinta
      vazia: só contorno · dentro: função recortada pela forma · pronta: P já está amostrado · passo */
   /* grad: um CanvasGradient, ou ['em cima', 'embaixo'] na altura da forma */
-  const degrade = (g, P) => { if (!Array.isArray(g)) return g; const y = P.map(p => p[1]), d = C.createLinearGradient(0, Math.min(...y), 0, Math.max(...y)); g.forEach((c, i) => d.addColorStop(i / Math.max(1, g.length - 1), cor(c))); return d; };
+  const degrade = (g, P) => { if (!Array.isArray(g)) return g; const y = P.map(p => p[1]), d = C.createLinearGradient(0, Math.min(...y), 0, Math.max(...y)); g.forEach((c, i) => d.addColorStop(i / Math.max(1, g.length - 1), tinge(cor(c)))); return d; };
   function forma(P, o = {}) {
     const Q = naTela(o.pronta ? P : curva(P, true, o.passo)), n = Q.length;
     if (n < 3) return Q;
@@ -155,13 +172,13 @@ export async function chapas(palco, o = {}) {
       comCorte(); traca(K, Q); K.fill();
       if (o.limpa) { naSombra(Q, '#0f0'); S.rostos.push(Q); }
       else if (md > 8) { if (S.tapa) naSombra(Q, '#000'); else if (S.rostos.length) naSombra(Q, '#f0f', 'multiply'); }
-      if (o.tinta) { comTinta(); traca(K, Q); K.fill(); C.fillStyle = S.tinta; } else C.fillStyle = degrade(o.grad, P) || cor(o.cor || 'claro');
+      if (o.tinta) { comTinta(); traca(K, Q); K.fill(); C.fillStyle = S.tinta; } else C.fillStyle = degrade(o.grad, P) || tinge(cor(o.cor || 'claro'));
       traca(C, Q); C.fill();
     }
     /* sombra chapada: um crescente do lado escuro, na chapa de cor */
     const vol = (o.vol ?? 0.17) * md * TR.volume;
     if (vol > 1.5 && !o.tinta && !o.vazia) {
-      C.fillStyle = o.sombra ? cor(o.sombra) : escuro(o.cor || 'claro');
+      C.fillStyle = tinge(o.sombra ? cor(o.sombra) : S.corSombra ? mistura(escuro(o.cor || 'claro', 0.84), S.corSombra, 0.3) : escuro(o.cor || 'claro'));
       C.beginPath();
       for (let i = 0; i < n; i++) i ? C.lineTo(Q[i][0], Q[i][1]) : C.moveTo(Q[i][0], Q[i][1]);
       C.closePath();
@@ -172,13 +189,19 @@ export async function chapas(palco, o = {}) {
       C.closePath();
       C.fill('evenodd');
     }
-    if (o.dentro) dentroTela(Q, o.dentro);
+    if (o.mat || o.dentro) {
+      const b = S.base;
+      S.base = cor(o.cor || (Array.isArray(o.grad) ? o.grad[0] : 'claro'));
+      dentroTela(Q, () => { if (o.mat) X.risca(o.mat, P, o); if (o.dentro) o.dentro(); });
+      S.base = b;
+    }
     /* hachura: golpes que nascem na borda escura e afinam para dentro */
-    const hh = o.limpa ? 0 : (o.h ?? 1) * TR.hachura;
+    const tr = !TR.hachura && TR.trama && !o.tinta, hh = o.limpa ? 0 : (o.h ?? 1) * (TR.hachura || TR.trama * 0.9), HK = tr ? C : K; // sem hachura de tinta, os golpes saem no tom da coisa
     if (hh > 0 && md > 14) {
       const len = min(md * 0.34, 74 * sqrt(e) + 12) * hh, dens = clamp(6.4 + 1.6 * e, 6, 12), lado = o.tinta ? -1 : 1;
-      o.tinta ? comCorte() : comTinta();
-      K.beginPath();
+      if (tr) C.fillStyle = tinge(mistura(escuro(o.cor || (Array.isArray(o.grad) ? o.grad.at(-1) : 'claro'), 0.7), S.tinta, 0.18));
+      else o.tinta ? comCorte() : comTinta();
+      HK.beginPath();
       let ac = 0;
       for (let i = 0; i < n; i++) {
         const a = Q[i], b = Q[(i + 1) % n], l = hypot(b[0] - a[0], b[1] - a[1]);
@@ -189,13 +212,13 @@ export async function chapas(palco, o = {}) {
             const nx = lerp(N[i][0], N[(i + 1) % n][0], u), ny = lerp(N[i][1], N[(i + 1) % n][1], u), z = len * clamp((sh - 0.1) * 1.25) * (0.55 + 0.75 * hash(sem, k)),
               dx = -nx * 0.8 - L[0] * lado * 0.45, dy = -ny * 0.8 - L[1] * lado * 0.25, dl = hypot(dx, dy) || 1, w = dens * (o.tinta ? 0.3 : 0.36) * (0.7 + 0.6 * hash(sem + 5, k)), rec = o.tinta ? 5 * sqrt(e) : 0,
               px = a[0] + (b[0] - a[0]) * u - nx * rec, py = a[1] + (b[1] - a[1]) * u - ny * rec, tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l;
-            K.moveTo(px - tx * w, py - ty * w); K.lineTo(px + tx * w, py + ty * w); K.lineTo(px + (dx / dl) * z, py + (dy / dl) * z);
+            HK.moveTo(px - tx * w, py - ty * w); HK.lineTo(px + tx * w, py + ty * w); HK.lineTo(px + (dx / dl) * z, py + (dy / dl) * z);
           }
           d += dens * (0.85 + 0.3 * hash(sem + 9, k));
         }
         ac = min(dens, l - (d - dens));
       }
-      K.fill();
+      HK.fill();
     }
     /* contorno vivo: mais grosso do lado da sombra, com falhas de mão */
     const lw = (o.lw ?? 5) * TR.contorno * Math.pow(e, 0.8);
@@ -216,10 +239,12 @@ export async function chapas(palco, o = {}) {
   function dentroTela(Q, fn) { for (const g of [C, K]) { g.save(); traca(g, Q); g.clip(); } fn(); K.restore(); C.restore(); }
   const dentro = (P, fn, pronta) => dentroTela(naTela(pronta ? P : curva(P)), fn);
 
+  /* 'marca' e 'luz': a cor com que a coisa que está sendo pintada se risca. Vira tinta na gravura, tom da própria cor na aquarela */
+  const tomDe = m => (m === 'marca' ? (TR.marca >= 1 ? 'tinta' : mistura(S.base, S.tinta, TR.marca)) : m === 'luz' ? claro(S.base, 0.34) : m === 'fundo' ? mistura(S.base, S.tinta, 0.16) : m);
   /* traço solto que afina. w0 → w1 em medida local. modo: 'tinta', 'corte' (abre a tinta; com cor: pinta o fundo) ou um nome de cor
      meio: true engrossa no meio e some nas pontas */
   function risco(P, w0 = 5, w1 = 0, o = {}) {
-    const Q = naTela(o.pronta ? P : curva(P, false, o.passo || 10)), n = Q.length, e = S.un * Math.pow(S.esc / S.un, 0.85), sem = (S.sem = (S.sem * 7 + 13) % 99991), A = [], B = [], fv = fervura(), m = o.modo || 'tinta';
+    const Q = naTela(o.pronta ? P : curva(P, false, o.passo || 10)), n = Q.length, e = S.un * Math.pow(S.esc / S.un, 0.85), sem = (S.sem = (S.sem * 7 + 13) % 99991), A = [], B = [], fv = fervura(), m = tomDe(o.modo || 'tinta');
     if (n < 2) return;
     const g = m === 'tinta' ? sqrt(TR.contorno) : 1;
     for (let i = 0; i < n; i++) {
@@ -232,13 +257,14 @@ export async function chapas(palco, o = {}) {
     if (m === 'tinta' || m === 'corte') {
       m === 'tinta' ? comTinta() : comCorte();
       traca(K, R); K.fill();
-      if (m === 'corte' && o.cor) { C.fillStyle = cor(o.cor); traca(C, R); C.fill(); }
-    } else { comCorte(); traca(K, R); K.fill(); C.fillStyle = cor(m); traca(C, R); C.fill(); }
+      if (m === 'corte' && o.cor) { C.fillStyle = tinge(cor(o.cor)); traca(C, R); C.fill(); }
+    } else { comCorte(); traca(K, R); K.fill(); C.fillStyle = tinge(cor(m)); traca(C, R); C.fill(); }
   }
   /* muitos golpes curtos de uma vez: [x, y, ângulo, comprimento, largura] em coordenadas locais */
   function golpes(L, modo = 'tinta', corFundo) {
-    if (S.silh) return;
-    const alvo = modo === 'tinta' ? (comTinta(), K) : modo === 'corte' ? (comCorte(), K) : ((C.fillStyle = cor(modo)), C);
+    if (S.silh || !L.length) return;
+    modo = tomDe(modo);
+    const alvo = modo === 'tinta' ? (comTinta(), K) : modo === 'corte' ? (comCorte(), K) : ((C.fillStyle = tinge(cor(modo))), C);
     const faz = g => {
       g.beginPath();
       for (const [x, y, a, l, w] of L) {
@@ -248,12 +274,12 @@ export async function chapas(palco, o = {}) {
       g.fill();
     };
     faz(alvo);
-    if (corFundo) { C.fillStyle = cor(corFundo); faz(C); }
+    if (corFundo) { C.fillStyle = tinge(cor(corFundo)); faz(C); }
   }
   /* pinta só na chapa de cor: luz, rubor, mancha */
-  function mancha(P, c, a = 1, op) { if (S.silh) return; const Q = naTela(curva(P)); C.save(); C.globalAlpha = a; if (op) C.globalCompositeOperation = op; C.fillStyle = cor(c); traca(C, Q); C.fill(); C.restore(); }
+  function mancha(P, c, a = 1, op) { if (S.silh) return; const Q = naTela(curva(P)); C.save(); C.globalAlpha = a; if (op) C.globalCompositeOperation = op; C.fillStyle = tinge(cor(tomDe(c))); traca(C, Q); C.fill(); C.restore(); }
   /* tinta a tela inteira */
-  function pinta(cor0, cor1, y0 = 0, y1 = H) { const g = C.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, cor(cor0)); g.addColorStop(1, cor(cor1 || cor0)); C.fillStyle = g; C.fillRect(0, 0, W, H); }
+  function pinta(cor0, cor1, y0 = 0, y1 = H) { const g = C.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, tinge(cor(cor0))); g.addColorStop(1, tinge(cor(cor1 || cor0))); C.fillStyle = g; C.fillRect(0, 0, W, H); }
 
   /* ---- sombra ---- */
   const tom = (P, v = 0.5, pronta) => { if (!S.silh) sombreia(naTela(pronta ? P : curva(P)), v); };
@@ -286,7 +312,7 @@ export async function chapas(palco, o = {}) {
     const M2 = [(m[0] * cr + m[2] * sr) * sx, (m[1] * cr + m[3] * sr) * sx, -m[0] * sr + m[2] * cr, -m[1] * sr + m[3] * cr, a[0], a[1]];
     for (const g of [K, C]) { g.save(); g.font = `${peso} ${px}px "${familia}"`; g.textAlign = alinha; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.setTransform(...M2); }
     if (bloco) { comTinta(); K.strokeStyle = S.tinta; K.lineWidth = bloco * 0.9; for (let i = 0; i <= 4; i++) { const u = (i / 4) * bloco; K.fillText(s, u, u); K.strokeText(s, u, u); } }
-    if (c) { comCorte(); K.fillText(s, 0, 0); C.fillStyle = cor(c); C.fillText(s, 0, 0); } else { modo === 'tinta' ? comTinta() : comCorte(); K.fillText(s, 0, 0); }
+    if (c) { comCorte(); K.fillText(s, 0, 0); C.fillStyle = tinge(cor(c)); C.fillText(s, 0, 0); } else { modo === 'tinta' ? comTinta() : comCorte(); K.fillText(s, 0, 0); }
     K.restore(); C.restore();
   }
   const largura = (s, px, peso = pesoFonte, familia = fonte) => { C.save(); C.setTransform(1, 0, 0, 1, 0, 0); C.font = `${peso} ${px}px "${familia}"`; const w = C.measureText(s).width; C.restore(); return w; };
@@ -299,7 +325,9 @@ export async function chapas(palco, o = {}) {
   const ar = { de: 1500, ate: 10500, forca: 0.72, ...o.ar };
   const tintaLonge = Z => { const u = clamp((Z - cam.z - ar.de) / (ar.ate - ar.de)) * ar.forca; return u > 0.02 ? mistura(S.tinta0, S.pal.longe, u) : S.tinta0; };
   /* desenha fn plantado no ponto do mundo, já no tamanho certo */
-  function em3(X, Y, Z, fn, o = {}) { if (Z - cam.z < 40) return; const [x, y, s] = P3(X, Y, Z); com({ x, y, r: cam.r, s, tinta: tintaLonge(Z), ...o }, fn); }
+  function em3(X, Y, Z, fn, o = {}) { if (Z - cam.z < 40) return; const [x, y, s] = P3(X, Y, Z); noAr(Z, () => com({ x, y, r: cam.r, s, tinta: tintaLonge(Z), ...o }, fn)); }
+  /* a cor também perde força com a distância: é o que separa a figura do fundo sem precisar de contorno mais grosso */
+  function noAr(Z, fn) { const p = S.prof, u = clamp((Z - cam.z - ar.de) / (ar.ate - ar.de)) * ar.forca * 0.8; S.prof = Z - cam.z; u > 0.02 ? comTon([[S.corAr || 'longe', u, 'ar']], fn) : fn(); S.prof = p; }
   /* chão, parede, calçada: polígono com cantos no mundo. Ponto [X, Y, Z, 0] = canto macio */
   const pol3 = (P, o = {}) => forma(P.map(q => { const v = P3(q[0], q[1], q[2]); return [v[0], v[1], q[3] ?? 1]; }), o);
   const risco3 = (P, w, w1, o) => { const e = S.esc; S.esc = P3(...P[0])[2]; risco(P.map(q => P3(...q).slice(0, 2)), w, w1, o); S.esc = e; };
@@ -352,6 +380,7 @@ export async function chapas(palco, o = {}) {
   const quadro = {};
   let raizAtual = null;
   function imprime(t, fn, op = {}) {
+    if (palco.anota) palco.anota('chapas');
     Object.assign(quadro, { mascara: null, clarao: 0, desliza: [0, 0], periodo: 13, ajuste: {}, acabamento: base, tinta: TINTA, papel: paleta.papel }, op);
     const ac = typeof quadro.acabamento === 'string' ? ACABAMENTOS[quadro.acabamento] : quadro.acabamento;
     if (!ac) throw Error(`acabamento "${quadro.acabamento}" não existe. Use ${Object.keys(ACABAMENTOS).join(', ')}, ou escreva o seu: { nome, papel, tinta, glsl }`);
@@ -359,7 +388,7 @@ export async function chapas(palco, o = {}) {
     const passe = i => {
       if (!mundos[i]) mundos[i] = jogo();
       ({ C, K, T } = mundos[i]);
-      Object.assign(S, { t, mundo: i, pal: i ? paleta2 : paleta, sem: SEM, m: [1, 0, 0, 1, 0, 0], fora: null, esc: 1, un: 1, luz: LUZ, tinta: quadro.tinta, tinta0: quadro.tinta, tapa: true, silh: 0, rostos: [] });
+      Object.assign(S, { t, mundo: i, pal: i ? paleta2 : paleta, sem: SEM, m: [1, 0, 0, 1, 0, 0], fora: null, esc: 1, un: 1, luz: LUZ, tinta: quadro.tinta, tinta0: quadro.tinta, tapa: true, silh: 0, rostos: [], base: 'claro', ton: null, tonK: '', prof: 0, corSombra: null, corAr: null, hora: null });
       camera({});
       for (const g of [C, K, T]) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
       K.clearRect(0, 0, W, H);
@@ -399,10 +428,13 @@ export async function chapas(palco, o = {}) {
     hash, ru, rs, clamp, lerp, TAU, PI,
     cor, mistura, escuro, claro, p2, com, dobra, enverga, curva, elipse, ret, retR, retas,
     forma, dentro, risco, golpes, mancha, pinta, tom, sombraDe, sombraNaPele, clareia, tomTela, letra, largura,
-    camera, P3, em3, pol3, risco3, parede, ocupa, imprime,
+    camera, P3, em3, noAr, comTon, tinge, pol3, risco3, parede, ocupa, imprime, anota: palco.anota || (() => {}), traco: () => TR,
     chapa: n => ({ cor: C, traco: K, sombra: T }[n]),
   };
+  /* do que as coisas são feitas (materiais.js) e onde elas estão (cenario.js) */
+  X.risca = (await import('./materiais.js')).materiais(X);
   /* gente e bicho montados sobre estas chapas: X.figura.ficha({...}) em figura.js */
   X.figura = (await import('./figura.js')).figura(X);
+  X.cenario = (await import('./cenario.js')).cenario(X);
   return X;
 }

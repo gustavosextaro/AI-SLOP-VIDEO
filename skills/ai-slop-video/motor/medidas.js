@@ -26,7 +26,7 @@ function abrirVideo(mp4, quais = Object.keys(LEITURAS)) {
   }
   return o;
 }
-const LEITURAS = { geral: [FPS, W, H, 'rgb24'], miudo: [1, 180, 320, 'gray'], parado: [10, W, H, 'rgb24'], plano: [4, 108, 192, 'gray'], cor: [4, 270, 480, 'rgb24'] };
+const LEITURAS = { geral: [FPS, W, H, 'rgb24'], miudo: [1, 180, 320, 'gray'], parado: [10, W, H, 'rgb24'], plano: [4, 108, 192, 'gray'], cor: [4, 270, 480, 'rgb24'], fundo: [1, 135, 240, 'rgb24'] };
 
 function medidas({ geral }) {
   const T = W * H * 3, n = geral.n, chapado = [], mov = [], runs = [];

@@ -12,7 +12,7 @@ Todo vídeo passa pelas mesmas etapas, na mesma ordem. Cada uma deixa um arquivo
 | 4 | Direção de arte | `direcao.md` | três caminhos, o óbvio descartado, tudo decidido |
 | 5 | Voz | `audio/voz.wav`, `audio/origem.json` | áudio de teste, gravação ou voz final com os parâmetros anotados |
 | 6 | Alinhamento | `audio/alinhamento.json` | os tempos são do texto atual e a voz está conferida por transcrição e medição |
-| 7 | Quadros de estilo | `estilo.md` | três imagens prontas, vistas em tamanho cheio, com nota 8 ou mais |
+| 7 | Quadros de estilo | `estilo.md` | três imagens prontas (cinco em história), desenho medido e comparado, nota 8 ou mais |
 | 8 | Planos | `planos.md` | cada ideia falada tem imagem, tamanho, ação e câmera |
 | 9 | Crítica do rascunho | `critica/rodada-1.md` | rascunho em meia resolução, visto inteiro e criticado |
 | 10 | Render | `saida/PREVIA-*.mp4` | feito com o projeto como está agora |
@@ -29,6 +29,10 @@ Todo vídeo passa pelas mesmas etapas, na mesma ordem. Cada uma deixa um arquivo
 
 ## Quadros de estilo
 Antes de animar o vídeo, faça **três momentos de verdade**, de cenas diferentes, com luz, textura e personagem no ponto em que iriam ao ar: um aberto, um rosto ou objeto de perto, e o quadro mais importante da virada. `video.js PASTA --estilo "2,praca:50%,31"` grava os três em tamanho cheio. Eles são a régua: nenhum plano entra abaixo deles. Ficou fraco? É agora que sai barato trocar.
+
+**Em história, cinco ou mais, cada um de uma cena:** lugares, elenco e poses só se comparam lado a lado. O comando também grava `estilo/comparar.png`, com todos os quadros e os rostos no mesmo tamanho, e mede o desenho. Em ilustração por chapas, fundo liso, poucas camadas, lugar repetido, corpo duro, rosto parente, rosto apagado no fundo e gente congelada **reprovam**, com o segundo e o motivo. Em 3D e em outras técnicas as mesmas medidas viram pergunta. O que não se mede vem como pergunta em "Desenho": responda citando o número do quadro.
+
+**É de propósito?** Escreva em `direcao.md`, uma linha por assunto (`fundo`, `lugar`, `pose`, `rosto`, `luz`, `parado`), com o motivo: `- de propósito, fundo: o vazio é o assunto, a personagem fica menor a cada cena`. Serve para minimalismo escolhido, gêmeos, peça de um cômodo só. Não serve para trabalho que faltou, e a licença de um assunto não vale para outro.
 
 ## Planos
 `etapa.js PASTA --planos` cria a tabela com uma linha por frase. Uma imagem para cada ideia, com corte na palavra. "Instante" aceita `cena`, `cena:40%`, marco, parte ou segundo; o render confere se existe e se está na ordem. Anime **um plano por vez**, olhe, e só então o próximo.

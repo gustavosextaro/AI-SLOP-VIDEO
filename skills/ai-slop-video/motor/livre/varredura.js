@@ -20,20 +20,21 @@ function cobertas(textos, zonas) {
   return o;
 }
 async function varrerLivre(V) {
-  const ts = [], A = [];
+  const ts = [], A = [], desenho = [];
   for (let t = 0.05; t < V.D; t += PASSO) ts.push(t);
   let n = 0, declarou = false, faixa;
   await Promise.all(V.paginas.map(async p => {
     while (n < ts.length) {
       const i = n++;
       await p.avaliar(t => window.motor.quadro(t), ts[i]);
-      const [textos, zonas] = await p.avaliar(() => [window.motor.textos(), window.motor.zonas()]), r = revisar(textos, V.zona);
+      const [textos, zonas, N] = await p.avaliar(() => { const v = new Set(); return [window.motor.textos(), window.motor.zonas(), window.motor.desenho().filter(n => n.tipo !== 'material' && !v.has(n.tipo + n.nome + n.sem + Math.round(n.x || 0)) && v.add(n.tipo + n.nome + n.sem + Math.round(n.x || 0)))]; }), r = revisar(textos, V.zona);
       if (zonas.length) declarou = true;
+      desenho[i] = { t: ts[i], N, zonas: zonas.filter(z => z.tipo === 'rosto') };
       A[i] = { fora: r.fora, sobre: r.sobre, cobre: cobertas(textos, zonas).map(x => x.chave) };
       for (const c of textos) if (c.tipo === 'legenda') faixa = [Math.min(faixa ? faixa[0] : 1e9, c.y0 - 12), Math.max(faixa ? faixa[1] : 0, c.y1 + 12)];
     }
   }));
-  const o = { cortado: [], decorativos: 0, declarou, faixa };
+  const o = { cortado: [], decorativos: 0, declarou, faixa, desenho };
   for (const k of ['fora', 'sobre', 'cobre']) {
     const M = (o[k] = new Map());
     A.forEach((a, i) => a[k].forEach(x => !M.has(x) && A[i + 1] && A[i + 2] && A[i + 1][k].includes(x) && A[i + 2][k].includes(x) && M.set(x, ts[i])));

@@ -26,6 +26,8 @@ Escolha o mais forte, não o mais fácil. Bom sinal: dá para descrever a imagem
 
 ## 4. Decida tudo que aparece
 - **Estilo e técnica.** Do que o mundo é feito. Escolha de um a três guias em [tecnicas/](tecnicas/) e combine; são técnicas, não moldes. O 3D com bonecos e a [ilustração em chapas](tecnicas/ilustracao-em-chapas.md) (gente desenhada, com seis acabamentos ou um seu) valem igual para contar histórias.
+- **Lugares.** Liste os lugares da história e, em cada um, o horizonte, a construção, o chão, a hora e **o objeto que só existe ali**. Dois lugares com a mesma lista são um só.
+- **Elenco.** Uma linha por pessoa: silhueta (altura, largura, o que tem na cabeça), rosto (formato, olho, nariz, idade) e o jeito de ficar de pé. Cubra os nomes: dá para saber quem é quem pela sombra?
 - **Paleta.** 3 a 7 cores com função: uma domina (60%), uma apoia, uma pequena e forte para o que importa. Tire do tema: ferrugem, casca de fruta, luz de posto. Cor acompanha emoção e muda quando a história muda. Guarde uma para a virada e escreva-a em `reservas`, no `cena.js`: a conferência prova que ela não vazou antes.
 - **Luz.** Hora do dia, direção, o que fica no escuro. Luz igual em tudo é falta de decisão.
 - **Rosto.** Liso por padrão, em qualquer técnica: risco no queixo lê como barba. Hachura no rosto, barba e ruga só quando o personagem pede.
@@ -38,10 +40,10 @@ Escolha o mais forte, não o mais fácil. Bom sinal: dá para descrever a imagem
 - **Final.** A última imagem responde à primeira. Volte ao lugar do começo com outro sentido, ou mostre a consequência.
 
 ## 5. Prove com três quadros, depois planeje
-A direção só vale quando existe em imagem: três **quadros de estilo** em tamanho cheio, antes de animar. Depois, `planos.md`: uma linha por ideia, com o que **acontece** (verbo), não com o que "aparece". Tamanhos variam; três iguais seguidos reprovam. Como fazer: [etapas.md](etapas.md).
+A direção só vale quando existe em imagem: três **quadros de estilo** em tamanho cheio (cinco em história), antes de animar. Depois, `planos.md`: uma linha por ideia, com o que **acontece** (verbo), não com o que "aparece". Tamanhos variam; três iguais seguidos reprovam. Como fazer: [etapas.md](etapas.md).
 
 ## 6. Não se repita
 `memoria.js` mostra os visuais recentes desta pessoa. Fuja de paleta, técnica, câmera e final já usados, a menos que seja série.
 
 ## Minimalismo de propósito
-Fundo liso, poucas formas e silêncio são ótimos quando **cada escolha é exata**: proporção, espaço vazio com peso, um movimento perfeito, uma cor. Escreva na direção que é minimalista e por quê. Vazio por falta de trabalho aparece na hora.
+Fundo liso, poucas formas e silêncio são ótimos quando **cada escolha é exata**: proporção, espaço vazio com peso, um movimento perfeito, uma cor. Escreva na direção que é minimalista e por quê, com a linha `- de propósito, fundo: motivo` de [etapas.md](etapas.md). Vazio por falta de trabalho aparece na hora.

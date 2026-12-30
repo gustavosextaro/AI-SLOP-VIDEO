@@ -47,6 +47,10 @@ module.exports = {
     const d = projeto('receita', { cena: `export default async palco => ({ tempo: { duracao: 3, marcos: {}, partes: undefined }, legenda: false, ${tr.replace("'virada'", '1')}, cenas: [{ id: 'a', cena: ${fn} }] });`.replace(', marcos: {}, partes: undefined', '') });
     await abre(d, async (V, q) => { exige(riscos(await q(1.5), [0, 0, 1079, 1919]) > 0.01, 'quadro vazio'); exige(await V.som(), 'trilha muda'); });
   },
+  'a receita de cenário e atuação desenha, anota as camadas e não é reprovada': async () => {
+    const fn = fs.readFileSync(path.join(__dirname, '../referencias/tecnicas/cenario-e-atuacao.md'), 'utf8').match(/\/\/ receita:.*\n([\s\S]*?)\n```/)[1], D = require('../motor/desenho'), d = projeto('receita-cenario', { cena: `export default async palco => ({ tempo: { duracao: 3 }, legenda: false, cenas: [{ id: 'a', cena: ${fn} }] });` });
+    await abre(d, async V => { const p = V.paginas[0], r = await D.avaliar([await D.doInstante(V, p, 1.2, await p.quadro(1.2, { tipo: 'png' }))], { pasta: d }); exige(!r.reprova.length && r.medida.camadas >= 4, JSON.stringify(r)); });
+  },
   'as receitas de transformação desenham e mudam do começo ao meio': async () => {
     const md = fs.readFileSync(path.join(__dirname, '../referencias/tecnicas/transformacoes.md'), 'utf8'), R = [...md.matchAll(/\/\/ receita: (.*)\n([\s\S]*?)\n```/g)], { mudou } = require('../motor/livre/repeticao');
     exige(R.length === 5, `${R.length} receitas`);

@@ -5,8 +5,13 @@
      <g data-ocupa="mapa">                                          em SVG e HTML: qualquer elemento visível
    tipos: rosto, mao, objeto. Declare só o que precisa ser visto; o cenário não conta. */
 const W = 1080, H = 1920;
-let lista = [];
-export const limparZonas = () => (lista = []);
+let lista = [], notas = [];
+export const limparZonas = () => ((notas = []), (lista = []));
+/* o que o desenho tem neste quadro: gente e pose, camada, material, lugar, hora. figura.js e cenario.js anotam sozinhos;
+   motor/desenho.js lê e compara os quadros. A cena só precisa anotar o que desenhou por conta própria:
+     palco.anota('camada', { nome: 'telhados', z: 1800 }) */
+export const anota = (tipo, dados = {}) => { if (notas.length < 4000) notas.push({ tipo, ...dados }); };
+export const desenho = () => notas;
 export function ocupa(nome, [x0, y0, x1, y1], tipo = 'objeto') {
   if (![x0, y0, x1, y1].every(Number.isFinite)) throw Error(`ocupa("${nome}"): a caixa precisa de quatro números [x0, y0, x1, y1]`);
   const c = { nome: String(nome), tipo, x0: Math.max(0, x0), y0: Math.max(0, y0), x1: Math.min(W, x1), y1: Math.min(H, y1) };

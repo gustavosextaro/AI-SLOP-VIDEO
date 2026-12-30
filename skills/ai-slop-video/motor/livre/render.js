@@ -132,9 +132,14 @@ module.exports = async function render(pasta) {
       const ts = [];
       for (const s of opt('--estilo', '').split(',').filter(Boolean)) ts.push(await instante(V, s.trim()));
       if (new Set(ts.map(t => t.toFixed(1))).size < 3) throw Error('escolha pelo menos 3 momentos bem diferentes, por exemplo: --estilo "1.2,praca:50%,30"');
+      if (V.projeto.tipo === 'historia' && V.cenas.length > 4 && new Set(ts.map(t => (V.cenas.find(c => t >= c.a && t < c.b) || {}).id)).size < 5) throw Error('história pede pelo menos 5 quadros, cada um de uma cena: lugares, poses e rostos diferentes só se comparam assim');
       const q = [];
-      for (const t of ts) q.push({ t, png: await V.paginas[0].quadro(t, { tipo: 'png' }) });
-      console.log((await require('../estilo').gravar(V.pasta, q)).join('\n'));
+      for (const t of ts) { const png = await V.paginas[0].quadro(t, { tipo: 'png' }); q.push({ t, png, m: await require('../desenho').doInstante(V, V.paginas[0], t, png) }); }
+      const r = await require('../desenho').avaliar(q.map(x => x.m), { pasta: V.pasta, historia: V.projeto.tipo === 'historia' });
+      console.log((await require('../estilo').gravar(V.pasta, q, r)).join('\n'));
+      for (const p of r.reprova) console.log(`REPROVADO, ${p.titulo}: ${p.texto}.`);
+      for (const p of r.proposito) console.log(`De propósito, ${p.titulo}: ${p.motivo}`);
+      if (r.reprova.length) return proximo('o desenho ainda não está no nível: corrija cena.js e tire os quadros de novo, antes de animar o resto. É de propósito? Escreva o motivo em direcao.md, como diz referencias/etapas.md.', cmd('video.js', V.pasta, '--estilo', opt('--estilo', '')));
       await avisa();
       return proximo(`abra cada imagem em tamanho cheio e preencha ${path.join(V.pasta, 'estilo.md')}. Depois:`, cmd('etapa.js', V.pasta));
     }

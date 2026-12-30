@@ -41,6 +41,9 @@ Troca de linguagem inteira, não de filtro. `limpo` (chapado), `xilogravura` (ti
 
 Para um só seu: `acabamento: { nome, papel, tinta, traco: { contorno, hachura, ferve }, glsl: 'vec3 imprime(vec2 px){...}' }`. As funções disponíveis estão no alto de `motor/livre/acabamentos.js`. Regra fixa: não risque onde `lisoEm(px)` vale 1.
 
+## Cenário e atuação
+Lugar com camadas, materiais, elenco sem parentes, poses e a passagem entre elas já existem como peças: leia [cenario-e-atuacao.md](cenario-e-atuacao.md) **antes** de desenhar o primeiro quadro de uma história. Chão liso com céu em degradê e gente de braços caídos são reprovados nos quadros de estilo.
+
 ## Gente
 `F.ficha({ sem, idade, pele, cabelo, rosto, olho, nariz, boca, roupa, corpo })`. O que faltar é sorteado pela semente `sem`, sempre igual. Escreva a ficha inteira de quem importa; deixe o sorteio para figurante. `roupa`, `atras` e `frente` aceitam função, para uniforme, chapéu ou o que você inventar.
 

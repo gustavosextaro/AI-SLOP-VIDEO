@@ -12,6 +12,10 @@ O render sai como `PREVIA-...mp4`. Prévia não é entrega. **"Passou na confer�
 Compare com o melhor vídeo que você já viu nesse estilo, não com a versão anterior. Em cada folha:
 - **Contra a régua:** ponha ao lado dos quadros de `estilo/`. Algum plano ficou abaixo deles?
 - **Encha o olho:** tape o terço do meio com a mão. O de cima e o de baixo têm algo que valha ver?
+- **Lugares:** ponha dois lado a lado. Fora a cor, o que mudou? Que objeto conta quem vive ali?
+- **Corpo:** tape rosto e legenda. A linha das costas, o peso e as mãos dizem o sentimento? Procure braço caído dos dois lados, ombro reto e pose igual à do plano anterior.
+- **Quem não fala:** olhe só para essa pessoa durante a fala da outra. E o fundo, alguém vive ali?
+- **Material:** cubra a cor. Pano, pedra e madeira ainda se distinguem?
 - **De longe** (miniatura): dá para saber o que é? Os quadros parecem um filme ou a mesma imagem repetida?
 - **De perto** (`olhar.js PASTA "cena:0.3" --cheio`): borda, encaixe, sombra, objeto cortado, mão atravessando, texto apertado.
 - **Rosto em tamanho cheio** (`cheio-*.png`): olhe queixo, olhos, boca, mãos. Rosto de criança e de mulher não leva risco nem hachura no queixo e em volta da boca. Risco ou sombra no queixo que parece barba, olho torto e dente estranho não aparecem na folha.
@@ -33,6 +37,7 @@ Compare com o melhor vídeo que você já viu nesse estilo, não com a versão a
 | Sintoma | Tente |
 |---|---|
 | genérico | volte à direção: a ideia é que está fraca. Refaça o plano mais comum, não a cor |
+| cenário vazio, corpo duro, elenco parecido | [cenario-e-atuacao](tecnicas/cenario-e-atuacao.md): quatro andares, pose com peso, `elenco` |
 | vazio | primeiro plano desfocado, camadas atrás, textura, luz com recorte |
 | terço de baixo morto, assunto miúdo | aproxime a câmera, desça o assunto, ponha algo em primeiro plano. "É por causa dos botões do aplicativo" não vale: só o texto respeita a margem |
 | chapado | uma luz principal, lado escuro, contraluz, sombra de contato |

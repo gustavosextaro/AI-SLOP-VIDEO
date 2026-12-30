@@ -15,6 +15,7 @@ Cada bloco `// receita:` é a função `cena` de uma cena. Um bloco `// comum`, 
 | [tipografia](tecnicas/tipografia.md) | texto como protagonista, letra com volume |
 | [papel-recortado](tecnicas/papel-recortado.md) | camadas de papel, teatro, colagem |
 | [ilustracao-em-chapas](tecnicas/ilustracao-em-chapas.md) | filme 2D com gente, profundidade e acabamento trocável (gravura, aquarela, risografia, azulejo, limpo) |
+| [cenario-e-atuacao](tecnicas/cenario-e-atuacao.md) | história desenhada: lugares com camadas, materiais, poses, elenco variado, figurantes vivos |
 | [ilustracao](tecnicas/ilustracao.md) | desenho com textura e atuação |
 | [gravura](tecnicas/gravura.md) | xilogravura, carimbo, cartaz impresso, linha entalhada |
 | [aquarela](tecnicas/aquarela.md) | pigmento, papel, mancha que nasce |

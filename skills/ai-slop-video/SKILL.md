@@ -30,7 +30,7 @@ O processo é fixo; o resultado, nunca. São doze etapas, cada uma com um arquiv
 4. **Direção de arte** (`direcao.md`). [direcao-de-arte.md](referencias/direcao-de-arte.md): três caminhos de mundos diferentes, o óbvio descartado, o mais forte escolhido. Conte a ideia à pessoa em uma ou duas frases e siga.
 5. **Voz.** Monte e revise tudo com `teste-audio.js PASTA`, sem gastar. Voz final: [conexao-elevenlabs.md](referencias/conexao-elevenlabs.md) e [narracao.md](referencias/narracao.md), estimativa antes, **uma geração**.
 6. **Alinhamento.** `alinhar.js PASTA --audio <arquivo>`. As cenas se ajustam sozinhas aos tempos reais. Depois, `ritmo-voz.js PASTA` (pausas do roteiro) e `nivelar-voz.js PASTA` (volume por frase). Convide a pessoa a ouvir com `ouvir-voz.js PASTA`; **nunca abra nem responda essa página por ela**.
-7. **Quadros de estilo** (`estilo.md`). Leia [motor-livre.md](referencias/motor-livre.md) e, em [tecnicas.md](referencias/tecnicas.md), de um a três guias. Desenhe em `cena.js` três momentos no nível final, `video.js PASTA --estilo "2,cena:50%,31"`, abra em tamanho cheio e dê nota. Eles são a régua do resto.
+7. **Quadros de estilo** (`estilo.md`). Leia [motor-livre.md](referencias/motor-livre.md) e, em [tecnicas.md](referencias/tecnicas.md), de um a três guias. História desenhada: [cenario-e-atuacao.md](referencias/tecnicas/cenario-e-atuacao.md) é obrigatório. Desenhe em `cena.js` três momentos no nível final (cinco em história), `video.js PASTA --estilo "2,cena:50%,31"`, abra em tamanho cheio e dê nota. Cenário vazio, corpo duro e rostos parentes reprovam aqui. Eles são a régua do resto.
 8. **Planos** (`planos.md`). `etapa.js PASTA --planos`; uma imagem por ideia falada. Anime **um plano por vez** e olhe com `olhar.js PASTA "cena:0.2/0.8"` antes do próximo (`--cheio` para rosto e mão).
 9. **Crítica do rascunho.** `video.js PASTA --rapido`, `conferir.js PASTA`, [critica.md](referencias/critica.md): abra todas as folhas, escreva o que está fraco e corrija.
 10. **Render.** `video.js PASTA`. Sai `PREVIA-...mp4`.
@@ -42,6 +42,7 @@ O processo é fixo; o resultado, nunca. São doze etapas, cada uma com um arquiv
 ## O que separa bom de genérico
 - A ideia vem do tema, não da ferramenta. Objeto sozinho no centro, fundo em degradê, nuvens e gramado, partículas e zoom lento são o que todo mundo recebe.
 - Todo quadro tem frente, meio e fundo, uma luz que manda e um lugar para o olho pousar.
+- Cada lugar é outro lugar, cada pessoa tem outra silhueta, e o corpo diz o sentimento antes da legenda. Quem não fala reage.
 - Tamanhos de plano variam. Algo acontece no primeiro quadro. O final responde ao começo.
 - Movimento tem peso: antecipa, passa do ponto, assenta. Partes atrasam umas das outras.
 - Detalhe de perto, som do lugar, silêncio antes da virada.

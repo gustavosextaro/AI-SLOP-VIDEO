@@ -144,7 +144,7 @@ const { normalizar } = require('../motor/util'),
     ]).stderr,
     par = [...fz.matchAll(/freeze_start: ([\d.]+)/g)].map(x => +x[1]),
     pre = [...fz.matchAll(/black_start:([\d.]+)/g)].map(x => +x[1]);
-  const video = abrirVideo(mp4, ['geral', 'miudo', 'parado', 'plano', ...((V.reservas || []).length ? ['cor'] : [])]),
+  const video = abrirVideo(mp4, ['geral', 'miudo', 'parado', 'plano', ...(livre && V.projeto.tipo === 'historia' ? ['fundo'] : []), ...((V.reservas || []).length ? ['cor'] : [])]),
     pausas = V.paradas || [],
     { ruins, curtos } = parados(video, pausas),
     parFora = par.filter(t => !pausas.some(p => t >= p.de - 0.3 && t < p.ate)),
@@ -214,7 +214,7 @@ const { normalizar } = require('../motor/util'),
   /* ---- vídeo genérico? ---- */
   const iguais = livre ? planosIguais(video, (est.planos || []).length > V.cenas.length ? est.planos.map(p => ({ id: 'plano ' + p.n, a: p.t, b: p.ate })) : V.cenas) : []; // nos modelos prontos o quadro fixo é o formato
   for (const g of iguais) pedeOlho.push(['composição repetida', `${g.cenas.join(', ')} (${g.em.join(', ')} s) usam o mesmo desenho de quadro${g.raios ? ', com jeito de objeto no centro e raios em volta' : ''}. Mude ângulo, distância ou lugar do objeto, ou explique por que a repetição é a ideia`]);
-  const med = medidas(video), avisos = [...avisosDe(med, V.projeto.tipo === 'historia'), ...pedeOlho];
+  const med = medidas(video), avisos = [...avisosDe(med, V.projeto.tipo === 'historia'), ...(livre && V.projeto.tipo === 'historia' ? await require('../motor/desenho').doVideo(T.desenho, video, V.cenas, V.pasta) : []), ...pedeOlho];
   video.fechar();
   add('sinais de vídeo genérico', avisos.length ? null : true, avisos.length ? avisos.map(([k, d]) => `${k}: ${d}`).join('; ') : `detalhe ${med.detalhe}, movimento ${med.movimento}, ${med.composicoes} composições`);
 
