@@ -33,6 +33,16 @@ O que você imaginar. Alguns pedidos para começar:
 
 A duração é a que você quiser.
 
+## Um personagem seu
+
+Descreva um bicho, objeto, comida, criatura ou pessoa, ou mande uma imagem de referência. O Claude desenha em 2D ou 3D, mostra uma folha com poses e caras e espera o seu sim. O personagem fica guardado e atua em qualquer vídeo.
+
+> Crie um mascote para os meus vídeos: um cacto tímido que quer abraço, em 3D.
+
+> Uma abelha mandona explica por que as abelhas dançam.
+
+A abelha está nos exemplos abaixo, e a [cena, a ficha e o roteiro](skills/ai-slop-video/formatos/personagem-2d/exemplo) dela vêm inteiros no projeto.
+
 ## Instalar
 
 **Pelo jeito mais fácil:** abra o Claude Code e mande esta mensagem:
@@ -75,7 +85,7 @@ Um vídeo caprichado leva tempo: conte com dezenas de minutos entre criar e grav
 
 ## Exemplos prontos
 
-Estes 10 modelos vêm junto. São **exemplos do que dá para fazer**, não uma lista para escolher. Se gostar de um, peça pelo nome.
+Estes 12 modelos vêm junto. São **exemplos do que dá para fazer**, não uma lista para escolher. Se gostar de um, peça pelo nome.
 
 <table>
 <tr><td align="center"><img src="imagens/pixel-explicativo.webp" width="300" alt="Exemplo animado do modelo Pixel explicativo"><br>Pixel explicativo</td><td align="center"><img src="imagens/low-poly-retro.webp" width="300" alt="Exemplo animado do modelo Low-poly retrô"><br>Low-poly retrô</td></tr>
@@ -83,6 +93,7 @@ Estes 10 modelos vêm junto. São **exemplos do que dá para fazer**, não uma l
 <tr><td align="center"><img src="imagens/mapa-que-muda.webp" width="300" alt="Exemplo animado do modelo Mapa que muda"><br>Mapa que muda</td><td align="center"><img src="imagens/dias-no-corpo.webp" width="300" alt="Exemplo animado do modelo Dias no corpo"><br>Dias no corpo</td></tr>
 <tr><td align="center"><img src="imagens/bolinhas-com-contador.webp" width="300" alt="Exemplo animado do modelo Bolinhas com contador"><br>Bolinhas com contador</td><td align="center"><img src="imagens/boneco-em-metafora.webp" width="300" alt="Exemplo animado do modelo Boneco em metáfora"><br>Boneco em metáfora</td></tr>
 <tr><td align="center"><img src="imagens/comparacao-de-escala.webp" width="300" alt="Exemplo animado do modelo Comparação de escala"><br>Comparação de escala</td><td align="center"><img src="imagens/teste-zero-a-cem.webp" width="300" alt="Exemplo animado do modelo Teste de zero a cem"><br>Teste de zero a cem</td></tr>
+<tr><td align="center"><img src="imagens/personagem-2d.webp" width="300" alt="Exemplo animado do modelo Personagem 2D"><br>Personagem 2D</td><td align="center"><img src="imagens/personagem-3d.webp" width="300" alt="Exemplo animado do modelo Personagem 3D"><br>Personagem 3D</td></tr>
 </table>
 
 | Modelo | Para que serve | Usa voz? | Exemplo de pedido |
@@ -97,6 +108,8 @@ Estes 10 modelos vêm junto. São **exemplos do que dá para fazer**, não uma l
 | **Boneco em metáfora** | Contar uma ideia sobre hábito, trabalho ou dinheiro só com o corpo de um boneco. | Não. Se quiser, aceita uma ou duas frases. | *"Crie um vídeo no modelo Boneco em metáfora sobre guardar dinheiro aos poucos."* |
 | **Comparação de escala** | Comparar tamanhos, distâncias ou valores, do pequeno ao gigantesco. | Não. Se quiser, aceita duas frases curtas. | *"Crie um vídeo no modelo Comparação de escala com dinossauros, começando por uma galinha."* |
 | **Teste de zero a cem** | Repetir a mesma experiência de 0% a 100% e ver o resultado mudar. | Não. Se quiser, aceita duas frases curtas. | *"Crie um vídeo no modelo Teste de zero a cem com uma almofada cada vez mais macia."* |
+| **Personagem 2D** | Explicar por que ou como algo acontece com um personagem seu, em desenho colorido, que se mete no assunto e reage. | Sim. Também sai com pouca fala ou sem fala. | *"Crie um vídeo no modelo Personagem 2D sobre por que a cebola faz chorar. A personagem é uma joaninha detetive."* |
+| **Personagem 3D** | Contar algo estranho, engraçado ou curioso com um personagem 3D seu, que fala, faz careta e reage. | Sim. Também sai com pouca fala ou sem fala. | *"Crie um vídeo no modelo Personagem 3D sobre animais com superpoderes inúteis. O personagem é um cachorro vira-lata que acha tudo ótimo."* |
 
 No **Pixel explicativo** também dá para pedir *"um conto curto em pixel art, sem fala"*: uma historinha contada só com imagem e música.
 
@@ -118,7 +131,7 @@ claude plugin marketplace update ai-slop-video
 claude plugin update ai-slop-video@ai-slop-video
 ```
 
-Depois, abra uma conversa nova. Nada seu se perde: os vídeos ficam na sua pasta de trabalho, e os modelos que você criar, as bibliotecas e o registro dos seus vídeos ficam em `~/.ai-slop-video`, fora da skill. O que mudou em cada versão está em [NOVIDADES.md](NOVIDADES.md).
+Depois, abra uma conversa nova. Nada seu se perde: os vídeos ficam na sua pasta de trabalho, e os modelos e personagens que você criar, as bibliotecas e o registro dos seus vídeos ficam em `~/.ai-slop-video`, fora da skill. O que mudou em cada versão está em [NOVIDADES.md](NOVIDADES.md).
 
 ## Quanto custa
 
