@@ -42,6 +42,11 @@ module.exports = {
     const d = projeto('zona3d', { cena: `export default async palco => ({ tempo: { duracao: 2 }, legenda: false, cenas: [{ id: 'a', cena: async raiz => { const T = await palco.tres(raiz), { THREE } = T, m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#ff0000' })); T.cena.add(m); T.camera.position.set(0, 0, 8); T.camera.lookAt(0, 0, 0); return c => { m.position.set(-1 + c.tl, 1, 0); palco.ocupa3d(T, 'cubo', m); T.render(); }; } }] });` });
     await abre(d, async (V, q) => { for (const t of [0.3, 1.6]) { const a = await q(t), [z] = await V.paginas[0].avaliar(() => window.motor.zonas()); let sx = 0, sy = 0, n = 0; for (let i = 0; i < a.data.length; i += 4) if (a.data[i] > 120 && a.data[i + 1] < 80) { sx += (i / 4) % a.width; sy += (i / 4 / a.width) | 0; n++; } exige(n && z, 'sem cubo ou sem zona'); const k = 1080 / a.width, x = (sx / n) * k, y = (sy / n) * k; exige(Math.abs((z.x0 + z.x1) / 2 - x) < 25 && Math.abs((z.y0 + z.y1) / 2 - y) < 25, `zona ${JSON.stringify(z)} e cubo em ${x.toFixed()}, ${y.toFixed()}`); } });
   },
+  'a receita do guia desenha sem erro': async () => {
+    const md = fs.readFileSync(path.join(__dirname, '../referencias/tecnicas/ilustracao-em-chapas.md'), 'utf8'), fn = md.match(/\/\/ receita:.*\n([\s\S]*?)\n```/)[1], tr = md.match(/^trilha: a =>[\s\S]*?^}\)/m)[0];
+    const d = projeto('receita', { cena: `export default async palco => ({ tempo: { duracao: 3, marcos: {}, partes: undefined }, legenda: false, ${tr.replace("'virada'", '1')}, cenas: [{ id: 'a', cena: ${fn} }] });`.replace(', marcos: {}, partes: undefined', '') });
+    await abre(d, async (V, q) => { exige(riscos(await q(1.5), [0, 0, 1079, 1919]) > 0.01, 'quadro vazio'); exige(await V.som(), 'trilha muda'); });
+  },
   'trilha: a cama baixa na fala, e as pistas saem iguais duas vezes': async () => {
     const { roda, ok } = require('./apoio'), d = projeto('trilha', { fala: 'narrado', roteiro: 'O barco sai cedo do porto. [pausa 1.6] A luz gira devagar no alto. [pausa 1.4] Ninguém dorme.', cena: `export default async palco => ({ legenda: false, trilha: a => palco.amostras(a, A => { A.palheta(0, { notas: 'Am', dur: a.D, incha: 1 }); A.chuva(0, { dur: a.D }); A.sino(1); A.gota(2); }), cenas: [{ id: 'a', cena: async () => () => {} }] });` });
     ok(roda('teste-audio.js', d));

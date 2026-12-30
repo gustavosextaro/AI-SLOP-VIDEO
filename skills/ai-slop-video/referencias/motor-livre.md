@@ -105,8 +105,16 @@ trilha: a => {
 
 A música abaixa sozinha quando há voz.
 
+Trilha longa ou com muitos sons: `palco.amostras` é mais rápida e separa pistas ([ilustracao-em-chapas](tecnicas/ilustracao-em-chapas.md#trilha-em-amostras)). `trilha.js PASTA` gera só o som.
+
+## O que a cena promete
+A conferência cobra no vídeo pronto. Vale em 2D e em 3D:
+- `palco.ocupa(nome, [x0, y0, x1, y1], 'rosto' | 'mao' | 'objeto')` em cada quadro, `palco.ocupa3d(T, nome, malha)` ou `data-ocupa="nome"`: a legenda não pode cobrir.
+- `reservas: [{ nome, cor, desde }]`: a cor não aparece antes do instante `desde`.
+- `parada: 'porque...'` na cena, ou `paradas: [{ de, ate, porque }]`: silêncio visual de propósito.
+
 ## Ver enquanto faz
-`video.js PASTA --info` (tempos), `--folha` (visão geral), `--quadros "3.2,queda+0.4,praca:40%" --largura 700` (de perto; aceita segundo, marco, parte e id de cena). Olhe **cada cena de perto antes de escrever a próxima**. Erro de código aparece com o nome da cena.
+`olhar.js PASTA "praca:0.2/0.8, 12.3, 10-12:0.25"` (o mais rápido), `video.js PASTA --info` (tempos), `--folha` (visão geral), `--quadros "3.2,queda+0.4,praca:40%" --largura 700` (de perto; aceita segundo, marco, parte e id de cena). Olhe **cada cena de perto antes de escrever a próxima**. Erro de código aparece com o nome da cena.
 
 ## Se demorar
 O motor mede sua máquina e escolhe quantas páginas abrir. O que pesa, em ordem: `borrao`, vidro com `transmission`, `foco` com `maximo` alto, sombra em muitos objetos, shader com muitos passos. `--rapido` faz rascunho em tamanho menor. Multidão: `sombra: false` no fundo e menos gente longe da câmera. Muitas peças soltas: `T.fundir` ou `T.repetir`.

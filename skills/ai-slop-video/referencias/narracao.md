@@ -63,6 +63,9 @@ Confira a página: os números mudam, e a ferramenta conectada pode aceitar meno
 3. Divergências marcadas como `REVISAR`: diga o instante e o trecho. "Mantenha" ouvido como "mantém" costuma ser erro da transcrição, mas só quem ouve confirma. Com o sim da pessoa: `--aceitar "motivo"`.
 4. Se a ferramenta devolver tempos por palavra ou por caractere, dá para usar com `--palavras tempos.json`.
 
+5. Pausas do roteiro: escreva `[pausa 1.2]` em `roteiro.txt` (não mande isso para a voz) e rode `ritmo-voz.js PASTA`. Ele abre o silêncio pedido, encurta sobra e avisa se não achou onde. Depois, `nivelar-voz.js PASTA` aproxima o volume das frases sem achatar. Os dois guardam o original em `audio/antes/`.
+6. Convide a pessoa a ouvir: `ouvir-voz.js PASTA` abre uma página para ela. Sem isso a entrega sai com o aviso "falta uma pessoa ouvir" ([conferencia.md](conferencia.md#estado-da-voz)).
+
 Não descreva timbre, emoção ou sotaque como se tivesse ouvido. Você só tem medidas e transcrição.
 
 ## No modo `pouca-fala`
