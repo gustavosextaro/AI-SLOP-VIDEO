@@ -109,7 +109,7 @@ D.desenhar();
 ```
 
 ### `D.G.organico(partes, { passo = 0.05, une = 0.08 })` → geometria
-Peças simples que se fundem numa pele só, sem emenda. É a base de rosto, bicho, mão, roupa e planta: use no lugar de esferas e cilindros encostados.
+Peças simples que se fundem numa pele só, sem emenda. É a base de rosto, bicho, mão, roupa e planta: use no lugar de esferas e cilindros encostados. Personagem que fala e gesticula não se monta à mão: escreva uma ficha, por [personagem.md](personagem.md).
 
 - **Peças que somam:** `{ bola: [x, y, z], r }` (`r` é um número ou `[rx, ry, rz]`), `{ de: [x, y, z], ate: [x, y, z], r }` (`r` é um número ou `[raio no começo, raio no fim]`), `{ caixa: [x, y, z], lados: [w, h, d], r }` e `{ rosca: [x, y, z], R, r }`.
 - **Em qualquer peça:** `gira: [rx, ry, rz]`, `cor`, `une` (maciez da emenda só dela) e `espelha: true` (repete em -x: orelha, olho, perna).

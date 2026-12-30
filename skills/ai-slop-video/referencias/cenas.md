@@ -41,6 +41,7 @@ module.exports = (k, motor) => {
 | 3D de poucos polígonos | [desenho-3d.md](desenho-3d.md) |
 | formas, texto e máscaras em 1080 × 1920 | [desenho-2d.md](desenho-2d.md) |
 | 3D de superfícies lisas | [desenho-3d-liso.md](desenho-3d-liso.md) |
+| personagem: ficha, gestos e caras | [personagem.md](personagem.md) |
 | mapas | [mapas.md](mapas.md) |
 | bolinhas, física, contador | [simulacao.md](simulacao.md) |
 

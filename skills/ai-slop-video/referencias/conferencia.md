@@ -21,7 +21,7 @@ O passo a passo de crítica e aprovação está em [critica.md](critica.md). Aqu
 | quadros repetíveis | refeitos fora de ordem, saem iguais | tire valor acumulado; tudo sai de `c.t` |
 | zona segura, sobreposição | nenhum texto fora ou em cima de outro, inclusive os que a cena escreve com `k.texto` | mova `x`/`y`, encurte ou, se for só cenário, use `k.decorativo` |
 | tempo de leitura | aviso quando título, rótulo ou aviso some antes de 0,5 s mais 0,3 s por palavra | encurte o texto, ou deixe-o entrar antes ou sair depois |
-| personagem cortado | aviso quando passa mais de 0,75 s pela metade na borda | abra a câmera ou tire-o inteiro do quadro |
+| personagem cortado | aviso quando passa mais de 0,75 s pela metade na borda | abra a câmera ou tire-o inteiro do quadro. Personagem em 3D liso não é medido: confira no olho |
 | exatidão da imagem | aviso até a tabela de `fontes.md` ser preenchida | faça a revisão abaixo |
 
 Também viram pergunta na crítica: planos com a mesma composição, trecho quase parado e zonas não declaradas.
@@ -40,6 +40,7 @@ Abra todas as folhas de `saida/conferencia/` (1 quadro por segundo, tirados do M
 - rótulo aponta para a coisa certa; nada importante coberto por título ou legenda;
 - nada cortado, preto, vazado, flutuando ou atravessando outro objeto;
 - textos com acento correto; mãos, olhos e partes do corpo no lugar;
+- o personagem é igual ao da folha aprovada e reage ao que está sendo dito ([personagem.md](personagem.md));
 - nenhum elemento sobrou do exemplo do formato;
 
 Na dúvida, amplie: `--quadros "12.4,casca+0.2"`. Corrija, renderize e confira outra vez.

@@ -15,6 +15,10 @@ const { RAIZ, FALAS, listarFormatos, acharFormato } = require('./formatos'),
   { fonteBitmap } = require('./fonte'),
   { simular } = require('./simulacao'),
   { silabas, boca, balbuciar } = require('./boca'),
+  { criarPersonagem2d } = require('./personagem2d'),
+  { criarPersonagem3d } = require('./personagem3d'),
+  { gesto } = require('./atuacao'),
+  desenho = require('./volume2d'),
   mapas = require('./mapa'),
   editorial2d = require('./editorial2d');
 const FONTES = path.join(__dirname, 'fontes');
@@ -111,6 +115,11 @@ async function montar(pasta, { semCache = false } = {}) {
     /* --rapido desenha o 3D liso com metade da resolução */
     criar3dLiso: (S, o = {}) => criar3dLiso(S, process.env.VIDEO_RAPIDO ? { ...o, escala: 0.5 } : o),
     editorial2d: (S, o) => editorial2d(motor, S, o),
+    /* qualquer personagem, a partir de uma ficha: referencias/personagem.md */
+    criarPersonagem2d: (S, ficha) => criarPersonagem2d(S, ficha, { registrar: motor.registrar }),
+    criarPersonagem3d,
+    gesto,
+    desenho,
     fonteBitmap,
     FONTES,
     imagem,
