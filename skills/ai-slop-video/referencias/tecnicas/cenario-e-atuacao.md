@@ -63,7 +63,11 @@ Quatro andares: **céu, longe, meio, frente**. Cada lugar da história tem horiz
 
 Pose sua: `peso` (-1 a 1, a perna que carrega), `curva`, `lean`, `ombros`, `quadril`, `encolhe` e mão com destino, `maoD: { em: 'queixo', dx: 6 }` (rosto boca queixo orelha olhos testa cabeca peito barriga quadril costas bolso outro coxa joelho frente lado alto baixo). Ela também serve em `vive`: `[1.2, (ficha, f, t) => ({ ... })]`.
 
-**No tempo:** `F.vive(ficha, x, y, [[segundo, pose, opções], ...], c.tl, { esc, fala, olha })` faz a passagem inteira: recua, vai, passa do ponto, assenta, com mão, cabelo e pano atrasados. `{ x: 700 }` numa pose anda até lá, sem escorregar o pé. Quem **não** fala também tem pauta: a reação começa uns 0,2 s depois da palavra. `F.figurante(ação, ficha ou número, x, y, c.t)` dá vida ao fundo.
+**No tempo:** `F.vive(ficha, x, y, [[segundo, pose, opções], ...], c.tl, { esc, fala, olha })` faz a passagem inteira: recua, vai, passa do ponto, assenta, com mão, cabelo e pano atrasados. `{ x: 700 }` numa pose anda até lá, sem escorregar o pé. Quem **não** fala também tem pauta: a reação começa uns 0,2 s depois da palavra.
+
+**Pose parada por mais de 1,5 s é quadro morto.** Dentro do plano, alguém faz uma segunda coisa (olha, recua, larga, aponta) e a câmera anda: de lado para as camadas se separarem, para a frente até o rosto, ou acompanhando quem corre. Alterne plano de 1 s com plano de 3 s; história narrada pede um plano novo a cada 1,5 a 2 s, em média. Objeto do lugar também age: pano no varal, fumaça, água, sombra que cresce.
+
+`F.figurante(ação, ficha ou número, x, y, c.t)` dá vida ao fundo.
 
 ## O que reprova
 `video.js PASTA --estilo` mede os quadros e barra a etapa: fundo liso, menos de quatro camadas, todos os lugares iguais, corpo reto e simétrico, pose repetida, rostos parentes, rosto que some no fundo, gente congelada. A conferência mede de novo no vídeo inteiro. O número só diz que está vazio; se está bonito, quem diz é você, em `estilo/comparar.png`.

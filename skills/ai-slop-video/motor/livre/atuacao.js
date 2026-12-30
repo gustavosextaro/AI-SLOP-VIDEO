@@ -142,10 +142,10 @@ export function atuacao(X, I) {
     /* respiro, troca de olhar e mão que nunca congela */
     const w = (k, h) => (ru(s * 7 + k, t * h) - 0.5) * 2 * vida, olhar = floor(t * 0.55 + hash(s, 8)), ox = hash(s * 3, olhar) > 0.62 ? (hash(s * 5, olhar) - 0.5) * 1.1 * vida : 0;
     const cara = {}; for (const [k, v] of Object.entries(n)) if (k.startsWith('c_') && !/c_o[xy]$/.test(k)) cara[k.slice(2)] = v;
-    cara.olho = o.olha || [clamp((n.c_ox || 0) + ox, -1, 1), n.c_oy || 0]; cara.roll += 0.03 * w(1, 0.5) + 0.05 * fala * w(2, 2.4); cara.yaw += 0.05 * w(3, 0.4); cara.pitch += 0.05 * fala * w(4, 3) + 0.02 * w(5, 0.6);
+    cara.olho = o.olha || [clamp((n.c_ox || 0) + ox, -1, 1), n.c_oy || 0]; cara.roll += 0.05 * w(1, 0.5) + 0.05 * fala * w(2, 2.4); cara.yaw += 0.09 * w(3, 0.4); cara.pitch += 0.05 * fala * w(4, 3) + 0.02 * w(5, 0.6);
     if (o.fala) { cara.boca = max(0, fala); cara.sobr += 0.3 * fala * max(0, w(6, 1.6)); }
-    const cab = q => q.n.qx + q.n.cur * 0.6 + q.n.lean * F.tronco + q.at / esc, arr = clamp((cab(antes) - cab({ n, at })) / 30 + 0.12 * vai(t, 0.45, hash(s, 9)) * vida, -1.4, 1.4), g = 3 + 9 * fala;
-    const p = { ...base, v: n.v, qx: n.qx, qy: n.qy, lean: n.lean + 0.008 * w(7, 0.5), quadril: n.tq, ombros: n.to + 0.01 * w(8, 0.45), curva: n.cur + 1.6 * w(9, 0.4), peso: n.volta, encolhe: max(0, n.enc), peito: n.peito, cabX: n.cabX, cabY: n.cabY, saia: n.saia + arr * 0.5, arrasto: arr, exato: true,
+    const cab = q => q.n.qx + q.n.cur * 0.6 + q.n.lean * F.tronco + q.at / esc, arr = clamp((cab(antes) - cab({ n, at })) / 30 + 0.12 * vai(t, 0.45, hash(s, 9)) * vida, -1.4, 1.4), g = 5 + 10 * fala, bal = w(14, 0.42); // quem segura a pose ainda troca o peso
+    const p = { ...base, v: n.v, qx: n.qx + 5 * bal, qy: n.qy, lean: n.lean + 0.022 * w(7, 0.5) - 0.02 * bal + 0.03 * fala * w(15, 1.8), quadril: n.tq, ombros: n.to + 0.01 * w(8, 0.45), curva: n.cur + 3 * w(9, 0.4) - 3 * bal, peso: n.volta, encolhe: max(0, n.enc), peito: n.peito, cabX: n.cabX, cabY: n.cabY, saia: n.saia + arr * 0.5, arrasto: arr, exato: true,
       maoE: [n.mEx + g * w(10, 0.7), n.mEy + g * w(11, 0.8)], maoD: [n.mDx + g * w(12, 0.75), n.mDy + g * w(13, 0.7)], peE: [n.pEx, min(0, n.pEy), n.pEr], peD: [n.pDx, min(0, n.pDy), n.pDr], dobraE: n.dE, dobraD: n.dD, joelhoE: n.jE, joelhoD: n.jD, ...o.p, cara: { ...cara, ...o.cara } };
     I.pessoa(F, at, y, p, esc, o.antes);
     return { x: at, p };
