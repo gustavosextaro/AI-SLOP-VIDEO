@@ -1,4 +1,4 @@
-/* Folhas para olhar, com código impresso dentro da imagem, e a crítica escrita que libera a entrega. */
+/* Folhas para olhar e a crítica escrita que libera a entrega. O que prova que alguém olhou é o que está escrito sobre cada imagem. */
 const fs = require('fs'),
   path = require('path'),
   crypto = require('crypto'),
@@ -13,8 +13,8 @@ const NOTAS = [
   ['Final', 'fecha a ideia e deixa uma imagem'],
 ];
 const MINIMA = require('./padroes').BASE.critica.notaMinima;
+/* só para rodadas antigas, de quando cada folha trazia um código impresso */
 const hash = s => crypto.createHash('sha256').update('folha:' + s.trim().toUpperCase()).digest('hex');
-const novoCodigo = () => [...crypto.randomBytes(4)].map(b => 'ACDEFHJKLMNPRTUVWXY347'[b % 22]).join('');
 
 async function folhas(mp4, D, cenas, dir) {
   const { createCanvas, loadImage } = require('@napi-rs/canvas'),
@@ -28,7 +28,7 @@ async function folhas(mp4, D, cenas, dir) {
   };
   const monta = async (nome, ts, cols, larg, titulo) => {
     const alt = Math.round((larg * 16) / 9), lin = Math.ceil(ts.length / cols), P = 6, R = 40,
-      c = createCanvas(cols * (larg + P) + P, lin * (alt + P) + P + R), g = c.getContext('2d'), cod = novoCodigo();
+      c = createCanvas(cols * (larg + P) + P, lin * (alt + P) + P + R), g = c.getContext('2d');
     g.fillStyle = '#17181b';
     g.fillRect(0, 0, c.width, c.height);
     for (const [i, t] of ts.entries()) {
@@ -42,9 +42,9 @@ async function folhas(mp4, D, cenas, dir) {
     }
     g.fillStyle = '#ffd84a';
     g.font = 'bold 20px sans-serif';
-    g.fillText(`${titulo}   código desta folha: ${cod}`, 12, c.height - 13);
+    g.fillText(titulo, 12, c.height - 13);
     fs.writeFileSync(path.join(dir, nome), c.toBuffer('image/png'));
-    codigos[nome] = hash(cod);
+    codigos[nome] = '';
     saidas.push(path.join(dir, nome));
   };
   try {
@@ -59,11 +59,11 @@ async function folhas(mp4, D, cenas, dir) {
     const pasta = path.resolve(dir, '../..'), est = (() => { try { return JSON.parse(fs.readFileSync(path.join(pasta, 'saida/estado.json'), 'utf8')); } catch { return {}; } })();
     if (est.planos && est.planos.length && est.estado !== 'rascunho') {
       const cheio = async (nome, im, titulo) => {
-        const c = createCanvas(1080, 1964), g = c.getContext('2d'), cod = novoCodigo();
+        const c = createCanvas(1080, 1964), g = c.getContext('2d');
         g.fillStyle = '#17181b'; g.fillRect(0, 0, 1080, 1964); g.drawImage(im, 0, 0, 1080, 1920);
-        g.fillStyle = '#ffd84a'; g.font = 'bold 24px sans-serif'; g.fillText(`${titulo}   código: ${cod}`, 14, 1951);
+        g.fillStyle = '#ffd84a'; g.font = 'bold 24px sans-serif'; g.fillText(titulo, 14, 1951);
         fs.writeFileSync(path.join(dir, nome), c.toBuffer('image/png'));
-        codigos[nome] = hash(cod);
+        codigos[nome] = '';
         saidas.push(path.join(dir, nome));
       };
       const capa = ['capa.png', 'TESTE-capa.png'].map(f => path.join(pasta, 'saida', f)).filter(f => fs.existsSync(f)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
@@ -84,10 +84,13 @@ function rodadas(pasta) {
   return (fs.existsSync(d) ? fs.readdirSync(d) : []).filter(f => /^rodada-\d+\.md$/.test(f)).map(f => +f.match(/\d+/)[0]).sort((a, b) => a - b).map(n => ({ n, arq: path.join(d, `rodada-${n}.md`) }));
 }
 const shaDe = arq => (fs.readFileSync(arq, 'utf8').match(/^Vídeo: `([0-9a-f]{64})`/m) || [])[1];
+/* ficha que ninguém preencheu não conta: a próxima versão usa o mesmo número e continua cobrando os defeitos da última crítica de verdade */
+const emBranco = arq => { const md = ler(arq); return !/^- .{15,}/m.test(parte(md, 'Defeitos')) && !/^- [^:\n]+:[ \t]*\S/m.test(parte(md, 'Folhas abertas')) && !/^- .*:[ \t]*\**\d/m.test(parte(md, 'Notas')) && !/resposta:[ \t]*\S/.test(md); };
 /* uma rodada por versão do vídeo: o mesmo arquivo continua na mesma crítica */
 function abrirRodada(pasta, sha, codigos, avisos) {
-  const R = rodadas(pasta), ult = R.at(-1);
+  const R = rodadas(pasta); let ult = R.at(-1);
   if (ult && shaDe(ult.arq) === sha) return ult;
+  while (ult && emBranco(ult.arq)) { fs.rmSync(ult.arq); R.pop(); ult = R.at(-1); }
   const n = (ult ? ult.n : 0) + 1, arq = path.join(dirC(pasta), `rodada-${n}.md`),
     antes = ult ? parte(ler(ult.arq), 'Defeitos') : '';
   fs.mkdirSync(dirC(pasta), { recursive: true });
@@ -97,8 +100,8 @@ Vídeo: \`${sha}\`
 Seja o crítico mais duro que você conhece, não o autor. Só vale o que você VIU nas folhas.
 
 ## Folhas abertas
-<!-- Abra cada imagem e copie o código impresso no rodapé dela. -->
-${Object.keys(codigos).map(f => `- ${f}: `).join('\n')}
+<!-- Abra cada imagem. Uma linha por folha: o quadro mais forte e o mais fraco dela, com o instante e o que se vê. Cortar e colar a mesma frase não vale. -->
+${Object.keys(codigos).filter(f => !/^cheio-/.test(f)).map(f => `- ${f}: `).join('\n')}
 
 ${Object.keys(codigos).some(f => /^cheio-/.test(f)) ? `## Tamanho cheio
 <!-- Uma linha por imagem "cheio": o que viu e o que achou. Rosto: risco ou sombra no queixo que parece barba, olho torto, dente estranho, mão atravessando. Está limpo? Diga o que olhou. -->
@@ -110,7 +113,7 @@ ${Object.keys(codigos).filter(f => /^cheio-/.test(f)).map(f => `- ${f}: `).join(
 |---|---|---|---|
 
 ## Defeitos
-<!-- ${n === 1 ? 'Pelo menos 3: sempre existem.' : 'O que ainda está fraco. Se não sobrou nada, diga por quê.'} Uma linha: - instante: defeito -> como corrigir -->
+<!-- ${n === 1 ? 'Pelo menos 3: sempre existem.' : 'O que ainda está fraco. Se não sobrou nada, diga por quê.'} Uma linha: - instante: defeito -> como corrigir. Vai ficar assim? Escreva - instante: defeito -> aceito: por quê. Defeito sem "aceito" segura a aprovação, e o aceito vai na mensagem da entrega. -->
 
 ${antes ? `## O que mudou desde a rodada ${ult.n}
 <!-- Para cada defeito da rodada anterior: o que fiz e como ficou nos quadros novos. -->
@@ -132,15 +135,18 @@ ${NOTAS.map(([k, d]) => `- ${k} (${d}): `).join('\n')}
 const ler = arq => fs.readFileSync(arq, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
 const parte = (md, t) => ((md.split(new RegExp(`^## ${t}.*$`, 'm'))[1] || '').split(/^## /m)[0] || '').trim();
 /* devolve a lista do que ainda impede a aprovação */
+/* defeitos da última ficha: os que alguém aceitou por escrito, e os que continuam abertos */
+function defeitos(md) { const L = parte(md, 'Defeitos').split('\n').filter(l => /^- .{15,}/.test(l) && !/^- (nenhum|nada)/i.test(l)).map(l => l.slice(2).trim()), A = l => l.match(/^(.*?)(?:->|→)?\s*aceito:\s*(.{15,})$/i); return { abertos: L.filter(l => !A(l)), aceitos: L.map(A).filter(Boolean).map(m => ({ defeito: m[1].replace(/(->|→)\s*$/, '').trim(), porque: m[2].trim() })) }; }
 function revisar({ pasta, sha, codigos, avisos, D, livre }) {
   const R = rodadas(pasta), ult = R.at(-1), P = [];
   if (!ult || shaDe(ult.arq) !== sha) return { ult, notas: {}, problemas: ['falta a crítica desta versão do vídeo: rode conferir.js'] };
   const md = ler(ult.arq), ab = parte(md, 'Folhas abertas');
   for (const [f, h] of Object.entries(codigos)) {
     const l = ab.split('\n').find(l => l.includes(f + ':')) || '', c = l.slice(l.indexOf(f) + f.length + 1).replace(/[`*]/g, '').trim();
-    if (!c) P.push(`folha não aberta: ${f} (falta o código que está escrito nela)`);
-    else if (hash(c) !== h) P.push(`o código "${c}" não é o que está em ${f}: abra a imagem`);
+    if (h ? hash(c) === h : /^cheio-/.test(f) || (c.length >= 30 && /\d/.test(c))) continue;
+    P.push(`"Folhas abertas": diga o que viu em ${f}, com o instante do quadro mais forte e do mais fraco`);
   }
+  const vistas = [...ab.split('\n'), ...parte(md, 'Tamanho cheio').split('\n')].map(l => l.replace(/^- [^:]*:/, '').trim()).filter(l => l.length > 24); if (new Set(vistas).size < vistas.length) P.push('a mesma frase foi usada para duas imagens: escreva o que há em cada uma');
   const tc = parte(md, 'Tamanho cheio'), semVer = Object.keys(codigos).filter(f => /^cheio-/.test(f) && !new RegExp('^- ' + f.replace('.', '\\.') + ':[ \\t]*\\S.{24,}', 'm').test(tc));
   if (semVer.length) P.push(`"Tamanho cheio": escreva o que viu em ${semVer.slice(0, 6).join(', ')}${semVer.length > 6 ? ` e mais ${semVer.length - 6}` : ''}`);
   const num = s => +String(s).replace(',', '.').replace(/[^\d.]/g, ''),
@@ -152,6 +158,7 @@ function revisar({ pasta, sha, codigos, avisos, D, livre }) {
   if (L.length && (num(L[0][0]) > 0.5 || num(L.at(-1)[1]) < D - 1)) P.push('"Trecho a trecho" não vai do primeiro ao último segundo');
   const def = parte(md, 'Defeitos').split('\n').filter(l => /^- .{15,}/.test(l));
   if (ult.n === 1 && def.length < 3) P.push('a primeira rodada precisa listar pelo menos 3 defeitos, com instante e correção');
+  const dd = defeitos(md); if (dd.abertos.length) P.push(`defeito aberto na rodada ${ult.n}: ${dd.abertos.slice(0, 3).map(l => `"${l.length > 90 ? l.slice(0, 87) + '...' : l}"`).join('; ')}${dd.abertos.length > 3 ? ` e mais ${dd.abertos.length - 3}` : ''}. Corrija e renderize, ou troque a correção por "aceito: por quê"`);
   for (const t of ['O que mudou desde', 'Avisos automáticos']) {
     const q = parte(md, t), pede = (q.match(/resposta:/g) || []).length, ok = (q.match(/resposta:[ \t]*\S.{14,}/g) || []).length;
     if (ok < pede) P.push(`"${t}...": faltam ${pede - ok} resposta(s)`);
@@ -171,6 +178,6 @@ function revisar({ pasta, sha, codigos, avisos, D, livre }) {
   const baixas = Object.entries(notas).filter(([, v]) => v < MINIMA).map(([k, v]) => `${k} ${v}`);
   if (baixas.length) P.push(`nota abaixo de ${MINIMA}: ${baixas.join(', ')}. Corrija a cena, renderize e faça outra rodada`);
   else if (livre && ult.n < 2 && Object.keys(notas).length === NOTAS.length) P.push('primeira versão não é final: corrija os defeitos que você listou, renderize e critique de novo');
-  return { ult, notas, problemas: P };
+  return { ult, notas, problemas: P, aceitos: dd.aceitos };
 }
-module.exports = { folhas, abrirRodada, revisar, rodadas, NOTAS, MINIMA };
+module.exports = { folhas, abrirRodada, revisar, defeitos, rodadas, NOTAS, MINIMA };

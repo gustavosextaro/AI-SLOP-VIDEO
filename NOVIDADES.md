@@ -1,5 +1,28 @@
 # Novidades
 
+## 3.0.0
+
+**Histórias em blocos: comédia e terror, com elenco, virada e luz de cinema, com ou sem narração.**
+
+- **Bonecos de bloco:** pessoas com rosto desenhado, corpos, cabelos, roupas e expressões bem diferentes, em cidades, casas e oficinas com madeira, pedra, tecido e água de verdade. De dia, de noite, no pôr do sol e na tempestade. Coisas quebram, se remontam, brilham, e multidões reagem.
+- **Terror também:** a ameaça pode chegar só no fim, a piada é opcional e nada precisa quebrar. O escuro é de verdade, mas a skill reprova rosto ou ação que não dá para ler no celular. Trilha própria: tensão, silêncio, susto e revelação.
+- **Começa com um exemplo que roda:** um boneco completo, a lista de tudo que dá para mudar nele e, no terror, um cômodo fechado com porta que abre e câmera que não atravessa a parede.
+- **Chapéu e cabelo se acertam:** os 13 cabelos cabem embaixo dos 10 chapéus.
+- **Com voz ou sem voz:** sem narração, a história vira legenda, com música, efeitos e tempos calculados pelo texto, e o vídeo sai pronto para postar. Quer uma voz contando? É só pedir.
+- **O mundo muda de cor:** uma onda sai de um ponto e pinta tudo, menos quem você escolher.
+- **Pele de verdade:** cada tom continua igual no sol, na sombra e no fim da tarde.
+- **História armada antes do texto:** a IA decide primeiro a virada e a última frase, depois espalha as pistas. Um conferidor mede se tudo está no lugar, e um leitor de fora tenta adivinhar o final.
+- **Seu personagem fixo:** descreva, veja as fotos e aprove. Dali em diante ele sai sempre igual: se alguém mudar a ficha, o vídeo não grava.
+- **Ritmo de conversa:** um plano novo a cada um ou dois segundos, cortado junto com a fala. Pausa só na piada e no susto.
+- **Trilha por clima:** a música muda com o sentimento, para na hora certa, e o tema do começo volta no fim. Sem custo; se quiser música gerada fora, o preço aparece antes.
+- **Um segundo par de olhos:** antes de gravar, a skill olha todos os planos e acusa rosto cortado, parede ou poste na frente, mão cobrindo o rosto, objeto atravessando o corpo, legenda em cima de alguém, chão vazio, olho estourado pela luz, tela parada e enquadramento repetido. O que ela não consegue medir, ela diz.
+- **Comparação obrigatória:** seu vídeo fica ao lado de um exemplo bom, com nota por critério, antes da gravação final.
+- **Sem "quase pronto":** a skill só diz que está pronto para postar quando está. Nota baixa segura a etapa, e defeito conhecido ou é consertado ou aparece na mensagem final.
+- **Voz conferida:** os trechos que soaram estranhos vêm separados, para você ouvir em segundos.
+- **Computador simples:** um trabalho pesado por vez, com fila, e gravação em pedaços que continua de onde parou e refaz só o que mudou.
+- **Ainda não testado:** bonecos de bloco com narração de voz real, Windows e Linux. E nenhuma pessoa ouviu os sons desta versão: ouça antes de postar.
+- **O resto continua igual:** os outros estilos, os 10 modelos e os projetos antigos funcionam como antes.
+
 ## 2.0.0
 
 **Agora dá para criar qualquer vídeo, em qualquer estilo.**

@@ -26,12 +26,12 @@ try {
   if (!mp4) morre(`não há vídeo para aprovar. Rode: ${cmd('video.js', pasta)}`);
   const sha = entrega.sha(mp4);
   if (e.estado === 'aprovado' && e.sha256 === sha && mp4 === N.final) {
-    console.log(`Já aprovado: ${mp4}`);
+    console.log(`Já aprovado: ${mp4}\n${entrega.situacao(pasta).texto}`);
     process.exit();
   }
   const c = fs.existsSync(dir) ? JSON.parse(fs.readFileSync(dir, 'utf8')) : {};
   if (c.sha256 !== sha) morre(`o vídeo mudou depois da conferência (ou ela não foi feita). Rode: ${cmd('conferir.js', pasta)}`);
-  const { ult, notas, problemas } = critica.revisar({ pasta, sha, codigos: c.codigos, avisos: c.avisos, D: c.duracao, livre: c.livre });
+  const { ult, notas, problemas, aceitos = [] } = critica.revisar({ pasta, sha, codigos: c.codigos, avisos: c.avisos, D: c.duracao, livre: c.livre });
   if (etapas.usa(pasta)) {
     const f = etapas.pendente(etapas.avaliar(pasta, 'conferencia'));
     if (f) problemas.unshift(`etapa "${f.nome}" pendente: ${f.porque.slice(0, 3).join('; ')}`);
@@ -44,12 +44,13 @@ try {
     process.exit(1);
   }
   if (mp4 !== N.final) fs.renameSync(mp4, N.final);
-  entrega.gravar(V, { ...(e.fonte ? { fonte: e.fonte, planos: e.planos } : {}), estado: 'aprovado', arquivo: path.basename(N.final), sha256: sha, rodada: ult.n, notas, em: new Date().toISOString(), ...(teste ? { falta: 'voz real' } : c.voz ? { voz: { estado: c.voz.estado, falta: c.voz.falta } } : {}) });
+  entrega.gravar(V, { ...(e.fonte ? { fonte: e.fonte, planos: e.planos } : {}), estado: 'aprovado', arquivo: path.basename(N.final), sha256: sha, rodada: ult.n, notas, ...(aceitos.length ? { aceitos } : {}), em: new Date().toISOString(), ...(teste ? { falta: 'voz real' } : c.voz ? { voz: { estado: c.voz.estado, falta: c.voz.falta } } : {}) });
   if (etapas.usa(pasta)) etapas.avaliar(pasta);
   memoria.anotar({ ...V, D: c.duracao }, teste ? 'visual aprovado, sem voz' : 'aprovado');
-  console.log(`Aprovado na rodada ${ult.n}: ${N.final}`);
-  if (teste) proximo('o visual está aprovado, mas isto é um TESTE SEM VOZ, não a entrega. Para a voz real (gasta créditos da ElevenLabs), siga referencias/narracao.md e rode', cmd('alinhar.js', pasta, '--audio', 'ARQUIVO'));
-  else if (c.voz && c.voz.estado !== 'ouvida') proximo(`${c.voz.texto[0].toUpperCase() + c.voz.texto.slice(1)}. Entregue dizendo isso, e convide a pessoa a ouvir ela mesma:`, cmd('ouvir-voz.js', pasta));
+  const q = entrega.situacao(pasta);
+  console.log(`${q.pronto ? 'Aprovado' : 'Imagem aprovada'} na rodada ${ult.n}: ${N.final}\n${q.texto}`);
+  if (teste) proximo('para a voz real (gasta créditos da ElevenLabs), siga referencias/narracao.md e rode', cmd('alinhar.js', pasta, '--audio', 'ARQUIVO'));
+  else if (!q.pronto) proximo('mostre o vídeo dizendo isso, e convide a pessoa a ouvir ela mesma:', cmd('ouvir-voz.js', pasta));
   else proximo('entregue o arquivo acima. Quando a pessoa pedir mudança ou contar resultado, registre:', cmd('memoria.js', pasta, '--correcao', 'o que ela pediu'));
 } catch (e) {
   falhou(e);

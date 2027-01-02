@@ -1,0 +1,39 @@
+/* BLOCOS, a trilha: toca os trechos de trilha.json. Arquivo de PASTA/musica/ quando existe; senão, compõe na hora, com um tema que é só deste vídeo. */
+import { sorteio } from './base.js';
+const JEITO = { // bpm, acordes, tom menor?, peso de cada camada
+  curiosa: [104, ['Am', 'E', 'Am', 'Dm'], { dedo: 1, baixo: 0.7, tique: 0.6 }], alegre: [122, ['C', 'G', 'Am', 'F'], { dedo: 0.9, baixo: 0.8, palma: 0.6, bumbo: 0.6, sino: 0.5 }], misteriosa: [72, ['Am', 'F', 'Dm', 'E'], { pad: 0.8, sino: 0.9 }], tensa: [112, ['Em', 'Em', 'C', 'B'], { pulso: 1, tambor: 0.6, grave: 0.6 }], correria: [158, ['Dm', 'A', 'Dm', 'Gm'], { pulso: 0.8, baixo: 1, caixa: 0.6, bumbo: 0.8, dedo: 0.5 }],
+  vilao: [92, ['Cm', 'Ab', 'Fm', 'G'], { metal: 0.9, tambor: 1, baixo: 0.9 }], triste: [66, ['Am', 'F', 'C', 'G'], { piano: 1, pad: 0.5 }], aventura: [126, ['Dm', 'Bb', 'F', 'C'], { corda: 1, tambor: 0.9, baixo: 0.7, pulso: 0.5 }], heroica: [116, ['F', 'C', 'Dm', 'Bb'], { corda: 1, metal: 0.8, tambor: 1, bumbo: 0.7, sino: 0.5 }], calma: [78, ['C', 'Am', 'F', 'G'], { dedo: 0.8, pad: 0.7, piano: 0.4 }],
+  // terror: "medo" diz qual peça toca. O tema do vídeo continua lá, só que lento, longe ou desafinado
+  tensao: [60, ['Am', 'Am', 'Bb', 'Am'], { medo: 'tensao' }], susto: [60, ['Am'], { medo: 'susto' }], silencio: [60, ['Am'], { medo: 'silencio' }], revelacao: [56, ['Am', 'F', 'Dm', 'E'], { medo: 'revelacao' }],
+};
+const MEDO = {
+  tensao(a, t0, t1, tema, b) { const d = t1 - t0; a.grave(t0, { nota: 'A1', dur: d, ataque: Math.min(0.8, d * 0.3), g: 0.9, brilho: 150 }); for (let t = t0, i = 0; t < t1 - 0.5; t += 2.4, i++) a.cordas(t, { notas: [64 + (i % 5), 65 + (i % 5)], dur: Math.min(2.3, t1 - t), ataque: 1.4, g: 0.3 + 0.35 * ((t - t0) / d), brilho: 3200, eco: 0.6 }); for (let t = t0 + 0.3; t < t1 - 0.4; t += Math.max(0.62, 1.25 - 0.6 * ((t - t0) / d))) a.coracao(t, { g: 0.6 }); tema.slice(0, 3).forEach(([q, g], j) => t0 + 1 + j * 2 * b < t1 - 0.6 && a.sino(t0 + 1 + j * 2 * b, { nota: [69, 72, 76, 77, 81][g], dur: 2.4, g: 0.16, eco: 0.9 })); },
+  susto(a, t0, t1) { const d = t1 - t0; a.impacto(t0, { g: 0.95, dur: 1.6 }); a.cordas(t0, { notas: [75, 76, 82, 83], dur: Math.min(1.1, d * 0.6), ataque: 0.01, g: 1, brilho: 6000, eco: 0.7 }); a.metais(t0, { notas: [45, 46, 51], dur: Math.min(0.8, d * 0.5), g: 0.7 }); if (d > 1.4) a.grave(t0 + 0.6, { nota: 'A1', dur: d - 0.8, ataque: 0.5, g: 0.5, brilho: 120 }); for (let t = t0 + 1.2; t < t1 - 0.4; t += 0.6) a.coracao(t, { g: 0.55 }); },
+  silencio(a, t0, t1) { const d = t1 - t0; a.grave(t0, { nota: 'E1', dur: d, ataque: Math.min(0.5, d * 0.3), g: 0.22, brilho: 90 }); a.vento(t0, { dur: Math.max(0.3, d - 0.3), g: 0.1, f: 240 }); if (d > 2) a.sino(t0 + d * 0.55, { nota: 'F5', dur: 2.2, g: 0.07, eco: 1 }); },
+  revelacao(a, t0, t1, tema, b, ac) { a.progressao({ bpm: 56, acordes: ac, tempos: 4, de: t0, ate: t1 }, (t, c, i, p) => { const dur = Math.min(p, t1 - t); if (dur < 0.2) return; a.pad(t, { notas: c, oitava: 2, dur, ataque: 0.5, solta: 0.6, g: 0.7, brilho: 700 }); a.coro(t, { notas: c, oitava: 3, dur: Math.max(0.3, dur - 0.2), ataque: Math.min(0.9, dur * 0.4), vogal: 'u', g: 0.55 }); const L = a.acorde(c, 4); tema.slice(0, 4).forEach(([q, g], j) => t + j * b < t1 - 0.3 && a.piano(t + j * b, { nota: L[g % L.length] + (j === 3 ? 1 : 0), dur: 2.4, g: 0.5, eco: 0.8 })); }); },
+};
+function compoe(a, clima, t0, t1, tema) {
+  const [bpm, ac, K] = JEITO[clima] || JEITO.curiosa, b = 60 / bpm, lento = bpm < 85, nota = (L, g) => L[((g % L.length) + L.length) % L.length] + 12 * Math.floor(g / L.length), ate = t1 - 0.12;
+  if (K.medo) return MEDO[K.medo](a, t0, ate, tema, b, ac);
+  a.progressao({ bpm, acordes: ac, tempos: 4, de: t0, ate }, (t, c, i, p) => {
+    const L = a.acorde(c, 4), dur = Math.min(p, ate - t); if (dur < 0.15) return; const cabe = x => x < ate - 0.05;
+    if (K.pad) a.pad(t, { notas: L, dur, ataque: 0.3, solta: 0.5, g: K.pad * 0.8 }); if (K.corda) a.cordas(t, { notas: L, dur: dur * 0.95, ataque: 0.06, g: K.corda * 0.8 }); if (K.metal) for (const k of [0, 1.5, 2]) if (cabe(t + k * b)) a.metais(t + k * b, { notas: L.map(n => n - 12), dur: b * 0.55, g: K.metal * 0.55 });
+    if (K.baixo) for (const k of [0, 1, 2, 3]) if (cabe(t + k * b)) a.baixo(t + k * b, { nota: (k % 2 ? L[2] : L[0]) - 24, dur: b * 0.5, g: K.baixo * 0.75 }); if (K.grave && !i) a.grave(t, { nota: L[0] - 36, dur: ate - t0, ataque: 0.3, g: K.grave });
+    if (K.pulso) for (let k = 0; k < 8; k++) if (cabe(t + (k * b) / 2)) a.cordas(t + (k * b) / 2, { notas: [L[0] - 12, L[k % 4 === 3 ? 2 : 1] - 12], dur: 0.07, ataque: 0.008, g: K.pulso * (k % 4 ? 0.45 : 0.7), eco: 0.15 });
+    // o tema: as mesmas notas em todos os climas, no instrumento de cada um
+    tema.forEach(([quando, grau], j) => { const q = t + quando * b; if (!cabe(q) || (i % 2 && j > tema.length - 3)) return; const n = nota(L, grau); if (K.dedo) a.dedilhado(q, { nota: n, dur: 0.7, g: K.dedo * 0.8, abafa: 0.988, pan: j % 2 ? 0.25 : -0.2 }); else if (K.piano) a.piano(q, { nota: n, g: K.piano * 0.75, dur: 2.2, eco: 0.5 }); else if (K.metal) a.metais(q, { notas: [n], dur: b * 0.4, g: K.metal * 0.5 }); if (K.sino && (lento || j % 2 === 0)) a.sino(q, { nota: n + 12, dur: 1.1, g: K.sino * 0.3 }); if (K.corda) a.cordas(q, { notas: [n + 12], dur: b * 0.7, ataque: 0.03, g: 0.5 }); });
+  });
+  const r = (passos, por, fn) => a.ritmo({ bpm, passos, por, de: t0, ate }, fn); if (K.tambor) r('X..x..x.', 2, (t, i, f) => a.tambor(t, { g: f * K.tambor * 0.7, dur: 0.5 })); if (K.bumbo) r('x...', 4, t => a.bumbo(t, { g: K.bumbo * 0.7 })); if (K.palma) r('.x', 1, t => a.palma(t, { g: K.palma * 0.55 })); if (K.caixa) r('.x.x.xxx', 2, (t, i, f) => a.caixa(t, { g: K.caixa * 0.45 * f })); if (K.tique) r('x.xx', 2, (t, i) => a.tique(t, { g: K.tique * 0.35, f: i % 2 ? 1800 : 2600 }));
+}
+export async function tocar(a, palco, planos, T, semente = 1) {
+  const P = new Map(planos.map(p => [p.id, p])), R = sorteio(semente), graus = [0, 1, 2, 3, 4, 2, 1, 3], tema = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].filter((_, i) => !i || R() < 0.66).map((q, i) => [q, i ? R.um(graus) : 0]), S = (T.silencios || []).map(s => [P.get(s.de).a, P.get(s.ate).b]), { ctx } = a, feitos = new Map(), onde = {};
+  for (const x of T.trechos) {
+    const t0 = P.get(x.de).a, t1 = P.get(x.ate).b; let partes = [[t0, t1]]; for (const [s, e] of S) partes = partes.flatMap(([u, v]) => (e <= u || s >= v ? [[u, v]] : [[u, s], [e, v]].filter(q => q[1] - q[0] > 0.25)));
+    if (!x.arquivo) { for (const [u, v] of partes) compoe(a, x.clima, u, v, tema); continue; }
+    if (!feitos.has(x.arquivo)) { const r = await fetch('/projeto/musica/' + encodeURIComponent(x.arquivo)); if (!r.ok) throw Error(`não achei musica/${x.arquivo}`); const b = await ctx.decodeAudioData(await r.arrayBuffer()); let s = 0; const d = b.getChannelData(0); for (let i = 0; i < d.length; i += 7) s += d[i] * d[i]; feitos.set(x.arquivo, { b, g: 0.13 / Math.max(0.005, Math.sqrt((s * 7) / d.length)) }); }
+    // todas as peças saem no mesmo volume; a peça segue de onde parou depois do silêncio, e o tema que volta recomeça
+    const { b, g } = feitos.get(x.arquivo); let pos = x.volta ? x.corte || 0 : x.corte || onde[x.peca] || 0;
+    for (const [u, v] of partes) { const n = ctx.createBufferSource(), k = ctx.createGain(), fim = Math.min(v, a.D); n.buffer = b; n.loop = true; k.gain.setValueAtTime(0, u); k.gain.linearRampToValueAtTime(g * (x.g || 1), u + 0.06); k.gain.setValueAtTime(g * (x.g || 1), Math.max(u + 0.07, fim - 0.18)); k.gain.linearRampToValueAtTime(0, fim); n.connect(k).connect(a.musica); n.start(u, pos % b.duration); n.stop(fim + 0.02); pos += fim - u; } onde[x.peca] = pos;
+  }
+  for (const e of T.efeitos || []) { const [id, pc] = e.em.split(':'), p = P.get(id), t = p.a + (p.b - p.a) * (parseFloat(pc || '0') / 100); if (typeof a[e.som] !== 'function') throw Error(`trilha.json: efeito "${e.som}" não existe`); const { em, som, ...o } = e; a[som](t, o); }
+}

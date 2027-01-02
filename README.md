@@ -25,6 +25,14 @@ O que você imaginar. Alguns pedidos para começar:
 
 > Cria uma história de uma cidade com uma regra maluca, em 3D com bonequinhos, e final surpreendente.
 
+> Cria uma comédia com bonecos de bloco, no estilo dos jogos de blocos, sobre alguém cujo espirro muda tudo de cor.
+
+> Cria uma história de terror com bonecos de bloco, num elevador que para num andar que não existe.
+
+> A mesma história, mas com uma voz contando.
+
+> Cria meu personagem fixo, para usar em todos os vídeos.
+
 > Transforma este roteiro em vídeo: (cole o texto).
 
 > Faz três versões diferentes deste vídeo.
@@ -32,6 +40,14 @@ O que você imaginar. Alguns pedidos para começar:
 3D com luz de cinema, bonecos, massinha, papel, aquarela, gravura em madeira, azulejo, ilustração com gente desenhada, neon, planta técnica, pixel, letras que se mexem, multidões, cidades, mar, fogo, espaço: tudo é desenhado por código, no seu computador. Não disse o estilo? O Claude pensa em três caminhos diferentes e escolhe o mais forte para o seu tema.
 
 A duração é a que você quiser.
+
+### Histórias com bonecos de bloco: comédia e terror
+
+<table>
+<tr><td align="center"><img src="imagens/blocos-o-onze.webp" width="300" alt="Trecho de O Onze, terror num elevador com bonecos de bloco"><br><b>O Onze</b>: terror num elevador</td><td align="center"><img src="imagens/blocos-o-espirro.webp" width="300" alt="Trecho de O Espirro, comédia com bonecos de bloco"><br><b>O Espirro</b>: comédia de um espirro que muda tudo de cor</td></tr>
+</table>
+
+Os dois saíram sem narração, com a história na legenda. "O Onze" foi feito do começo ao fim por um Claude que nunca tinha visto a skill, só com o guia.
 
 ## Instalar
 
@@ -102,7 +118,7 @@ No **Pixel explicativo** também dá para pedir *"um conto curto em pixel art, s
 
 ## Voz
 
-**Voz é opcional.** Se você não pedir, o vídeo conta a ideia com imagem, texto na tela, trilha e efeitos.
+**Voz é opcional.** Se você não pedir, o vídeo conta a ideia com imagem, texto na tela, trilha e efeitos, e sai pronto para postar. As histórias com bonecos de bloco também: a história vira legenda, no ritmo de quem lê.
 
 Para vídeos narrados, há duas opções:
 
@@ -118,7 +134,7 @@ claude plugin marketplace update ai-slop-video
 claude plugin update ai-slop-video@ai-slop-video
 ```
 
-Depois, abra uma conversa nova. Nada seu se perde: os vídeos ficam na sua pasta de trabalho, e os modelos que você criar, as bibliotecas e o registro dos seus vídeos ficam em `~/.ai-slop-video`, fora da skill. O que mudou em cada versão está em [NOVIDADES.md](NOVIDADES.md).
+Depois, abra uma conversa nova. Nada seu se perde: os vídeos ficam na sua pasta de trabalho, e os modelos que você criar, as bibliotecas e o registro dos seus vídeos ficam em `~/.ai-slop-video`, uma pasta escondida na sua pasta pessoal, fora da skill. Ela só existe no seu computador. O que mudou em cada versão está em [NOVIDADES.md](NOVIDADES.md).
 
 ## Quanto custa
 
@@ -134,7 +150,7 @@ Depois, abra uma conversa nova. Nada seu se perde: os vídeos ficam na sua pasta
 |---|---|
 | A skill não aparece | Abra uma conversa nova depois de instalar |
 | Diz que falta Node ou FFmpeg | Instale, feche e abra o terminal |
-| O vídeo saiu com "TESTE SEM VOZ" | É um rascunho. Peça a versão com voz |
+| O vídeo saiu com "TESTE SEM VOZ" | Você pediu voz, e ela ainda não foi feita. Peça a versão com voz, ou diga *"deixa sem narração"*: ele sai sem o aviso |
 | Diz que falta o navegador | Instale o [Chrome](https://www.google.com/chrome/). O vídeo é desenhado nele, sem abrir janela |
 | O vídeo saiu com nome "PREVIA" | Ainda não passou pela revisão. Peça *"revise e aprove o vídeo"* |
 | Ficou parecido com outro vídeo seu | Diga *"quero outro caminho"*. O Claude guarda o que já fez para não repetir |
@@ -151,8 +167,8 @@ Mais soluções no [guia](skills/guia/GUIA.md#se-der-problema).
 
 ## Bom saber
 
-- Testado no Mac. Windows e Linux ainda não foram testados.
-- O Claude confere o vídeo por quadros e medições, mas não escuta. Se ninguém ouviu a voz, ele avisa na entrega e pode abrir uma página para você ouvir e aprovar.
+- **O que ainda não foi testado:** Windows e Linux (só Mac), e histórias com bonecos de bloco narradas por uma voz de verdade. Elas foram testadas com legenda e com um som de teste no lugar da voz.
+- **Os sons não foram ouvidos por uma pessoa.** A trilha e os efeitos são feitos por código e conferidos por medição. O Claude não escuta: ouça o vídeo inteiro antes de postar. Ele lembra disso na entrega e, se houver voz, pode abrir uma página para você ouvir e aprovar.
 - O vídeo final é pesado, para não perder qualidade. Peça *"faz uma cópia leve para o celular"* para mandar por mensagem.
 - Saúde, dinheiro, direito e ciência pedem fonte. A skill cobra isso, e a responsabilidade final é de quem publica.
 

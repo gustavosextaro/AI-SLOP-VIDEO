@@ -39,6 +39,9 @@ Pedidos prontos:
 - *Quero um vídeo de papel recortado mostrando como nasce uma tempestade.*
 - *Faz um comercial bem luxuoso do meu perfume, chamado Aurora.*
 - *Cria uma história de uma cidade com uma regra maluca, em 3D com bonequinhos, e final surpreendente.*
+- *Cria uma comédia com bonecos de bloco sobre alguém cujo espirro muda tudo de cor.*
+- *Cria uma história de terror com bonecos de bloco, num elevador que para num andar que não existe.*
+- *Cria meu personagem fixo: cabelo cacheado, casaco verde e uma mochila enorme.*
 - *Explica por que o gelo flutua, como se fosse uma maquete.*
 - *Transforme este roteiro em vídeo: (cole o texto).*
 - *Use esta gravação minha como narração: voz.m4a.*
@@ -47,6 +50,8 @@ Pedidos prontos:
 **Já tem o roteiro?** Ele entra inteiro, de qualquer tamanho.
 
 **Quer versões diferentes?** Peça *"faça três variações deste vídeo"*, *"quero testar dois começos"* ou *"transforme isto numa série"*.
+
+**Personagem só seu:** descreva como ele é. A IA mostra as fotos, você pede mudanças e aprova. Depois disso ele sai sempre igual em todos os vídeos, e só você pode mudá-lo.
 
 ## Dez exemplos prontos
 
@@ -136,7 +141,7 @@ Vídeo com voz usa também o whisper.cpp, um programa gratuito que acerta a lege
 | Diz que falta o navegador | Instale o Chrome. O vídeo é desenhado nele, sem abrir janela |
 | O arquivo se chama `PREVIA-...` | Falta a revisão. Peça *"revise e aprove o vídeo"* |
 | Voz ocupada ou sem créditos | Tente mais tarde ou use uma gravação sua |
-| Saiu escrito "TESTE SEM VOZ" | É rascunho sem narração. Peça a versão com voz |
+| Saiu escrito "TESTE SEM VOZ" | Você pediu voz e ela ainda não foi feita. Peça a versão com voz, ou diga "deixa sem narração" |
 | Uma palavra aparece como diferente do roteiro | Ouça o trecho indicado. Muitas vezes é erro da transcrição |
 | Computador lento ao gravar | É normal. Peça *"renderize com um processo só"* |
 | O vídeo estragou depois de um ajuste | Peça para desfazer a última mudança e altere uma coisa por vez |

@@ -44,7 +44,7 @@ const pessoas = N => unicos(N, 'gente', n => `${n.nome}|${n.sem}|${Math.round(n.
 function quadro({ t, q, N = [], zonas = [], cena }) {
   const b = blocos(q), G = pessoas(N), rostos = zonas.filter(z => z.tipo === 'rosto').map(z => [z.x0, z.y0, z.x1, z.y1]), C = [...G.map(caixa), ...rostos], dentro = (i, F) => { const x = ((i % NX) + 0.5) * 72, y = ((i / NX | 0) + 0.5) * 72; return F.some(c => x > c[0] && x < c[2] && y > c[1] && y < c[3]); };
   const fundo = b.map((v, i) => [v, i]).filter(([, i]) => !dentro(i, C)).map(([v]) => v), sobra = fundo.length / b.length;
-  const camadas = unicos(N, 'camada', n => n.nome).map(n => n.nome), pecas = unicos(N, 'peça', n => n.nome).map(n => n.nome), hora = (N.find(n => n.tipo === 'hora') || {}).nome;
+  const camadas = unicos(N, 'camada', n => n.nome).map(n => n.nome), pecas = unicos(N, 'peça', n => n.nome).map(n => n.nome), hora = (N.find(n => n.tipo === 'hora') || {}).nome || (N.find(n => n.tipo === 'blocos') || {}).hora;
   /* o fundo encosta na figura com que diferença de claro e escuro? */
   const area = c => (c[2] - c[0]) * (c[3] - c[1]), contraste = rostos.filter(c => area(c) > 9000 && area(c) < 1080 * 1920 * 0.25).sort((x, y) => area(y) - area(x)).slice(0, 1).map(c => {
     const w = c[2] - c[0], h = c[3] - c[1], fora = [c[0] - w * 0.55, c[1] - h * 0.4, c[2] + w * 0.55, c[3] - h * 0.1], m = [];

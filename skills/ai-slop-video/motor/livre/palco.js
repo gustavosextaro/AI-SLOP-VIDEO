@@ -72,6 +72,7 @@ const palco = {
   projeto: dados.projeto,
   escala: devicePixelRatio,
   fala: dados.modo,
+  corrido: dados.corrido, // roteiro em texto corrido: com voz, ou em blocos com os tempos calculados pelo texto
   /* tela de desenho 2D em pixels do vídeo */
   tela(raiz, { w = W, h = H, opaca = false } = {}) {
     const c = el(raiz, 'canvas');
@@ -174,6 +175,7 @@ const palco = {
     };
   },
   comum,
+  dados, // o que o Node mandou: palavras, planos e elenco fixo, para blocos/
 };
 const preguica = (nome, arq) => {
   palco[nome] = async (...a) => (await import(arq))[nome](palco, ...a);
@@ -183,6 +185,7 @@ preguica('shader', './tres.js');
 preguica('texto3d', './tres.js');
 preguica('chapas', './chapas.js'); // ilustração 2D em chapas, com acabamento trocável
 preguica('amostras', './amostras.js'); // trilha escrita em amostras: await palco.amostras(a)
+palco.blocos = async d => (await import('./blocos/index.js')).blocos(palco, d); // história em blocos
 Object.assign(palco, await import('./ruido.js'));
 const { ocupa, ocupa3d, zonas, limparZonas, anota, desenho } = await import('./zonas.js');
 Object.assign(palco, { ocupa, ocupa3d, anota });
@@ -193,14 +196,14 @@ async function montar() {
   const { default: criar } = await import('/projeto/cena.js');
   if (typeof criar !== 'function') throw Error('cena.js do motor livre precisa de: export default async palco => ({ ... })');
   const def = await criar(palco),
-    narrado = dados.modo === 'narrado',
+    narrado = dados.corrido,
     textos = dados.falas || {};
   if (!def || !Array.isArray(def.cenas) || !def.cenas.length) throw Error('cena.js não devolveu "cenas"');
   if (def.estilo) el(document.head, 'style').textContent = def.estilo;
   let words = narrado ? limparPalavras(dados.al) : [];
   const tempo = criarTempo(words, def.marcos, { cauda: def.cauda || 1.2, roteiro: narrado ? def.tempo && { partes: def.tempo.partes } : { partes: { video: 1 }, ...def.tempo } }),
     { D, em } = tempo,
-    vozes = narrado ? [{ arquivo: 'voz.wav', t: 0 }] : [];
+    vozes = dados.modo === 'narrado' ? [{ arquivo: 'voz.wav', t: 0 }] : [];
 
   /* legendas */
   const lg = def.legenda === false ? null : { y: 1400, ...def.legenda },
@@ -307,7 +310,8 @@ async function montar() {
   for (const [n, z] of [['fundo', 1], ['frente', 500]])
     if (def[n]) sempre.push({ ...(await monta({ id: '_' + n, cena: def[n] }, 0, z)), a: 0, b: D });
   fora.style.zIndex = 900;
-  if (dados.al && dados.al.teste) el(document.body, 'div', { class: 'selo', 'data-decorativo': '', style: 'z-index:999' }).textContent = 'TESTE SEM VOZ';
+  const selo = dados.al && dados.al.teste ? el(document.body, 'div', { class: 'selo', 'data-decorativo': '', style: 'z-index:999' }) : null;
+  if (selo) selo.textContent = 'TESTE SEM VOZ';
 
   const efeitos = [...lista(def.efeitos), ...def.cenas.flatMap(c => lista(c.efeitos))].map(e => ({ ...e, t: em(e.em), dur: e.ate ? em(e.ate) - em(e.em) : e.dur }));
   let cueNaTela;
@@ -344,8 +348,10 @@ async function montar() {
       semente = Math.round(t * 30) * 101 + j + SEM; // Math.random dentro do quadro é o mesmo em qualquer processo
       await x.quadro(contexto(t, x, capa), palco);
     }
-    legenda(t);
+    // a capa sai limpa: sem legenda e sem selo
+    if (selo) selo.style.display = capa ? 'none' : '';
     if (capa) fora.style.display = 'none';
+    else legenda(t);
     // animações CSS, Web Animations e SVG obedecem ao tempo da cena em que estão
     for (const a of document.getAnimations()) {
       const no = a.effect && a.effect.target, dono = no && [...cenas, ...sempre].find(x => x.raiz.contains(no));
@@ -386,7 +392,7 @@ function textos() {
       folga = b.height * 0.14; // a caixa da linha é mais alta que a letra
     blocos.set(bloco, { ...m, x0: Math.min(m.x0, b.left), y0: Math.min(m.y0, b.top + folga), x1: Math.max(m.x1, b.right), y1: Math.max(m.y1, b.bottom - folga), texto: (m.texto + (bloco.hasAttribute('data-texto') ? '' : ' ') + s).trim(), px: Math.max(m.px, parseFloat(getComputedStyle(pai).fontSize)) });
   }
-  return [...blocos.values()].map(b => ({ ...b, texto: b.texto.slice(0, 40) }));
+  return [...blocos.values(), ...(palco.textosDaTela ? palco.textosDaTela() : [])].map(b => ({ ...b, texto: b.texto.slice(0, 40) }));
 }
 /* fonte pedida e não instalada cairia em silêncio na padrão do navegador */
 function fontesFaltando() {
@@ -431,7 +437,7 @@ window.motor = {
     const { def } = V;
     return {
       D: V.D, partes: V.tempo.partes, marcos: V.tempo.marcos, cues: V.cues.map(({ start, end, lines }) => ({ start, end, lines })), vozes: V.vozes, words: V.words,
-      cenas: V.cenas.map(({ id, a, b }) => ({ id, a, b })), efeitos: V.efeitos.length, temTrilha: !!def.trilha, temLegenda: def.legenda !== false, ...promessas(def, V),
+      cenas: V.cenas.map(({ id, a, b }) => ({ id, a, b })), efeitos: V.efeitos.length, temTrilha: !!def.trilha, temLegenda: def.legenda !== false, ...(def.blocos ? { blocos: true, planosBlocos: def.planosBlocos, semDesenho: def.semDesenho, fontesPlano: def.fontesPlano, fotos: def.fotosPorQuadro } : {}), ...promessas(def, V),
       capa: V.em(def.capa && def.capa.em !== undefined ? def.capa.em : Math.min(1.5, V.D / 3)), borrao: Math.max(1, Math.min(8, Math.round(def.borrao || 1))),
     };
   },
@@ -440,6 +446,9 @@ window.motor = {
   textos, fontesFaltando,
   avisos: () => [...avisos],
   zonas, desenho,
+  medirBlocos: () => (palco.medirBlocos ? palco.medirBlocos() : null),
+  furosDoChapeu: f => palco.furosDoChapeu(f),
+  saltoBlocos: t => (palco.saltoBlocos ? palco.saltoBlocos(t) : false),
   gpu: () => {
     const g = document.createElement('canvas').getContext('webgl2'), e = g && g.getExtension('WEBGL_debug_renderer_info');
     return g ? g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER) : null;

@@ -3,6 +3,7 @@ const fs = require('fs'),
   path = require('path'),
   { FALAS } = require('../formatos'),
   { lerFalas } = require('../tempo'),
+  ritmo = require('../ritmo'),
   { ler: lerPadroes } = require('../padroes'),
   { servir, familias } = require('./servidor'),
   { abrir } = require('./navegador');
@@ -29,23 +30,30 @@ function ler(pasta) {
     roteiro = fs.readFileSync(P('roteiro.txt'), 'utf8').trim();
   if (!ZONAS[projeto.zona]) throw Error(`zona "${projeto.zona}" não existe: use ${Object.keys(ZONAS).join(' ou ')}`);
   if (!FALAS.includes(modo)) throw Error(`fala "${modo}" não existe em projeto.json: use ${FALAS.join(', ')}`);
-  let al = null;
+  const silencioso = (ritmo.silencioso(projeto) && !!roteiro), corrido = modo === 'narrado' || silencioso;
+  let al = silencioso ? ritmo.alinhamento(pasta) : null;
   if (modo !== 'sem-fala') {
     if (!fs.existsSync(P('audio/alinhamento.json'))) throw Error('projeto sem narração. Rode scripts/alinhar.js com o áudio, ou scripts/teste-audio.js para testar sem voz');
     al = JSON.parse(fs.readFileSync(P('audio/alinhamento.json'), 'utf8'));
     if ((modo === 'pouca-fala') !== !!al.falas) throw Error(`o áudio deste projeto foi preparado para outro modo de fala. Rode de novo alinhar.js ou teste-audio.js (modo atual: ${modo})`);
   }
-  return { projeto, modo, al, roteiro, falas: modo === 'narrado' ? null : lerFalas(roteiro) };
+  const blocos = projeto.estilo === 'blocos' ? { planos: (require('../planos').ler(pasta) || { L: [] }).L, elenco: require('../personagem').doProjeto(pasta), trilha: require('../trilha').paraCena(pasta) } : null;
+  return { projeto, modo, corrido, al, roteiro, blocos, falas: corrido ? null : lerFalas(roteiro) };
 }
 async function montarLivre(pasta, { escala = 1, paginas = 1 } = {}) {
   pasta = path.resolve(pasta);
   const L = ler(pasta);
   if (!familias().length) throw Error('faltam as bibliotecas do motor livre. Rode: preparar.js --instalar');
-  const srv = await servir(pasta, { projeto: { ...L.projeto, padroes: lerPadroes(pasta) }, modo: L.modo, al: L.al, falas: L.falas, zona: ZONAS[L.projeto.zona] });
+  const sai = require('../fila').entrar(`${path.basename(pasta)}: ${path.basename(process.argv[1] || 'vídeo')}`);
+  const srv = await servir(pasta, { projeto: { ...L.projeto, padroes: lerPadroes(pasta) }, modo: L.modo, corrido: L.corrido, al: L.al, falas: L.falas, zona: ZONAS[L.projeto.zona], ...(L.blocos || {}) });
   let nav;
+  let fechado = false;
   const fechar = async () => {
+    if (fechado) return;
+    fechado = true;
     if (nav) await nav.fechar();
     srv.fechar();
+    sai();
   };
   try {
     nav = await abrir({ escala });
@@ -88,9 +96,11 @@ async function montarLivre(pasta, { escala = 1, paginas = 1 } = {}) {
     const p = pag[0];
     return {
       pasta, escala, projeto: L.projeto, modo: L.modo, teste: !!(L.al && L.al.teste), livre: true,
-      roteiro: L.modo === 'narrado' ? L.roteiro : Object.values(L.falas).join(' '),
+      corrido: L.corrido,
+      roteiro: L.corrido ? L.roteiro : Object.values(L.falas).join(' '),
       ...I,
-      fimVoz: I.words.length ? I.words.at(-1).end : 0,
+      ...(L.blocos ? { elencoFixo: L.blocos.elenco } : {}),
+      fimVoz: I.words.length && L.modo !== 'sem-fala' ? I.words.at(-1).end : 0,
       vozes: I.vozes.map(v => ({ ...v, arquivo: path.join(pasta, 'audio', v.arquivo) })),
       zona: ZONAS[L.projeto.zona],
       paginas: pag, nova,

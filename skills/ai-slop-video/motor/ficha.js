@@ -1,0 +1,62 @@
+/* BLOCOS, a ficha de um personagem: listas fechadas e limites. Serve no navegador e no Node (personagem.js confere com isto). */
+const LISTAS = {
+  corpo: ['normal', 'crianca', 'forte', 'magro', 'baixo', 'alto', 'idoso', 'largo'],
+  cabelo: ['careca', 'curto', 'espetado', 'cacheado', 'black', 'longo', 'rabo', 'coque', 'tigela', 'moicano', 'trancas', 'topete', 'calvo'],
+  roupa: ['camiseta', 'listrada', 'camisa', 'casaco', 'vestido', 'avental', 'macacao', 'terno', 'colete', 'sueter', 'tunica'],
+  calca: ['longa', 'curta', 'saia'],
+  chapeu: ['', 'bone', 'cartola', 'palha', 'capacete', 'coroa', 'gorro', 'cozinheiro', 'boina', 'faixa', 'quepe'],
+  barba: ['', 'cheia', 'cavanhaque', 'longa'],
+  acessorios: ['cachecol', 'mochila', 'capa', 'gravata', 'laco', 'brinco', 'bolsa', 'medalha', 'suspensorio', 'luvas', 'cinto'],
+  estampa: ['', 'bolinha', 'xadrez', 'listra', 'raio', 'estrela', 'coracao', 'numero'],
+};
+const FAIXAS = { olhosTam: [0.7, 1.3], olhosLonge: [0.7, 1.3], sobrancelhaGrossa: [0.4, 2.5] };
+const CAMPOS = ['nome', 'quem', 'pele', 'corpo', 'cabelo', 'roupa', 'calca', 'sapato', 'chapeu', 'barba', 'bigode', 'oculos', 'sardas', 'cilios', 'olhos', 'olhosTam', 'olhosLonge', 'sobrancelha', 'sobrancelhaGrossa', 'traco', 'acessorios', 'semente'];
+const HEX = /^#[0-9a-f]{6}$/i;
+function problemas(f, nome = f?.nome || 'sem nome') {
+  const P = [], diz = m => P.push(`personagem "${nome}": ${m}`), lista = (campo, v, k = campo) => { if (v !== undefined && !LISTAS[k].includes(v)) diz(`${campo} "${v}" não existe. Há: ${LISTAS[k].filter(Boolean).join(', ')}`); }, cor = (campo, v, pede) => { if (v === undefined ? pede : !HEX.test(v)) diz(`${campo} precisa ser uma cor #rrggbb`); };
+  if (!f || typeof f !== 'object') return [`personagem "${nome}": ficha vazia`];
+  for (const k of Object.keys(f)) if (!CAMPOS.includes(k)) diz(`"${k}" não faz parte da ficha. Campos: ${CAMPOS.join(', ')}`);
+  cor('pele', f.pele, true); lista('corpo', f.corpo); lista('cabelo.tipo', f.cabelo?.tipo, 'cabelo'); cor('cabelo.cor', f.cabelo?.cor); lista('roupa.tipo', f.roupa?.tipo, 'roupa'); cor('roupa.cor', f.roupa?.cor, true); cor('roupa.cor2', f.roupa?.cor2); lista('roupa.estampa', f.roupa?.estampa, 'estampa');
+  lista('calca.tipo', f.calca?.tipo, 'calca'); cor('calca.cor', f.calca?.cor); cor('sapato', f.sapato); lista('chapeu.tipo', f.chapeu?.tipo, 'chapeu'); cor('chapeu.cor', f.chapeu?.cor); lista('barba', f.barba); cor('olhos', f.olhos);
+  cor('chapeu.cor2', f.chapeu?.cor2); cor('sobrancelha', f.sobrancelha); cor('traco', f.traco); for (const k of ['oculos', 'bigode']) if (f[k] !== undefined && f[k] !== true && f[k] !== false && !HEX.test(f[k])) diz(`${k} é true ou uma cor #rrggbb`);
+  for (const a of f.acessorios || []) { lista('acessório', typeof a === 'string' ? a : a.tipo, 'acessorios'); if (a.cor) cor('acessório.cor', a.cor); }
+  for (const [k, [a, b]] of Object.entries(FAIXAS)) if (f[k] !== undefined && !(f[k] >= a && f[k] <= b)) diz(`${k} vai de ${a} a ${b}`);
+  return P;
+}
+/* o que faz alguém ser reconhecido de longe. Dois do elenco não podem ser iguais nisto */
+const silhueta = f => [f.corpo || 'normal', f.cabelo?.tipo || 'curto', f.chapeu?.tipo || '', f.roupa?.tipo || 'camiseta', f.calca?.tipo || 'longa', f.barba || '', (f.acessorios || []).map(a => a.tipo || a).sort().join('+')];
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), longe = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+function parecidos(elenco) {
+  const L = Object.entries(elenco), P = [];
+  L.forEach(([a, f], i) => L.slice(i + 1).forEach(([b, g]) => { const iguais = silhueta(f).filter((v, k) => v === silhueta(g)[k]).length, cor = longe(f.roupa.cor, g.roupa.cor); if (iguais >= 5 && cor < 90) P.push(`"${a}" e "${b}" se confundem (mesma silhueta e cor de roupa parecida): mude corpo, cabelo, chapéu ou cor`); }));
+  return P;
+}
+/* a parte do guia (referencias/tecnicas/blocos.md) que lista a ficha. Sai daqui; um teste falha se o guia ficar para trás */
+const EXEMPLO = { corpo: 'magro', pele: '#c98f63', cabelo: { tipo: 'cacheado', cor: '#2c1a12' }, roupa: { tipo: 'colete', cor: '#8c3f35', cor2: '#efe6d4' }, calca: { tipo: 'longa', cor: '#3a4a44' }, sapato: '#2b2320', chapeu: { tipo: 'boina', cor: '#3a4a44' }, bigode: true, olhos: '#3a2416', acessorios: [{ tipo: 'gravata', cor: '#d9a531' }, 'cinto'] };
+const js = o => JSON.stringify(o).replace(/"(\w+)":/g, ' $1: ').replace(/"/g, "'").replace(/,(?=['{])/g, ', ').replace(/(['\]}e0-9])}/g, '$1 }').trim();
+function guia() {
+  const L = k => LISTAS[k].filter(Boolean).join(' '), f = k => FAIXAS[k].join(' a ');
+  return `\`\`\`js
+const elenco = {
+  rui: {
+${Object.entries(EXEMPLO).map(([k, v]) => `    ${k}: ${js(v)},`).join('\n')}
+  },
+};
+\`\`\`
+Só \`pele\` e \`roupa.cor\` são obrigatórias. Toda cor é \`#rrggbb\`. Nome errado para na hora, com a lista do que existe.
+
+| Campo | Valores |
+|---|---|
+| \`corpo\` | ${L('corpo')} |
+| \`cabelo: { tipo, cor }\` | ${L('cabelo')} |
+| \`roupa: { tipo, cor, cor2, estampa }\` | ${L('roupa')}. \`cor2\` é a camisa de baixo, a gola ou a listra. \`estampa\`: ${L('estampa')} |
+| \`calca: { tipo, cor }\` | ${L('calca')} |
+| \`chapeu: { tipo, cor, cor2 }\` | ${L('chapeu')}. O cabelo se ajeita sozinho embaixo de qualquer um |
+| \`barba\` · \`bigode\` · \`oculos\` | barba: ${L('barba')}. Os outros: \`true\` ou uma cor |
+| \`acessorios\` | lista de nomes ou \`{ tipo, cor }\`: ${L('acessorios')} |
+| \`olhos\` · \`sobrancelha\` · \`traco\` · \`pele\` · \`sapato\` | cores. \`traco\` é o contorno do rosto |
+| \`olhosTam\` · \`olhosLonge\` · \`sobrancelhaGrossa\` | números: ${f('olhosTam')} · ${f('olhosLonge')} · ${f('sobrancelhaGrossa')}. O normal é 1 |
+| \`sardas\` · \`cilios\` | \`true\` |
+| \`quem\` · \`semente\` | uma frase sobre a pessoa · um número que muda o desalinho do cabelo |`;
+}
+module.exports = { LISTAS, CAMPOS, FAIXAS, EXEMPLO, guia, problemas, silhueta, parecidos };

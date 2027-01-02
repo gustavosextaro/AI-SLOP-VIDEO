@@ -27,14 +27,13 @@ const { createCanvas } = require('@napi-rs/canvas'), { montarLivre, ehLivre } = 
     const nomes = V => V.cenas.map(c => c.id).join();
     if (nomes(a) !== nomes(b)) console.log('A lista de cenas mudou.');
     ts = await instantes(a, av[2] && !av[2].startsWith('--') ? av[2] : 'cenas:0.04/0.25/0.5/0.75/0.96,capa');
-    const quem = new Map([[A, a], [B, b]]);
-    tirar = (f, q) => quem.get(f).paginas[0].quadro(q.t, { tipo: 'png', capa: q.capa });
+    tirar = (f, q, i) => P[i].paginas[0].quadro(q.t, { tipo: 'png', capa: q.capa });
     folga = 2;
   }
   try {
     const grupos = new Map(), mapas = [];
     for (const q of ts) {
-      const [x, y] = await Promise.all([tirar(A, q), tirar(B, q)].map(async p => pontos(await p))), m = mudou(x, y, folga), g = q.nome.replace(/ [\d.]+$/, ''), v = grupos.get(g) || { pior: 0, t: q.t };
+      const [x, y] = await Promise.all([tirar(A, q, 0), tirar(B, q, 1)].map(async p => pontos(await p))), m = mudou(x, y, folga), g = q.nome.replace(/ [\d.]+$/, ''), v = grupos.get(g) || { pior: 0, t: q.t };
       if (m.parte > v.pior) Object.assign(v, { pior: m.parte, t: q.t, x, y, q });
       grupos.set(g, v);
     }

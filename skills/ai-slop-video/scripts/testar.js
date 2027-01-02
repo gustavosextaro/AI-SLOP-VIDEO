@@ -20,7 +20,7 @@ if (!dados) {
   const um = f => new Promise(pronto => {
     const sub = path.join(d, f.replace('.teste.js', ''));
     fs.mkdirSync(sub);
-    const p = spawn(process.execPath, [__filename, ...av], { env: { ...process.env, AI_SLOP_TESTE: sub, AI_SLOP_ARQUIVO: f, AI_SLOP_VIDEO: pes } });
+    const p = spawn(process.execPath, [__filename, ...av], { env: { ...process.env, AI_SLOP_TESTE: sub, AI_SLOP_ARQUIVO: f, AI_SLOP_VIDEO: pes, AI_SLOP_SEM_FILA: '1' } });
     let o = '';
     for (const s of [p.stdout, p.stderr]) s.on('data', b => (o += b));
     p.on('close', () => { const m = o.match(/(\d+) de (\d+) testes passaram/); if (m) { total += +m[2]; falhas += m[2] - m[1]; } else falhas++; console.log(o.replace(/\n\d+ de \d+ testes passaram\.\n/, '')); pronto(); });

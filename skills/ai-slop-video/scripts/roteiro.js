@@ -4,15 +4,17 @@
 const fs = require('fs'),
   path = require('path'),
   { av, opt, ajuda, morre, falhou, projeto, cmd, proximo } = require('./comum'),
-  { lerFalas } = require('../motor/tempo');
+  { lerFalas } = require('../motor/tempo'),
+  ritmo = require('../motor/ritmo');
 if (!av[0]) ajuda(__filename);
 if (!fs.existsSync(av[0])) morre(`não achei ${av[0]}`);
 const pasta = fs.statSync(av[0]).isDirectory() ? av[0] : null,
   modo = pasta ? projeto(pasta).fala : 'narrado',
+  mudo = pasta && ritmo.silencioso(projeto(pasta)),
   bruto = fs.readFileSync(pasta ? path.join(pasta, 'roteiro.txt') : av[0], 'utf8').trim();
-if (!bruto && modo !== 'sem-fala') morre('roteiro.txt está vazio: escreva o texto falado nele e rode de novo');
+if (!bruto && (modo !== 'sem-fala' || mudo)) morre('roteiro.txt está vazio: escreva o texto falado nele e rode de novo');
 let falas = { roteiro: bruto };
-if (modo !== 'narrado')
+if (modo !== 'narrado' && !mudo)
   try {
     falas = lerFalas(bruto);
   } catch (e) {
@@ -23,13 +25,20 @@ const enviado = Object.values(falas).join('\n'),
   conta = s => limpa(s).split(' ').filter(w => /[\p{L}\p{N}]/u.test(w)).length,
   fala = limpa(enviado),
   n = conta(enviado),
-  r = +opt('--ritmo', 3.05),
-  s = x => (n / x).toFixed(0),
+  // voz ágil nas histórias em blocos, com as pausas pedidas contadas à parte
+  blocos = pasta && projeto(pasta).estilo === 'blocos',
+  r = +opt('--ritmo', pasta ? ritmo.doProjeto(projeto(pasta)) : ritmo.RITMO.voz),
+  silencio = blocos ? require('../motor/trama').pausas(enviado) : 0,
+  s = x => ritmo.duracao(enviado, x).toFixed(1).replace('.', ','),
   // máximo por pedido na ElevenLabs, do modelo que aceita menos (eleven_v3). Lista completa em referencias/narracao.md
   MAX_VOZ = 5000;
-if (modo === 'narrado')
+if (mudo)
   console.log(`Palavras: ${n}
-Duração prevista: ${s(r)} s a ${r} palavras/s (faixa ${s(3.2)}–${s(2.9)} s) + ~1,2 s de final${n / r > 59.5 ? `
+Duração do vídeo: ${s(r)} s, a ${r} palavras por segundo de leitura${silencio ? `, com ${silencio.toFixed(1)} s de pausas` : ''} e o final.
+Sem narração: os cortes e a legenda saem destes tempos. O vídeo terá legenda, trilha e efeitos.`);
+else if (modo === 'narrado')
+  console.log(`Palavras: ${n}
+Duração prevista do vídeo: ${s(r)} s a ${r} palavras/s (de ${s(blocos ? 3.7 : 3.2)} a ${s(blocos ? 3.3 : 2.9)} s, conforme a voz${silencio ? `; já com ${silencio.toFixed(1)} s de pausas` : ''}), final incluído${n / r > 59.5 ? `
 Vídeo de cerca de ${Math.floor(Math.round(n / r) / 60)} min ${Math.round(n / r) % 60} s. O roteiro vale inteiro; só o render demora mais, na proporção da duração.` : ''}`);
 else {
   console.log(`Modo ${modo}: a duração do vídeo vem de "tempo" em cena.js`);

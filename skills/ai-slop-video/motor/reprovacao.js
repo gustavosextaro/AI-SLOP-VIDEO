@@ -4,7 +4,8 @@ const fs = require('fs'),
   path = require('path'),
   { pal, chave, frases, onde, nomes, partes, tabela } = require('./texto'),
   pecas = require('./pecas'),
-  historia = require('./historia');
+  historia = require('./historia'),
+  mapa = require('./trama');
 const ITENS = {
   historia: [
     ['A regra cabe em uma frase e já dá para ver', 'a frase da regra'],
@@ -28,6 +29,8 @@ const ITENS = {
     ['Nenhuma frase serviria em outro vídeo', 'a frase mais genérica'],
     ['Toda frase vira imagem', 'a frase mais difícil de desenhar, e o que se vê nela'],
   ],
+  blocos: mapa.PERGUNTAS,
+  terror: mapa.TERROR.PERGUNTAS,
   livre: [
     ['A primeira frase prende sem apresentar nada', 'a primeira frase'],
     ['Nenhuma frase serviria em outro vídeo', 'a frase mais genérica'],
@@ -35,10 +38,14 @@ const ITENS = {
     ['O fim responde ao começo', 'a última frase'],
   ],
 };
+/* história em blocos tem a lista dela; o resto do processo é o mesmo */
+const listaDe = (pasta, tipo) => ITENS[/^(blocos|terror)$/.test(historia.tipoDe(pasta)) ? historia.tipoDe(pasta) : tipo];
 const VAGAS = /\b(muit[oa]s?|v[áa]ri[oa]s|divers[oa]s|algum(?:a|as)?|alguns|de repente|faz tempo|h[áa] muito tempo|incr[íi]vel|m[áa]gic[oa]s?|inesquec[íi]vel|especial|simplesmente|literalmente|al[ée]m disso|no entanto|sendo assim)\b/giu;
-const MORAL = /\b(aprende(?:u|ram) que|li[çc][ãa]o (?:de|que|é)|a moral|entende(?:u|ram) que|percebe(?:u|ram) que|no fundo,|o verdadeiro valor|o que realmente importa|e foi assim que|nunca mais foi (?:o|a) mesm[oa]|desde ent[ãa]o,? tod[oa]s? (?:sabe|aprende)m?)/iu;
+const MORAL = /\b(aprende(?:u|ram) que|li[çc][ãa]o (?:de|que|é)|a moral|entende(?:u|ram) que|percebe(?:u|ram) que|o verdadeiro valor|o que realmente importa|e foi assim que|nunca mais foi (?:o|a) mesm[oa]|desde ent[ãa]o,? tod[oa]s? (?:sabe|aprende)m?)/iu;
+/* "no fundo" só é lição quando fala do que alguém é, sente ou quer. "Lá no fundo, uma coisa contava" é lugar */
+const FUNDO = /(?<!\b(?:l[áa]|ali|a[íi]|bem|j[áa]|mais)\s)\bno fundo,\s*((?:(?:eu|ele|ela|eles|elas|voc[êe]|a gente|n[óo]s|tod[oa]s?(?: mundo| n[óo]s)?|cada um|tudo|isso|aquilo)\b[^.!?]{0,30}?(?<![\p{L}])(?:sab\p{L}*|quer\p{L}*|quis|sent\p{L}*|am(?:a|o|am|ava|avam|or)|precis\p{L}*|somos|s[ãa]o|[ée]|era|eram|foi|sempre|nunca|tinha medo|s[óo])(?![\p{L}]))|(?:[ée]|era|foi)\s+(?:tudo |s[óo] |sobre )*(?:amor|medo|saudade|amizade|isso|sobre)(?![\p{L}]))/iu;
 /* devolve [estado, nome, detalhe]; estado true passa, false reprova, null só avisa */
-function medir(pasta, texto, tipo, usados = [], { pedido = '', recentes = [] } = {}) {
+function medir(pasta, texto, tipo, usados = [], { pedido = '', recentes = [], bruto = texto } = {}) {
   const F = frases(texto), n = pal(texto).length, o = historia.ler(pasta), R = [], cita = f => `"${f.length > 60 ? f.slice(0, 57) + '...' : f}"`,
     longo = n >= 60, conta = f => pal(f).length;
   if (!n) return R;
@@ -52,11 +59,11 @@ function medir(pasta, texto, tipo, usados = [], { pedido = '', recentes = [] } =
   }
   const v = [...texto.matchAll(VAGAS)].map(m => m[0].toLowerCase());
   R.push([v.length <= Math.max(1, n / 120), 'palavra concreta no lugar da vaga', v.length ? `achei: ${[...new Set(v)].join(', ')}. Troque por número, nome ou objeto` : 'nenhuma palavra vaga']);
-  const m = texto.match(MORAL);
+  const m = texto.match(MORAL) || texto.match(FUNDO);
   R.push([!m, 'sem moral dita em voz alta', m ? `achei "${m[0]}"` : 'nenhuma']);
   if (tipo === 'historia' && longo) {
     const regra = pal(o.Regra).filter(w => w.length > 3), ini = new Set(pal(F.slice(0, 2).join(' '))), acha = regra.filter(w => ini.has(w)).length;
-    R.push([regra.length ? acha / regra.length >= 0.4 : false, 'a regra abre o texto', regra.length ? `${acha} de ${regra.length} palavras da regra estão nas duas primeiras frases` : '"Regra" está vazia em historia.md']);
+    R.push([regra.length ? acha / regra.length >= 0.4 : false, 'a regra abre o texto', regra.length ? `${acha} de ${regra.length} palavras da regra estão nas duas primeiras frases` : `"Regra" está vazia em ${mapa.ler(pasta) ? 'mapa.md' : 'historia.md'}`]);
     const num = /\d|\b(dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|duzent[oa]s|mil)\b/iu;
     R.push([num.test(texto), 'número exato', num.test(texto) ? 'há' : 'nenhum: "dezessete baldes" vale mais que "muitos baldes"']);
     for (const p of String(o['Palavras da pista'] || '').split(/[,;\n]/).map(s => s.replace(/["“”.*-]/g, '').trim()).filter(Boolean)) {
@@ -69,6 +76,7 @@ function medir(pasta, texto, tipo, usados = [], { pedido = '', recentes = [] } =
       R.push([pa >= 0 && pb > pa, 'a frase que volta', pa < 0 ? `"${a}" não está no roteiro` : pb < 0 ? `"${b || a}" não volta depois` : `${Math.round(pa * 100)}% e ${Math.round(pb * 100)}%`]);
     }
   }
+  if (tipo === 'historia') R.push(...mapa.medir(pasta, texto, bruto));
   const hm = path.join(pasta, 'historia.md');
   if (tipo === 'historia' && fs.existsSync(hm)) R.push(...pecas.medir({ historiaMd: fs.readFileSync(hm, 'utf8'), texto, pedido, recentes }));
   const rep = nomes(texto).filter(x => usados.includes(x));
@@ -103,7 +111,7 @@ Leia o roteiro em voz alta, como quem quer reprovar. Marque [x] só no que passo
 ${R.map(([ok, k, d]) => `- ${ok ? 'ok' : ok === null ? 'AVISO' : 'REPROVADO'}: ${k} (${d})`).join('\n')}
 
 ## Item a item
-${ITENS[tipo].map(([nome, dica]) => { const b = bloco(nome) || { trecho: '', prova: '' }; return `- [${b.x ? 'x' : ' '}] ${nome}\n  <!-- trecho: ${dica} -->\n  - trecho: ${b.trecho}\n  - prova: ${b.prova}`; }).join('\n')}
+${listaDe(pasta, tipo).map(([nome, dica]) => { const b = bloco(nome) || { trecho: '', prova: '' }; return `- [${b.x ? 'x' : ' '}] ${nome}\n  <!-- trecho: ${dica} -->\n  - trecho: ${b.trecho}\n  - prova: ${b.prova}`; }).join('\n')}
 ${longo ? `
 ## O que reprovei e reescrevi
 <!-- Pelo menos 3 linhas. "Antes" é de uma versão anterior (elas ficam em roteiro/) e "Depois" está no texto atual. -->
@@ -117,7 +125,7 @@ function faltas(pasta, texto, tipo, R, id) {
   const md = fs.readFileSync(f, 'utf8'), o = partes(md);
   if (!md.includes('Texto: `' + id + '`')) return [...P, 'o roteiro mudou depois da lista de reprovação: rode roteiro.js e confira os itens de novo'];
   const T = chave(texto), it = o['Item a item'] || '', provas = [];
-  for (const [nome] of ITENS[tipo]) {
+  for (const [nome] of listaDe(pasta, tipo)) {
     const i = it.indexOf('] ' + nome + '\n'), b = i < 0 ? '' : it.slice(i).split(/\n- \[/)[0], v = k => ((b.match(new RegExp(`- ${k}:[ \\t]*(.*)`)) || [])[1] || '').trim();
     if (i < 0 || it[i - 1] !== 'x') { P.push(`item não aprovado: "${nome}"`); continue; }
     const tr = chave(v('trecho'));

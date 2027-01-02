@@ -20,22 +20,18 @@ try {
     const P = require('../motor/planos'), f = path.join(pasta, P.ARQ), c = E.contexto(pasta);
     if (fs.existsSync(f) && !has('--refazer')) morre(`${f} já existe. Para começar de novo (o atual vira planos-anterior.md): ${cmd('etapa.js', pasta, '--planos', '--refazer')}`);
     if (fs.existsSync(f)) fs.renameSync(f, path.join(pasta, 'planos-anterior.md'));
-    fs.writeFileSync(f, P.modelo(c.textos));
+    fs.writeFileSync(f, c.blocos ? P.modeloBlocos(c.bruto) : P.modelo(c.textos));
     console.log(`Criado: ${f}\n`);
   }
   const R = E.avaliar(pasta), S = { feita: 'feita', fora: 'não se aplica', falta: 'AGORA', rever: 'REVER', espera: 'espera' };
   for (const [i, e] of R.entries()) console.log(`${String(i + 1).padStart(2)}. ${S[e.situacao].padEnd(14)} ${e.nome.padEnd(22)} ${e.situacao === 'fora' ? `(${e.porque[0]})` : e.arq}`);
   const e = E.pendente(R);
   if (!e) {
-    console.log('\nTodas as etapas cumpridas.');
-    const n = E.naoConfirmados(pasta);
-    if (n.length) console.log(`Diga à pessoa que estes fatos não foram confirmados:\n  - ${n.join('\n  - ')}`);
-    if (E.contexto(pasta).teste) proximo('o visual está pronto, mas o som é de TESTE, sem voz. Com a voz final (referencias/narracao.md), as etapas a partir da 5 se refazem:', cmd('alinhar.js', pasta, '--audio', 'ARQUIVO'));
-    else {
-      const v = E.contexto(pasta).fala === 'sem-fala' ? null : require('../motor/voz').estadoDaVoz(pasta);
-      if (v && v.falta) console.log(`FALTA ${v.falta.toUpperCase()}: diga isso na entrega.`);
-    }
-    if (!E.contexto(pasta).teste) proximo('entregue o MP4, a capa e a legenda que estão em:', path.join(pasta, 'saida'));
+    const q = require('../motor/entrega').situacao(pasta), c = E.contexto(pasta);
+    console.log(`\n${q.pronto ? 'Todas as etapas cumpridas.' : 'As etapas de imagem estão cumpridas.'} ${q.texto}`);
+    if (q.pronto) proximo('entregue o MP4, a capa e a legenda que estão em:', path.join(pasta, 'saida'));
+    else if (c.teste) proximo('com a voz final (referencias/narracao.md), as etapas a partir da voz se refazem:', cmd('alinhar.js', pasta, '--audio', 'ARQUIVO'));
+    else proximo('uma pessoa precisa ouvir e aprovar a voz:', cmd('ouvir-voz.js', pasta));
   } else {
     console.log(`\nFalta em "${e.nome}":\n  - ${e.porque.slice(0, 15).join('\n  - ')}`);
     proximo(...E.comoSeguir(e));

@@ -35,7 +35,7 @@ Se a pessoa já autorizou voz e gasto no pedido, não pergunte de novo: informe 
   Gravação da pessoa: `{ "servico": "gravação" }`.
 
 ## Direção
-Alvo: conversa animada, não locução de comercial. Cerca de 2,9 a 3,2 palavras por segundo em português; velocidade dita junto da emoção.
+Alvo: conversa animada, não locução de comercial. Cerca de 2,9 a 3,2 palavras por segundo em português; velocidade dita junto da emoção. **História em blocos é mais ágil: 3,3 a 3,8, com pausa só na piada e no susto;** `alinhar.js` diz o ritmo que saiu.
 - Modelos que aceitam direção entre colchetes (v3 e v4): uma no começo e uma a cada virada, em inglês. Ex.: `[curious] [speaking quickly]`, `[surprised]`, `[warmly]`. Eles não aceitam a marca `<break>`; use pontuação.
 - Modelos sem colchetes: use `speed` até 1,2 (aceita de 0,7 a 1,2; extremos pioram a qualidade), `stability` perto de 0,3 a 0,5 e um pouco de `style`.
 - Peça MP3 ou WAV de boa qualidade e salve o original em `audio/`.

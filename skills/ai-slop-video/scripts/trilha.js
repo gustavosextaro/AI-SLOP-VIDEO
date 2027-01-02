@@ -17,7 +17,7 @@ if (!ehLivre(av[0])) morre('trilha.js é do motor livre');
     const t0 = Date.now(), cama = await V.som();
     console.log(`Trilha de ${V.D.toFixed(1)} s pronta em ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     await mixarPronta({ cama, vozes: V.vozes, D: V.D, fala: V.modo, pasta: d, saida: path.join(d, 'mix.m4a') });
-    if (cama) {
+    if (cama && V.modo !== 'sem-fala') { // sem voz não há o que abaixar
       const E = voz.envelope(voz.lerVoz(path.join(d, 'cama.wav'))), F = voz.frases(V.words, 0.4), dentro = F.map(f => [f.a, f.b]), fora = F.map((f, i) => [f.b + 0.35, i + 1 < F.length ? F[i + 1].a - 0.15 : V.D - 0.6]).filter(([a, b]) => b - a > 0.3),
         media = L => { let s = 0, n = 0; for (const [a, b] of L) { s += 10 ** (voz.nivelEntre(E, a, b) / 10) * (b - a); n += b - a; } return n ? 10 * Math.log10(s / n) : null; }, x = media(dentro), y = media(fora);
       if (x !== null && y !== null) console.log(`Cama: ${x.toFixed(1)} dB durante a fala, ${y.toFixed(1)} dB nas pausas (${(y - x).toFixed(1)} dB de respiro)`);

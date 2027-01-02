@@ -11,26 +11,28 @@ const fs = require('fs'),
   reprovacao = require('./reprovacao'),
   planos = require('./planos'),
   estilo = require('./estilo'),
-  entrega = require('./entrega');
+  entrega = require('./entrega'),
+  mapa = require('./trama'),
+  ritmo = require('./ritmo');
 const script = (n, ...a) => require('../scripts/comum').cmd(n, ...a);
 const json = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 
 function contexto(pasta) {
   pasta = path.resolve(pasta);
   const p = json(path.join(pasta, 'projeto.json')) || {}, F = f => path.join(pasta, f), le = f => (fs.existsSync(F(f)) ? fs.readFileSync(F(f), 'utf8') : ''),
-    livre = p.motor === 'livre', fala = p.fala || 'narrado', bruto = le('roteiro.txt').trim(), al = json(F('audio/alinhamento.json'));
+    livre = p.motor === 'livre', fala = p.fala || 'narrado', corrido = fala === 'narrado' || ritmo.silencioso(p), bruto = le('roteiro.txt').trim(), al = fala === 'sem-fala' ? null : json(F('audio/alinhamento.json'));
   let textos = [];
   try {
-    textos = !bruto ? [] : fala === 'narrado' ? [bruto] : Object.values(lerFalas(bruto));
+    textos = !bruto ? [] : corrido ? [bruto] : Object.values(lerFalas(bruto));
   } catch (e) {
     textos = [bruto];
   }
   const texto = textos.map(limpa).join('\n').trim(), tipo = p.tipo || 'livre';
-  return { pasta, p, F, le, livre, fala, bruto, textos, texto, tipo, al, teste: !!(al && al.teste), serie: /^- série:/im.test(le('direcao.md')), padroes: lerPadroes(pasta) };
+  return { pasta, p, F, le, livre, fala, bruto, textos, texto, tipo, al, teste: !!(al && al.teste), blocos: p.estilo === 'blocos', serie: /^- série:/im.test(le('direcao.md')), padroes: lerPadroes(pasta) };
 }
 const idTexto = c => sha(chave(c.texto)).slice(0, 12);
 const recentes = c => (c.serie ? [] : require('./memoria').recentes(12, c.pasta));
-const medidas = c => reprovacao.medir(c.pasta, c.texto, c.tipo, recentes(c).flatMap(v => v.nomes || []), { pedido: c.p.pedido, recentes: recentes(c) });
+const medidas = c => reprovacao.medir(c.pasta, c.texto, c.tipo, recentes(c).flatMap(v => v.nomes || []), { pedido: c.p.pedido, recentes: recentes(c), bruto: c.bruto });
 const md = s => sha(String(s).replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').trim());
 
 /* premissas.md */
@@ -74,9 +76,12 @@ function faltasRoteiro(c) {
   if (!c.texto) return ['roteiro.txt está vazio'];
   if (/Escreva aqui a pergunta|E aqui a conclusão/.test(c.bruto)) return ['roteiro.txt ainda é o exemplo do modelo'];
   if (!c.livre || c.p.roteiroPronto) return P; // texto da pessoa entra inteiro
-  if (c.tipo !== 'livre') P.push(...(historia.tipoDe(c.pasta) ? historia.faltas(c.pasta, c.texto) : [`falta ${historia.TIPOS[c.tipo].arq}`]));
+  if (c.tipo !== 'livre') P.push(...(historia.tipoDe(c.pasta) ? historia.faltas(c.pasta, c.texto) : [`falta ${historia.TIPOS[c.blocos ? 'blocos' : c.tipo].arq}`]));
   P.push(...reprovacao.faltas(c.pasta, c.texto, c.tipo, medidas(c), idTexto(c)));
   if (c.tipo === 'explicativo') P.push(...faltasFontes(c));
+  // o leitor de fora é o último: só depois que o texto passa em todo o resto
+  if (c.blocos) { const g = require('./pecas').gastas(c.texto, c.p.pedido); if (g.length > 1) P.push(`o texto junta peças que todo mundo recebe: ${g.join(', ')}. Fique com no máximo uma`); }
+  if (c.blocos && !P.length) P.push(...mapa.faltasLeitor(c.pasta, idTexto(c)));
   return P;
 }
 function faltasVoz(c) {
@@ -115,7 +120,7 @@ function faltasImagem(c) {
   const g = require('./pecas').gastas([c.texto, c.le('planos.md')].join(' '), c.p.pedido);
   return g.length > 1 ? [`fala e imagem juntam peças que todo mundo recebe: ${g.join(', ')}. Fique com no máximo uma`] : [];
 }
-const semVoz = c => c.fala === 'sem-fala' && 'o vídeo não tem fala';
+const semVoz = c => c.fala === 'sem-fala' && (ritmo.silencioso(c.p) ? 'sem narração: os tempos saem do texto' : 'o vídeo não tem fala');
 const doModelo = c => !c.livre && 'o modelo pronto já define isto';
 const ETAPAS = [
   { id: 'pedido', nome: 'Pedido', arq: 'projeto.json', deps: [], saida: ENTRADAS.pedido, falta: c => (c.p.pedido ? [] : ['falta "pedido" em projeto.json, nas palavras da pessoa']), como: () => ['escreva o pedido em projeto.json'] },
@@ -124,14 +129,14 @@ const ETAPAS = [
   { id: 'direcao', nome: 'Direção de arte', arq: 'direcao.md', deps: ['pedido', 'roteiro'], saida: ENTRADAS.direcao, fora: doModelo, falta: c => require('./livre/direcao').faltas(c.pasta), como: c => [`preencha ${c.F('direcao.md')} (referencias/direcao-de-arte.md)`] },
   { id: 'voz', nome: 'Voz', arq: 'audio/voz.wav', deps: ['roteiro'], saida: ENTRADAS.voz, fora: semVoz, falta: faltasVoz, como: c => ['para montar tudo sem gastar crédito:', script('teste-audio.js', c.pasta), 'voz final: referencias/narracao.md'] },
   { id: 'alinhamento', nome: 'Alinhamento', arq: 'audio/alinhamento.json', deps: ['roteiro', 'voz'], mede: true, saida: c => md(JSON.stringify(c.al || '')), fora: semVoz, falta: faltasAlinhamento, como: c => ['com áudio de teste:', script('teste-audio.js', c.pasta), 'com a voz final:', script('alinhar.js', c.pasta, '--audio', 'ARQUIVO')] },
-  { id: 'estilo', nome: 'Quadros de estilo', arq: 'estilo.md', deps: ['direcao'], saida: c => md(c.le('estilo.md') + c.le('estilo/codigos.json')), fora: doModelo, falta: c => estilo.faltas(c.pasta, c.padroes.critica.notaMinima), como: c => ['desenhe em cena.js três momentos diferentes, prontos de verdade, e tire os quadros:', script('video.js', c.pasta, '--estilo', '1,cena:50%,9'), `depois abra cada um e preencha ${c.F('estilo.md')}`] },
-  { id: 'planos', nome: 'Planos', arq: 'planos.md', deps: ['roteiro', 'direcao', 'estilo'], saida: ENTRADAS.planos, fora: doModelo, falta: c => [...planos.faltas(c.pasta, c.textos, c.tipo), ...faltasImagem(c)], como: c => [...(fs.existsSync(c.F('planos.md')) ? [] : ['crie a tabela, já com as falas:', script('etapa.js', c.pasta, '--planos')]), `preencha ${c.F('planos.md')} e anime um plano por vez em cena.js`] },
+  { id: 'estilo', nome: 'Quadros de estilo', arq: 'estilo.md', deps: ['direcao'], saida: c => md(c.le('estilo.md') + c.le('estilo/codigos.json')), fora: doModelo, falta: c => estilo.faltas(c.pasta, c.padroes.critica.notaMinima), como: c => [`desenhe em cena.js ${c.tipo === 'historia' ? 'cinco' : 'três'} momentos diferentes, prontos de verdade${c.blocos ? ' (em "estudos")' : ''}, e tire os quadros:`, script('video.js', c.pasta, '--estilo', c.blocos ? 'a:50%,b:50%,c:50%,d:50%,e:50%' : '1,cena:50%,9'), `depois abra cada um e preencha ${c.F('estilo.md')}`] },
+  { id: 'planos', nome: 'Planos', arq: 'planos.md', deps: ['roteiro', 'direcao', 'estilo'], saida: ENTRADAS.planos, fora: doModelo, falta: c => [...planos.faltas(c.pasta, c.textos, c.tipo, { blocos: c.blocos }), ...faltasImagem(c)], como: c => [...(fs.existsSync(c.F('planos.md')) ? [] : ['crie a tabela, já com as falas:', script('etapa.js', c.pasta, '--planos')]), `preencha ${c.F('planos.md')} e anime um plano por vez em cena.js`] },
   { id: 'critica', nome: 'Crítica do rascunho', arq: 'critica/rodada-1.md', deps: ['roteiro', 'direcao', 'planos'], fica: true, saida: () => '', fora: doModelo,
-    falta: c => { const r = critica(c); return r.nada ? ['falta o rascunho'] : r.problemas.filter(x => !/^(nota abaixo|primeira versão|a conferência)/.test(x)); },
-    como: c => { const r = critica(c), rod = fs.existsSync(c.F('critica')) && fs.readdirSync(c.F('critica')).filter(x => /^rodada-\d+\.md$/.test(x)).sort((a, b) => +a.match(/\d+/)[0] - +b.match(/\d+/)[0]).pop(); return !r.nada && r.k.sha256 === r.id && rod ? [`abra todas as folhas de ${c.F('saida/conferencia')} e escreva ${c.F('critica/' + rod)}`, 'depois corrija cena.js e siga:', script('etapa.js', c.pasta)] : ['faça o rascunho em meia resolução:', script('video.js', c.pasta, '--rapido'), script('conferir.js', c.pasta), 'abra as folhas, escreva a rodada e corrija cena.js']; } },
+    falta: c => { const r = critica(c); return r.nada ? ['falta o rascunho'] : r.problemas.filter(x => !/^(primeira versão|a conferência|defeito aberto)/.test(x)); },
+    como: c => { const r = critica(c), rod = fs.existsSync(c.F('critica')) && fs.readdirSync(c.F('critica')).filter(x => /^rodada-\d+\.md$/.test(x)).sort((a, b) => +a.match(/\d+/)[0] - +b.match(/\d+/)[0]).pop(); if (!r.nada && r.k.sha256 === r.id && rod && r.problemas.length && r.problemas.every(x => /^(nota abaixo|primeira versão|defeito aberto)/.test(x))) return ['a nota baixa segura esta etapa. Corrija cena.js pelos defeitos que você listou e refaça o rascunho:', script('video.js', c.pasta, '--rapido'), script('conferir.js', c.pasta), 'só a rodada nova, com nota 8 ou mais em tudo, libera o render final']; return !r.nada && r.k.sha256 === r.id && rod ? [`abra todas as folhas de ${c.F('saida/conferencia')} e escreva ${c.F('critica/' + rod)}`, 'depois corrija cena.js e siga:', script('etapa.js', c.pasta)] : ['faça o rascunho em meia resolução:', script('video.js', c.pasta, '--rapido'), script('conferir.js', c.pasta), 'abra as folhas, escreva a rodada e corrija cena.js']; } },
   { id: 'render', nome: 'Render', arq: 'saida/PREVIA-*.mp4', deps: [], saida: () => '',
-    falta: c => { const V = { pasta: c.pasta, projeto: c.p, teste: c.teste }, f = entrega.atual(V), e = entrega.estado(V); return !f ? ['ainda não renderizado'] : e.estado === 'rascunho' ? ['só existe o rascunho em meia resolução'] : e.fonte && e.fonte !== fonte(c.pasta) ? ['o projeto mudou depois deste render'] : []; },
-    como: c => [script('video.js', c.pasta)] },
+    falta: c => { const V = { pasta: c.pasta, projeto: c.p, teste: c.teste }, f = entrega.atual(V), e = entrega.estado(V); return !f ? ['ainda não renderizado'] : e.estado === 'rascunho' ? ['só existe o rascunho em meia resolução', ...(c.blocos ? require('./blocos').faltas(c.pasta).map(x => x[0]) : [])] : e.fonte && e.fonte !== fonte(c.pasta) ? ['o projeto mudou depois deste render'] : []; },
+    como: c => [...(c.blocos ? [...new Set(require('./blocos').faltas(c.pasta).map(x => x[1]))] : []), script('video.js', c.pasta)] },
   { id: 'conferencia', nome: 'Conferência e crítica', arq: 'critica/rodada-*.md', deps: [], saida: () => '',
     falta: c => { const r = critica(c); return r.k && r.k.sha256 !== r.id ? ['esta versão ainda não foi conferida'] : [...(r.k && !r.k.medicoes_ok ? ['a conferência automática achou falhas'] : []), ...r.problemas]; },
     como: c => [script('conferir.js', c.pasta), 'abra tudo o que ele listar e escreva a rodada (referencias/critica.md)'] },

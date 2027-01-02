@@ -3,7 +3,8 @@
 const fs = require('fs'),
   path = require('path'),
   { pal, chave, onde, partes, tabela } = require('./texto'),
-  pecas = require('./pecas');
+  pecas = require('./pecas'),
+  mapa = require('./trama');
 const HISTORIA = [
   // título, mínimo de letras, dica
   ['Regra', 15, 'A premissa escolhida, em até 15 palavras. Dá para desenhar num quadro só?'],
@@ -40,22 +41,25 @@ const EXPLICACAO = [
 const BATIDAS = {
   historia: [['regra já acontecendo', 0], ['exemplos que pioram', 4], ['protagonista e defeito', 14], ['pista, problema maior, o que aperta', 22], ['tentativas que falham', 34], ['ideia, em lugar que contrasta', 42], ['dá errado, parece perdido', 58], ['virada pela regra', 68], ['frase que volta mudada', 82], ['vida nova e segundo golpe', 91]],
   explicativo: [['gancho', 0], ['pergunta', 6], ['escalada', 14], ['virada', 62], ['fecho', 88]],
+  blocos: mapa.BATIDAS,
+  terror: mapa.TERROR.BATIDAS,
 };
 const FOLGA = 10;
-const TIPOS = { historia: { arq: 'historia.md', campos: HISTORIA, titulo: 'História' }, explicativo: { arq: 'explicacao.md', campos: EXPLICACAO, titulo: 'Explicação' } };
+const TIPOS = { historia: { arq: 'historia.md', campos: HISTORIA, titulo: 'História' }, explicativo: { arq: 'explicacao.md', campos: EXPLICACAO, titulo: 'Explicação' }, blocos: { arq: 'mapa.md', campos: mapa.CAMPOS, titulo: 'Mapa' }, terror: { arq: 'mapa.md', campos: mapa.TERROR.CAMPOS, titulo: 'Mapa de terror' } };
 const modelo = (tipo = 'historia') => `# ${TIPOS[tipo].titulo}
 
-Preencha nesta ordem: o fim vem antes do meio, e o texto corrido vem depois de tudo isto. Como pensar cada parte: referencias/${tipo === 'historia' ? 'historia' : 'roteiro'}.md.
+Preencha nesta ordem: o fim vem antes do meio, e o texto corrido vem depois de tudo isto. Como pensar cada parte: referencias/${tipo === 'historia' ? 'historia' : /^(blocos|terror)$/.test(tipo) ? 'blocos-historia' : 'roteiro'}.md.
 
 ${TIPOS[tipo].campos.map(([t, , d]) => `## ${t}\n<!-- ${d} -->\n${t === pecas.CAMPO ? pecas.modelo() : ''}`).join('\n')}
 ## Batidas
 <!-- Depois de escrever roteiro.txt: copie as primeiras palavras de cada batida. O script mede a posição de cada uma.
-     Passou de ${FOLGA} pontos do lugar? Acerte o texto ou diga por que esta ${tipo === 'historia' ? 'história' : 'explicação'} pede assim. -->
+     Passou de ${FOLGA} pontos do lugar? Acerte o texto ou diga por que esta ${tipo === 'explicativo' ? 'explicação' : 'história'} pede assim. -->
 | Batida | Começa em | Primeiras palavras no roteiro | Por que fora do lugar |
 |---|---|---|---|
 ${BATIDAS[tipo].map(([n, q]) => `| ${n} | ${q}% | | |`).join('\n')}
 `;
-const tipoDe = pasta => Object.keys(TIPOS).find(t => fs.existsSync(path.join(pasta, TIPOS[t].arq)));
+/* mapa.md serve à comédia e ao terror: quem decide é o gênero do projeto */
+const tipoDe = pasta => { const t = Object.keys(TIPOS).find(t => fs.existsSync(path.join(pasta, TIPOS[t].arq))); return t === 'blocos' && require('./genero').daPasta(pasta) === 'terror' ? 'terror' : t; };
 const ler = (pasta, tipo = tipoDe(pasta)) => (tipo && fs.existsSync(path.join(pasta, TIPOS[tipo].arq)) ? partes(fs.readFileSync(path.join(pasta, TIPOS[tipo].arq), 'utf8')) : {});
 /* as batidas só existem em texto corrido: poucas frases soltas na tela não têm o que medir */
 function batidas(o, tipo, roteiro) {
@@ -79,7 +83,7 @@ function faltas(pasta, roteiro) {
   const tipo = tipoDe(pasta);
   if (!tipo) return [];
   const o = ler(pasta, tipo), P = [], nova = o.Batidas !== undefined;
-  const fim = tipo === 'historia' ? 'Última frase' : 'Fecho';
+  const fim = tipo === 'explicativo' ? 'Fecho' : 'Última frase';
   for (const [t, min] of TIPOS[tipo].campos) {
     // histórias começadas antes da lista de batidas não têm os campos novos
     if (!nova && o[t] === undefined) continue;

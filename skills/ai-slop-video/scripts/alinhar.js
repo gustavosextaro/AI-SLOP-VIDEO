@@ -117,6 +117,7 @@ function transcrever(obrigatorio) {
     w16,
   ]);
   console.log(`Transcrevendo ${total.toFixed(1)} s (${m})...`);
+  const sai = require('../motor/fila').entrar('transcrição');
   // sem mostrar o roteiro ao modelo: assim a transcrição é uma conferência independente
   sh(cli, [
     '-m',
@@ -139,6 +140,7 @@ function transcrever(obrigatorio) {
     '-of',
     path.join(tmp, 't'),
   ]);
+  sai();
   const r = JSON.parse(fs.readFileSync(path.join(tmp, 't.json')))
     .transcription.map(s => ({ text: s.text.trim(), start: s.offsets.from / 1000, end: s.offsets.to / 1000 }))
     .filter(s => /[\p{L}\p{N}]/u.test(s.text));
@@ -354,6 +356,11 @@ for (const d of div)
   );
 for (const q of suspeitas) console.log(`  TEMPO   ${q.em.toFixed(2)} s "${q.palavra}": ${q.motivo}`);
 if (!div.length) console.log('  Transcrição idêntica ao roteiro.');
+if (projeto(av[0]).estilo === 'blocos') {
+  const roteiro = fs.readFileSync(P('roteiro.txt'), 'utf8');
+  console.log(require('../motor/trama').velocidade(words, voz.lerPausas(roteiro).pausas) + `\nAjuste as pausas: ${cmd('ritmo-voz.js', path.resolve(av[0]))}`);
+  if (graves.length || suspeitas.length) console.log(`Trechos duvidosos, separados para a pessoa ouvir: ${cmd('duvidas.js', path.resolve(av[0]))}`);
+}
 const est = voz.estadoDaVoz(av[0]);
 console.log('Estado: ' + est.texto);
 if ((graves.length || suspeitas.length) && !fid.aceito) {

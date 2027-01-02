@@ -356,8 +356,8 @@ async function mixar({ efeitos, trilha, sons = {}, words, D, vozes = [], fala = 
   return m;
 }
 /* motor livre: a trilha já vem pronta e em estéreo (Buffer WAV) do navegador; aqui só se junta a voz e acerta o volume */
-async function mixarPronta({ cama, vozes = [], D, fala = 'narrado', pasta, saida }) {
-  const LIM = 'aresample=192000,alimiter=limit=0.78:level=false:attack=3:release=60,aresample=48000',
+async function mixarPronta({ cama, vozes = [], D, fala = 'narrado', pasta, saida, teto = 0.78 }) {
+  const LIM = `aresample=192000,alimiter=limit=${teto}:level=false:attack=3:release=60,aresample=48000`,
     N = Math.ceil(D * SR), c = path.join(pasta, 'cama.wav'), v = path.join(pasta, 'voz.wav');
   fs.writeFileSync(c, cama || wav(Buffer.alloc(N * 2)));
   let gv = 6, gc = 0;
@@ -384,6 +384,6 @@ async function mixarPronta({ cama, vozes = [], D, fala = 'narrado', pasta, saida
     m = await medir(saida);
   }
   console.log(`Áudio: ${m.lufs} LUFS, pico real ${m.pico} dBTP, ` + (!cama && !vozes.length ? 'SEM SOM: a cena não tem trilha nem efeitos' : vozes.length ? `trilha e efeitos ${abaixo} LU abaixo da voz` : 'só trilha e efeitos'));
-  return m;
+  return { ...m, cama: cama && vozes.length ? +(ALVO - abaixo).toFixed(1) : null };
 }
 module.exports = { mixar, mixarPronta, medir, wav, ff, SONS, TRILHAS };

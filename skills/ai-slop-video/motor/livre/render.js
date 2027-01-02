@@ -94,8 +94,10 @@ module.exports = async function render(pasta) {
     const f = faltas(pasta);
     if (f.length) console.log(`Aviso: a direção de arte ainda está incompleta (${f.join('; ')}). A folha e o render não saem sem ela.`);
   } else {
+    const bl = require('../../scripts/comum').projeto(pasta).estilo === 'blocos';
     etapas.exigir(pasta, has('--estilo') ? 'estilo' : has('--rapido') || has('--folha') ? 'critica' : 'render');
     conferirDirecao(pasta);
+    if (bl && !has('--estilo') && !has('--folha')) require('../blocos').exigir(pasta, has('--rapido'));
   }
   const rapido = has('--rapido'), mini = has('--folha');
   const V = await montarLivre(pasta, { escala: rapido || mini ? 0.5 : 1, paginas: 1 }),
@@ -172,8 +174,14 @@ module.exports = async function render(pasta) {
       const { previa, capa } = entrega.nomes(V);
       fs.writeFileSync(capa, await V.paginas[0].quadro(V.capa, { capa: true, tipo: 'png' }));
       const cama = await V.som(), mix = path.join(tmp, 'mix.m4a'), mudo = path.join(tmp, 'v.mp4');
-      const som = mixarPronta({ cama, vozes: V.vozes, D, fala: V.modo, pasta: tmp, saida: mix });
+      const som = mixarPronta({ cama, vozes: V.vozes, D, fala: V.modo, pasta: tmp, saida: mix, ...(V.blocos ? { teto: 0.58 } : {}) });
       som.catch(() => {});
+      if (V.blocos) {
+        // pedaços retomáveis, um navegador por vez: cabe em computador de 8 GB
+        await avisa();
+        fs.writeFileSync(path.join(V.pasta, 'saida/som.json'), JSON.stringify(await som));
+        await require('./partes').emPartes(V, { montar: () => montarLivre(pasta, { escala: rapido ? 0.5 : 1 }), rapido, E, saida: mudo });
+      } else {
       const J = has('--jobs') ? Math.max(1, +opt('--jobs', 1)) : await melhorJ(V, mais);
       await mais(J);
       console.log(`Renderizando ${Nq} quadros${B > 1 ? ` × ${B} de borrão` : ''} em ${J} página(s) do navegador...`);
@@ -215,10 +223,11 @@ module.exports = async function render(pasta) {
       if (erro) throw erro;
       if (cod) throw Error(`ffmpeg saiu com código ${cod}`);
       await som;
+      await avisa();
+      }
       entrega.guardarAnterior(V);
       const { sh } = require('../../scripts/comum');
       sh('ffmpeg', ['-v', 'error', '-nostdin', '-y', '-i', mudo, '-i', mix, '-map', '0:v', '-map', '1:a', '-c', 'copy', '-t', D.toFixed(4), '-movflags', '+faststart', previa]);
-      await avisa();
       console.log(`Pronto em ${((Date.now() - t0) / 1000).toFixed(0)} s: ${previa}`);
       entrega.marcarPrevia(V, previa, rapido, { planos: resolvidos.planos });
       if (!rapido) {

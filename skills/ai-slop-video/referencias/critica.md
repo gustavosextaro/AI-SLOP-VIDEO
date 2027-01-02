@@ -3,10 +3,10 @@
 O render sai como `PREVIA-...mp4`. Prévia não é entrega. **"Passou na conferência" mede regras, não beleza, e "não abri o visual" não é entrega.**
 
 1. `conferir.js PASTA` mede o vídeo e cria as folhas em `saida/conferencia/` e a ficha em `critica/rodada-N.md`.
-2. **Abra cada folha.** Há um código escrito dentro da imagem; copie-o na ficha. No render completo saem também as imagens `cheio-*.png`: um quadro de cada close, os rostos de criança, mulher e idoso, e a capa, em 1080×1920. Em cada uma, escreva o que viu e o que achou.
+2. **Abra cada folha.** Na ficha, diga qual é o quadro mais forte e o mais fraco de cada uma, com o instante. No render completo saem também as imagens `cheio-*.png`: um quadro de cada close, os rostos de criança, mulher e idoso, e a capa, em 1080×1920. Em cada uma, escreva o que viu e o que achou.
 3. Escreva a crítica **por trecho**: o que se vê (não o que você queria fazer), o que está fraco e o que vai mudar.
-4. Dê as notas e liste os defeitos. Nota abaixo de 8 ou defeito aberto pede correção, novo render e outra rodada. A primeira rodada, feita no rascunho, nunca é a última.
-5. `aprovar.js PASTA` confere tudo e só então cria o MP4 final. Vale para aquele arquivo exato: mudou o vídeo, volta a ser prévia.
+4. Dê as notas e liste os defeitos. Nota abaixo de 8 segura a etapa, no rascunho também: correção, novo render e outra rodada. A primeira rodada, feita no rascunho, nunca é a última. Na última ficha não sobra defeito aberto: ou se conserta, ou se aceita por escrito, `- 12.4s: a mão encosta na capa -> aceito: dura dois quadros e não tapa nada`. O aceito vai para a mensagem final.
+5. `aprovar.js PASTA` confere tudo, cria o MP4 final e diz se está PRONTO PARA POSTAR ou o que ainda falta. Com voz ou sem ela, ele lembra que ninguém ouviu a trilha e os efeitos: repita isso à pessoa. Vale para aquele arquivo exato: mudou o vídeo, volta a ser prévia.
 
 ## Como olhar
 Compare com o melhor vídeo que você já viu nesse estilo, não com a versão anterior. Em cada folha:

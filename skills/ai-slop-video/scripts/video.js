@@ -26,6 +26,7 @@ const run = (c, a) =>
   if (require('../motor/livre/livre').ehLivre(av[0])) return require('../motor/livre/render')(av[0]);
   // o 3D liso é o único que demora: rascunho e folha usam metade da resolução
   if (has('--rapido') || has('--folha')) process.env.VIDEO_RAPIDO = '1';
+  if (!has('--seg')) require('../motor/fila').entrar('video.js');
   const { montar, trabalhos } = require('../motor/nucleo'),
     { createCanvas } = require('@napi-rs/canvas'),
     V = await montar(av[0]),

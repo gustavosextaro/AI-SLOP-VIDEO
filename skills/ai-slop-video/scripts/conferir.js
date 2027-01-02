@@ -69,9 +69,13 @@ const { normalizar } = require('../motor/util'),
   else
     add(
       'volume',
-      Math.abs(m.lufs + 16) <= 1 && m.pico <= -1,
-      `${m.lufs} LUFS (alvo -16 ±1), pico real ${m.pico} dBTP (máx. -1)`,
+      Math.abs(m.lufs + 16) <= 1 && m.pico <= (V.blocos ? -4 : -1),
+      `${m.lufs} LUFS (alvo -16 ±1), pico real ${m.pico} dBTP (máx. ${V.blocos ? -4 : -1})`,
     );
+  if (V.blocos && fs.existsSync(path.join(S, 'som.json'))) {
+    const { cama } = JSON.parse(fs.readFileSync(path.join(S, 'som.json'), 'utf8'));
+    if (cama !== null && V.modo !== 'sem-fala') add('música sob a voz', cama <= -24 && cama >= -36 ? true : null, `${cama} LUFS durante a fala (bom: perto de -30)`);
+  }
 
   /* ---- texto e fala ---- */
   const palavras = s =>
@@ -89,7 +93,7 @@ const { normalizar } = require('../motor/util'),
         .join(' '),
       x = palavras(srt),
       // com a cena no comando, a ordem é a do vídeo, não a do arquivo
-      y = V.modo === 'narrado' ? palavras(V.roteiro) : V.cues.flatMap(c => palavras(c.lines.join(' '))),
+      y = V.corrido || V.modo === 'narrado' ? palavras(V.roteiro) : V.cues.flatMap(c => palavras(c.lines.join(' '))),
       total = palavras(V.roteiro).length,
       dif = x.findIndex((w, i) => w !== y[i]),
       ok = x.length === y.length && x.length === total && dif < 0;
@@ -173,7 +177,10 @@ const { normalizar } = require('../motor/util'),
   }
   if (livre) {
     const semZona = !T.declarou && V.cues.length > 0 && V.temLegenda;
-    add('legenda sobre rosto ou objeto', T.cobre.size ? false : semZona ? null : true, T.cobre.size ? `${lst(T.cobre)}. Mude a legenda de lugar (legenda.y aceita função do tempo) ou o enquadramento` : semZona ? 'nenhuma cena declarou onde estão rostos e objetos principais (palco.ocupa): não dá para medir' : V.temLegenda && V.cues.length ? 'nenhuma zona declarada coberta' : 'sem legenda na tela');
+    add('legenda sobre rosto ou objeto', T.cobre.size ? false : semZona ? null : true, T.cobre.size ? `${lst(T.cobre)}. Mude a legenda de lugar (legenda.y aceita função do tempo) ou o enquadramento` : semZona ? 'nenhuma cena declarou onde estão rostos e objetos principais (palco.ocupa): não dá para medir' : V.temLegenda && V.cues.length ? 'a legenda não cobre nenhuma zona declarada (esta medida é só da legenda)' : 'sem legenda na tela');
+    /* mão no rosto, objeto na frente, peça dentro do corpo: nos blocos a vigia mediu em 3D; nos outros, ninguém mediu */
+    if (V.blocos) { const g = require('../motor/vigia').ler(V.pasta), q = ((g && g.avisos) || []).filter(x => /passa na frente|cobre a boca|encosta por dentro/.test(x)), nao = fs.readFileSync(path.join(__dirname, '../motor/livre/blocos/olho.js'), 'utf8').match(/NAO_VE = '([^']+)'/)[1]; add('mão no rosto, peça na frente ou atravessando', null, `${q.length ? `a vigia marcou ${q.length} ponto(s) para olhar: ${q.slice(0, 6).join('; ')}` : 'a vigia não achou nada do que ela sabe medir'}. NÃO VERIFICADO por programa: ${nao}`); if (q.length) pedeOlho.push(['mão, peça na frente ou atravessando', `${q.slice(0, 8).join('; ')}. Abra esses planos em tamanho cheio: dá para ver o defeito?`]); }
+    else add('mão no rosto, peça na frente ou atravessando', null, 'NÃO VERIFICADO: nenhum programa mede isto neste tipo de vídeo. Procure nos closes em tamanho cheio');
     if (semZona) pedeOlho.push(['zonas não declaradas', 'nenhuma cena usou palco.ocupa. A legenda cobre rosto, mão, pé ou objeto principal em algum plano?']);
     if (V.reservas.length) {
       const x = coresVazadas(video, V.reservas), vazou = x.filter(r => !r.ausente), sumiu = x.filter(r => r.ausente);

@@ -10,6 +10,8 @@ Medo é o que falta ver. Mostre pouco, tarde, e no canto. O susto barato gasta o
 - Humor de terror (tema banal com linguagem de filme): leve o gênero a sério. A piada é a seriedade.
 - Texto: letra fina, espaçada, que falha ou fica tempo demais. Fonte de Halloween só em paródia.
 
+Com bonecos de bloco, a receita de luz, corredor e vulto está em [blocos.md](blocos.md#escuro-que-se-lê).
+
 ```js
 // receita: corredor que respira
 async (raiz, palco) => {

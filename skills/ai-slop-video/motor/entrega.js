@@ -36,4 +36,18 @@ const atual = V => {
   const { previa, final } = nomes(V);
   return [previa, final].find(f => fs.existsSync(f)) || null;
 };
-module.exports = { sha, nomes, estado, gravar, guardarAnterior, marcarPrevia, atual };
+/* a única frase sobre "dá para postar?". Quem mostra isso (etapa.js, aprovar.js) pergunta aqui, para uma mensagem não desmentir a outra.
+   impede: o que falta antes de publicar · ressalvas: o que se diz junto com a entrega, sem impedir */
+function situacao(pasta) {
+  const E = require('./etapas'), c = E.contexto(pasta), V = { pasta: c.pasta, projeto: c.p, teste: c.teste }, e = estado(V), f = nomes(V).final, impede = [], ressalvas = [];
+  if (!(e.estado === 'aprovado' && fs.existsSync(f) && sha(f) === e.sha256)) impede.push('o vídeo ainda não foi aprovado');
+  if (c.teste) impede.push('falta a voz: o som deste arquivo é de TESTE');
+  else if (c.fala !== 'sem-fala') { const v = require('./voz').estadoDaVoz(pasta); if (v.falta) impede.push(`falta ${v.falta}`); }
+  for (const x of E.naoConfirmados(pasta)) ressalvas.push(`fato não confirmado: ${x}`);
+  if (c.blocos && require('./trama').semLeitor(pasta)) ressalvas.push('ninguém de fora leu a história, então não se sabe se a virada engana');
+  for (const a of e.aceitos || []) ressalvas.push(`defeito aceito: ${a.defeito} (${a.porque})`);
+  // a skill confere imagem e volume, mas não escuta. Com voz ou sem voz, trilha e efeitos só uma pessoa julga
+  ressalvas.push('ninguém ouviu a trilha e os efeitos. Ouça o vídeo inteiro, com fone, antes de postar');
+  return { pronto: !impede.length, impede, ressalvas, arquivo: f, texto: (impede.length ? `AINDA NÃO ESTÁ PRONTO PARA POSTAR: ${impede.join('; ')}.` : 'PRONTO PARA POSTAR, assim que uma pessoa ouvir.') + (ressalvas.length ? `\nDiga junto com a entrega:\n  - ${ressalvas.join('\n  - ')}` : '') };
+}
+module.exports = { situacao, sha, nomes, estado, gravar, guardarAnterior, marcarPrevia, atual };
