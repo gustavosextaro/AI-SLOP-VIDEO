@@ -35,4 +35,6 @@ function conferir(t, P, pasta) {
 const arquivoDe = (pasta, peca) => ['mp3', 'wav', 'm4a'].map(e => `${peca}.${e}`).find(f => fs.existsSync(path.join(pasta, 'musica', f))) || null;
 /* o que vai para a página: cada trecho já com o arquivo, se existe */
 const paraCena = pasta => { const t = ler(pasta); return t && { ...t, trechos: (t.trechos || []).map(x => ({ ...x, arquivo: arquivoDe(pasta, x.peca) })) }; };
-module.exports = { CLIMAS, DO_TERROR, EFEITOS, ler, modelo, conferir, arquivoDe, paraCena };
+/* em que segundo cada efeito toca. P: planos com { id, a, b } */
+const instantes = (t, P) => ((t && t.efeitos) || []).flatMap(e => { const [id, pc] = String(e.em || '').split(':'), p = P.find(x => x.id === id); return p ? [{ som: e.som, em: e.em, t: p.a + (p.b - p.a) * (parseFloat(pc || '0') / 100) }] : []; });
+module.exports = { instantes, CLIMAS, DO_TERROR, EFEITOS, ler, modelo, conferir, arquivoDe, paraCena };

@@ -171,7 +171,7 @@ export function criarBoneco(mats, f) {
       tronco.updateWorldMatrix(true, false); const p = tronco.worldToLocal(alvo.clone()).sub(cabeca.position).sub(V(0, ch / 2, 0)), y = Math.atan2(p.x, p.z) / GRAU, x = -Math.atan2(p.y, Math.hypot(p.x, p.z)) / GRAU, yy = limita(y, -62, 62) * forca * 0.82, xx = limita(x, -34, 34) * forca * 0.8;
       cabeca.rotation.y = yy * GRAU; cabeca.rotation.x = xx * GRAU; return [limita((y * forca - yy) / 14, -1, 1), limita((x * forca - xx) / 14, -1, 1)];
     },
-    cara(e, o = {}) { b.emo = Array.isArray(e) ? (e[2] > 0.5 ? e[1] : e[0]) : e; rosto.desenha(expressao(e), { ...o, boca: o.boca ? BOCAS[o.boca] || null : null }); },
+    cara(e, o = {}) { b.emo = Array.isArray(e) ? (e[2] > 0.5 ? e[1] : e[0]) : e; b.boca = rosto.desenha(expressao(e), { ...o, boca: o.boca ? BOCAS[o.boca] || null : null }); },
     ponto: n => ({ cabeca: () => cabeca.localToWorld(V(0, ch / 2, 0)), rosto: () => cabeca.localToWorld(V(0, ch / 2, cd / 2)), topo: () => cabeca.localToWorld(V(0, ch + 0.1, 0)), peito: () => tronco.localToWorld(V(0, ta * 0.62, td / 2)), tronco: () => tronco.localToWorld(V(0, ta * 0.5, 0)), pes: () => grupo.localToWorld(V(0, 0, 0)), maoE: () => B.E.mao.localToWorld(V()), maoD: () => B.D.mao.localToWorld(V()) })[n](),
   };
   b.partes = [['tronco', tronco, [0, ta / 2, 0], td / 2], ['cabeca', cabeca, [0, ch / 2, 0], ch / 2], ['bE', B.E.om, [0, -bl / 2, 0], bg / 2], ['bD', B.D.om, [0, -bl / 2, 0], bg / 2], ['pE', Pn.E.qd, [0, -pl / 2, 0], td / 2], ['pD', Pn.D.qd, [0, -pl / 2, 0], td / 2]];

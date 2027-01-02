@@ -438,7 +438,7 @@ window.motor = {
     return {
       D: V.D, partes: V.tempo.partes, marcos: V.tempo.marcos, cues: V.cues.map(({ start, end, lines }) => ({ start, end, lines })), vozes: V.vozes, words: V.words,
       cenas: V.cenas.map(({ id, a, b }) => ({ id, a, b })), efeitos: V.efeitos.length, temTrilha: !!def.trilha, temLegenda: def.legenda !== false, ...(def.blocos ? { blocos: true, planosBlocos: def.planosBlocos, semDesenho: def.semDesenho, fontesPlano: def.fontesPlano, fotos: def.fotosPorQuadro } : {}), ...promessas(def, V),
-      capa: V.em(def.capa && def.capa.em !== undefined ? def.capa.em : Math.min(1.5, V.D / 3)), borrao: Math.max(1, Math.min(8, Math.round(def.borrao || 1))),
+      capaPropria: !!(def.capa && def.capa.em !== undefined), capa: V.em(def.capa && def.capa.em !== undefined ? def.capa.em : Math.min(1.5, V.D / 3)), borrao: Math.max(1, Math.min(8, Math.round(def.borrao || 1))),
     };
   },
   em: r => V.em(r),
@@ -446,6 +446,8 @@ window.motor = {
   textos, fontesFaltando,
   avisos: () => [...avisos],
   zonas, desenho,
+  acharCapa: () => (palco.acharCapa ? palco.acharCapa() : null),
+  medirBonecos: () => (palco.medirBonecos ? palco.medirBonecos() : []),
   medirBlocos: () => (palco.medirBlocos ? palco.medirBlocos() : null),
   furosDoChapeu: f => palco.furosDoChapeu(f),
   saltoBlocos: t => (palco.saltoBlocos ? palco.saltoBlocos(t) : false),

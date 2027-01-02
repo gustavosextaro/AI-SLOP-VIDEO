@@ -73,15 +73,25 @@ function lerPausas(texto) {
   }
   return { palavras, pausas };
 }
-/* ajusta só o miolo dos silêncios. max: silêncio maior que isto, sem pedido no roteiro, cai para "sobra" */
-function ritmar(x, words, pausas = new Map(), { max = 0.36, sobra = 0.3 } = {}) {
-  const E = envelope(x), S = silencios(E, limiar(E), 0.08), total = x.length / SR, cortes = [], perdidas = new Set(pausas.keys()), feitas = [];
+/* acelera sem mudar o tom. Devolve o som e quanto ele encolheu de verdade, para os tempos andarem junto */
+function acelerar(x, vezes) {
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-f', 's16le', '-ar', SR, '-ac', '1', '-i', 'pipe:0', '-af', `atempo=${vezes}`, '-f', 's16le', '-'], { input: Buffer.from(x.buffer, x.byteOffset, x.length * 2), maxBuffer: 1 << 29 });
+  if (r.error || r.status) throw Error(`não consegui acelerar o áudio: ${r.error ? r.error.code : r.stderr}`);
+  return { x: new Int16Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + (r.stdout.length >> 1) * 2)), t: v => +(v / vezes).toFixed(3) };
+}
+/* acima: dB somados ao limite de silêncio. Voz sintética deixa cauda e respiro baixinhos que não são fala: com 8 eles contam como pausa.
+   ajusta só o miolo dos silêncios. max: silêncio maior que isto, sem pedido no roteiro, cai para "sobra" */
+function ritmar(x, words, pausas = new Map(), { max = 0.36, sobra = 0.3, acima = 0 } = {}) {
+  words = words.map(w => ({ ...w }));
+  const E = envelope(x), S = silencios(E, limiar(E) + acima, 0.08), total = x.length / SR, cortes = [], perdidas = new Set(pausas.keys()), feitas = [];
   for (const [s, e] of S) {
     if (s < 0.05 || e > total - 0.05) continue;
     const m = (s + e) / 2;
     // depois de qual palavra este silêncio vem
     let i = -1;
     for (let k = 0; k < words.length - 1; k++) if (words[k].start < m && words[k + 1].end > m && Math.max(words[k + 1].start, m) - Math.min(words[k].end, m) >= 0) { const d = Math.min(Math.abs(words[k + 1].start - m), Math.abs(words[k].end - m)); if (i < 0 || d < cortes.d) { i = k; cortes.d = d; } }
+    // a palavra acaba onde o som acaba: senão ela se estica por cima da pausa que vai ser aberta aqui
+    if (i >= 0) { const p = words[i], q = words[i + 1]; if (p.end > s + 0.03 && p.start < s - 0.04) p.end = +(s + 0.03).toFixed(3); if (q.start < e - 0.02 && q.end > e + 0.02 && q.start > s - 0.04) q.start = +(e - 0.02).toFixed(3); }
     const pedido = perdidas.has(i) ? pausas.get(i) : undefined, d = e - s, alvo = pedido ?? (d > max ? sobra : d);
     if (pedido !== undefined) { perdidas.delete(i); feitas.push([i, d, alvo]); }
     if (Math.abs(alvo - d) >= 0.02) cortes.push({ m, muda: alvo - d });
@@ -100,7 +110,7 @@ function ritmar(x, words, pausas = new Map(), { max = 0.36, sobra = 0.3 } = {}) 
   const y = new Int16Array(partes.reduce((s, p) => s + p.length, 0));
   partes.reduce((o, p) => (y.set(p, o), o + p.length), 0);
   const novo = t => { let d = 0; for (const [m, v] of mapa) if (t > m) d = v; return +(t + d).toFixed(3); };
-  return { x: y, words: words.map(w => ({ ...w, start: novo(w.start), end: novo(w.end) })), feitas, perdidas: [...perdidas], cortes: cortes.length };
+  return { x: y, words: words.map(w => ({ ...w, start: novo(w.start), end: novo(w.end) })), novo, feitas, perdidas: [...perdidas], cortes: cortes.length };
 }
 
 /* encosta cada palavra nos silêncios medidos. A transcrição estica a palavra vizinha por cima da pausa, ou pula a pausa */
@@ -129,6 +139,51 @@ function afinar(words, E) {
   for (let i = 1; i < w.length; i++) { if (w[i].start < w[i - 1].start + 0.02) w[i].start = w[i - 1].start + 0.02; if (w[i - 1].end > w[i].start) w[i - 1].end = Math.max(w[i - 1].start + 0.02, w[i].start); if (w[i].end < w[i].start + 0.02) w[i].end = w[i].start + 0.02; }
   for (const p of w) { p.start = +p.start.toFixed(3); p.end = +p.end.toFixed(3); }
   return w;
+}
+/* o fim da palavra não passa por cima do silêncio medido, e a seguinte não começa dentro dele. Vale também para tempos que vieram prontos */
+function aparar(words, E, min = 0.14) {
+  const w = words.map(p => ({ ...p }));
+  for (const [s, e] of silencios(E, limiar(E), min)) for (let i = 0; i < w.length; i++) {
+    const p = w[i], q = w[i + 1], antes = s - p.start, depois = p.end - e;
+    if (antes < 0.04 || p.end <= s + 0.03) continue;
+    // som depois do silêncio, dentro da mesma palavra: só é da vizinha se a pausa é longa e a palavra já coube inteira antes dela
+    if (depois > 0.06 && !(q && e - s >= 0.3 && antes >= normalizar(p.text).length * 0.045 && depois < antes)) continue;
+    p.end = +(s + 0.03).toFixed(3);
+    if (q && q.end > e + 0.02 && (q.start < e - 0.02 || depois > 0.06)) q.start = +(e - 0.02).toFixed(3);
+  }
+  // começo de frase que caiu inteiro dentro da pausa ("O", "Em"): a fala dele está logo depois do silêncio, junto da palavra seguinte
+  for (const [s, e] of silencios(E, limiar(E), min)) {
+    const i = w.findIndex(p => p.start >= s - 0.04 && p.end <= e + 0.04 && p.end > s + 0.04); if (i < 1 || !/[.,:;?!…]["”»)]?$/.test(w[i - 1].text)) continue;
+    let j = i; while (j < w.length && w[j].end <= e + 0.04) j++;
+    const q = w[j], ini = e - 0.02; if (!q || q.end - ini < 0.12) continue;
+    const pede = w.slice(i, j).map(p => Math.max(0.05, normalizar(p.text).length * 0.045)), soma = pede.reduce((a, b) => a + b, 0), k = Math.min(1, ((q.end - ini) * 0.5) / soma); let t = ini;
+    for (let n = i; n < j; n++) { w[n].start = +t.toFixed(3); t += pede[n - i] * k; w[n].end = +t.toFixed(3); }
+    q.start = +Math.max(q.start, t).toFixed(3);
+  }
+  return w;
+}
+/* tempos que vieram com o áudio, em qualquer formato aceito: { words: [{ text, start, end }] } ou o alinhamento por letra da ElevenLabs
+   ({ alignment: { characters, character_start_times_seconds, character_end_times_seconds } }). Direções entre colchetes somem */
+function lerTempos(j) {
+  const a = j.alignment || j, { limparPalavras } = require('./tempo');
+  if (!a.characters) return limparPalavras(j);
+  const s = a.character_start_times_seconds, e = a.character_end_times_seconds, w = [];
+  let k = null;
+  a.characters.forEach((c, i) => { if (/\s/.test(c)) k = null; else { if (!k) w.push((k = { text: '', start: s[i], end: e[i] })); k.text += c; k.end = e[i]; } });
+  return limparPalavras(w);
+}
+/* ---- tempos corrigidos à mão ----
+   fidelidade.json guarda os tempos que o programa escreveu por último. O que está diferente em alinhamento.json foi uma pessoa que mudou */
+const lista = J => (J.falas ? Object.fromEntries(Object.entries(J.falas).map(([k, q]) => [k, q.words])) : { voz: J.words || J });
+const automatico = J => Object.fromEntries(Object.entries(lista(J)).map(([k, W]) => [k, W.map(w => [w.text, w.start, w.end])]));
+/* [{ fala, i, texto, auto: [a, b], start, end }]; null quando não dá para saber (projeto de antes disto) */
+function correcoes(pasta) {
+  const A = path.join(pasta, 'audio/alinhamento.json'), F = path.join(pasta, 'audio/fidelidade.json');
+  if (!fs.existsSync(A) || !fs.existsSync(F)) return [];
+  const J = JSON.parse(fs.readFileSync(A, 'utf8')), T = JSON.parse(fs.readFileSync(F, 'utf8')).automatico;
+  if (J.teste) return [];
+  if (!T) return null;
+  return Object.entries(lista(J)).flatMap(([fala, W]) => W.map((w, i) => ({ fala, i, texto: w.text, auto: ((T[fala] || [])[i] || []).slice(1), start: w.start, end: w.end, velho: ((T[fala] || [])[i] || [])[0] })).filter(c => c.velho !== c.texto || Math.abs(c.auto[0] - c.start) > 0.0015 || Math.abs(c.auto[1] - c.end) > 0.0015).map(({ velho, ...c }) => c));
 }
 /* palavra que caiu no silêncio, ou com duração que nenhuma boca consegue. Limites de fala real em português */
 function palavrasSuspeitas(words, E) {
@@ -178,13 +233,13 @@ function estadoDaVoz(pasta) {
 }
 /* depois de um ajuste que só mexe em volume e pausa: o texto conferido continua valendo, os tempos são medidos de novo,
    e quem tinha ouvido precisa ouvir a versão nova */
-function carimbarAjuste(pasta, ajuste) {
+function carimbarAjuste(pasta, ajuste, mais = {}) {
   const f = path.join(pasta, 'audio/fidelidade.json');
   if (!fs.existsSync(f)) return;
   const q = JSON.parse(fs.readFileSync(f, 'utf8'));
-  Object.assign(q, { versao: 2, sha256: digital(pasta), suspeitas: suspeitasDe(pasta), ajustes: [...(q.ajustes || []), ajuste] });
+  Object.assign(q, { versao: 2, sha256: digital(pasta), suspeitas: suspeitasDe(pasta), ajustes: [...(q.ajustes || []), ajuste], ...mais });
   delete q.ouvida;
   delete q.problema;
   fs.writeFileSync(f, JSON.stringify(q, null, 1));
 }
-module.exports = { carimbarAjuste, SR, lerVoz, gravarVoz, envelope, limiar, silencios, frases, nivelar, lerPausas, ritmar, afinar, palavrasSuspeitas, estadoDaVoz, digital, audios, suspeitasDe, nivelEntre };
+module.exports = { carimbarAjuste, SR, lerVoz, gravarVoz, envelope, limiar, silencios, frases, nivelar, lerPausas, acelerar, ritmar, afinar, aparar, lerTempos, automatico, correcoes, palavrasSuspeitas, estadoDaVoz, digital, audios, suspeitasDe, nivelEntre };

@@ -1,6 +1,6 @@
 /* A RÉGUA: a folha do vídeo novo ao lado da folha de referência, com medidas e nota por critério. Obrigatória antes do render final.
    Referência: a da skill (referencias/blocos-referencia.jpg e .json) ou uma da pessoa (--com IMAGEM ou VÍDEO). */
-const fs = require('fs'), path = require('path'), crypto = require('crypto'), { partes } = require('./texto'), vigia = require('./vigia'), genero = require('./genero'), { RAIZ } = require('./formatos');
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), { partes } = require('./texto'), vigia = require('./vigia'), genero = require('./genero'), estilo = require('./estilo-blocos'), { RAIZ } = require('./formatos');
 const ARQ = 'regua.md', MINIMA = 8, CRITERIOS = [
   ['Luz', 'o sol tem lado, a sombra existe, o rosto se lê, e a hora muda com a história'],
   ['Materiais', 'pedra, pano, madeira, metal e pele são diferentes de perto'],
@@ -28,10 +28,12 @@ const LINHAS = [['claridade', 'claridade média (0 a 255)', 0.3], ['saturacao', 
 /* só acusa para o lado ruim: plano mais curto ou menos chão que a referência não é defeito */
 const abaixoDe = (n, r) => LINHAS.filter(([k, , tol, inverso]) => n[k] !== undefined && r[k] && (inverso ? n[k] > r[k] * (1 + tol) : n[k] < r[k] * (1 - (r.escura && k === 'claridade' ? 0.5 : tol)) || (r.escura && k === 'claridade' && n[k] > r[k] * TETO))).map(([k, nome]) => ({ k, nome, novo: n[k], ref: r[k] }));
 const b0 = (baixo, k, n, r) => k === 'claridade' && n[k] > r[k];
+/* cada desenho tem a própria folha: o estilo Roblox nunca é medido pela dos bonecos articulados */
+const visualDe = pasta => { try { return estilo.doProjeto(JSON.parse(fs.readFileSync(path.join(pasta, 'projeto.json'), 'utf8'))); } catch { return null; } }, folhaDe = (rbx, medo) => (rbx ? (medo ? 'blocos-roblox-terror' : 'blocos-roblox') : medo ? 'blocos-terror' : 'blocos-referencia');
 async function comparar(pasta, com) {
   const { createCanvas, loadImage } = require('@napi-rs/canvas'), v = vigia.ler(pasta); if (!v || v.marca !== vigia.marca(pasta)) throw Error('a régua usa os quadros da vigia, e ela ainda não olhou esta versão');
   const F = espalha(v.F.map(f => path.join(pasta, 'saida/vigia', f.plano + '.jpg')).filter(fs.existsSync)), novos = await Promise.all(F.map(f => loadImage(f))), velho = partes(fs.existsSync(path.join(pasta, ARQ)) ? fs.readFileSync(path.join(pasta, ARQ), 'utf8') : '');
-  let ref, medRef, nome; if (com) { nome = path.basename(com); if (/\.(mp4|mov|webm|mkv)$/i.test(com)) { const ims = await doVideo(com); ref = await folha(ims); medRef = await medeCor(ims); } else { ref = await loadImage(com); medRef = {}; } } else { const medo = genero.daPasta(pasta) === 'terror'; nome = medo ? 'referência de terror da skill' : 'referência da skill'; const b = path.join(RAIZ, 'referencias', medo ? 'blocos-terror' : 'blocos-referencia'); ref = await loadImage(b + '.jpg'); medRef = JSON.parse(fs.readFileSync(b + '.json', 'utf8')); }
+  let ref, medRef, nome; if (com) { nome = path.basename(com); if (/\.(mp4|mov|webm|mkv)$/i.test(com)) { const ims = await doVideo(com); ref = await folha(ims); medRef = await medeCor(ims); } else { ref = await loadImage(com); medRef = {}; } } else { const medo = genero.daPasta(pasta) === 'terror'; const rbx = visualDe(pasta) === 'roblox'; nome = (medo ? 'referência de terror da skill' : 'referência da skill') + (rbx ? ', estilo Roblox' : ''); const b = path.join(RAIZ, 'referencias', folhaDe(rbx, medo)); ref = await loadImage(b + '.jpg'); medRef = JSON.parse(fs.readFileSync(b + '.json', 'utf8')); }
   const nova = await folha(novos), med = { ...v.medida, ...(await medeCor(novos)) }, lr = Math.round((nova.height * ref.width) / ref.height), larg = nova.width + 20 + Math.min(1400, lr), c = createCanvas(larg, nova.height + 44), g = c.getContext('2d');
   g.fillStyle = '#17181b'; g.fillRect(0, 0, c.width, c.height); g.drawImage(nova, 0, 34); g.drawImage(ref, nova.width + 20, 34, Math.min(1400, lr), nova.height); g.fillStyle = '#fff'; g.font = 'bold 22px sans-serif'; g.fillText('ESTE VÍDEO', 8, 25); g.fillText(`REFERÊNCIA: ${nome}`, nova.width + 28, 25);
   const d = path.join(pasta, 'saida/regua'), img = path.join(d, 'comparar.png'), baixo = abaixoDe(med, medRef); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(img, c.toBuffer('image/png')); fs.writeFileSync(path.join(d, 'folha.jpg'), nova.toBuffer('image/jpeg', 90)); fs.writeFileSync(path.join(d, 'regua.json'), JSON.stringify({ marca: v.marca, assina: v.assina, nome, medida: med, referencia: medRef, abaixo: baixo }, null, 1));
@@ -68,4 +70,4 @@ function faltas(pasta) {
   for (const [k] of CRITERIOS) { const l = ((o.Notas || '').split('\n').find(l => l.startsWith(`- ${k}:`)) || '').slice(k.length + 3), m = l.match(/^\s*\**(\d+(?:[.,]\d+)?)/); if (!m || l.length < 40 || !/\bp\d+/.test(l)) P.push(`regua.md: falta a nota de "${k}", com o porquê e o plano (p12)`); else if (+m[1].replace(',', '.') < MINIMA) P.push(`regua.md: "${k}" ficou com ${m[1]}, abaixo de ${MINIMA}: corrija e compare de novo`); }
   if ((o['Onde fica abaixo'] || '').length < 60) P.push('regua.md: diga onde o vídeo ainda fica abaixo da referência'); return P;
 }
-module.exports = { comparar, faltas, folha, doVideo, espalha, medeCor, abaixoDe, CRITERIOS, ARQ };
+module.exports = { comparar, folhaDe, visualDe, faltas, folha, doVideo, espalha, medeCor, abaixoDe, CRITERIOS, ARQ };

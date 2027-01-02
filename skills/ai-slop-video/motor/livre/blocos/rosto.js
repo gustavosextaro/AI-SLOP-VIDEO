@@ -41,7 +41,8 @@ export function criarRosto(f) {
   const S = LADO / 2, tinta = f.traco || '#1b1310', olhoCor = f.olhos || '#3a2416', dist = 0.37 * (f.olhosLonge || 1), tam = f.olhosTam || 1;
   function desenha(e, { olhaX = 0, olhaY = 0, pisca = 0, boca = null, t = 0 } = {}) {
     const abre = e.o[0] * (1 - pisca), b = boca ? [e.b[0] * 0.6, mix(e.b[1], boca[0], 0.75), boca[1], boca[2], e.b[4]] : e.b, k = [...e.s, abre, e.o[1], e.o[2], ...b, e.r, e.l, e.w, olhaX, olhaY, e.l > 0.02 || e.w > 0.02 ? Math.floor(t * 15) : 0].map(v => v.toFixed(2)).join();
-    if (k === chave) return; chave = k; pup = [];
+    const forma = [b[2], b[1]]; // abertura e largura da boca
+    if (k === chave) return forma; chave = k; pup = [];
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, LADO, LADO); g.translate(S, S); g.scale(S, S); g.lineCap = g.lineJoin = 'round';
     for (const l of [-1, 1]) {
       if (e.r > 0.02) { g.fillStyle = `rgba(232,84,72,${0.34 * e.r})`; g.beginPath(); g.ellipse(l * (dist + 0.16), 0.22, 0.16, 0.1, 0, 0, 7); g.fill(); }
@@ -73,7 +74,7 @@ export function criarRosto(f) {
       g.fillStyle = '#4a1214'; g.fill(B); g.save(); g.clip(B); g.fillStyle = '#e0605c'; g.beginPath(); g.ellipse(0, y0 + h * 0.85, W * 0.66, h * 0.42, 0, 0, 7); g.fill(); if (dente > 0.3) { g.fillStyle = '#fffaf0'; g.fillRect(-W, y0 - h - 0.04, 2 * W, h * 0.86 + 0.05); } g.restore(); g.strokeStyle = tinta; g.lineWidth = 0.044; g.stroke(B);
     }
     if (f.bigode) { g.fillStyle = f.bigode === true ? f.cabelo?.cor || '#3a2416' : f.bigode; for (const l of [-1, 1]) { g.beginPath(); g.moveTo(0, 0.24); g.bezierCurveTo(l * 0.18, 0.2, l * 0.34, 0.27, l * 0.46, 0.38); g.bezierCurveTo(l * 0.3, 0.43, l * 0.12, 0.39, 0, 0.33); g.fill(); } }
-    tex.needsUpdate = true;
+    tex.needsUpdate = true; return forma;
   }
   return { mat, desenha, canvas: c, pupilas: () => pup };
 }

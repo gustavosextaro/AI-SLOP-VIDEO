@@ -36,6 +36,11 @@ module.exports = {
     tem(diz([plano(1), plano(2)]), /repetido/, 'enquadramento repetido'); exige(!diz([plano(1), plano(2, { foco: { plano: 'close', alvo: 'nino', gira: -20, alto: 3, ids: ['nino'] } })]).some(e => e.assunto === 'repetido'), 'acusou enquadramento diferente');
     const livre = julgar([plano(1, {}, { dura: 5 })], { livre: new Map([['p1|longo', 'a piada precisa do silêncio']]) }); exige(!livre.erros.length && livre.proposito.length === 1, 'não respeitou o "De propósito"');
   },
+  'vigia conta a expressão do maior rosto quando a câmera mira um ponto': () => {
+    const { julgar } = m('vigia'), C = ['medo', 'susto', 'feliz', 'triste', 'raiva', 'choro', 'grita', 'ideia'], rosto = (id, emo, q) => ({ tipo: 'rosto', id, foco: false, emo, q });
+    const F = C.map((emo, i) => plano(i + 1, { foco: { plano: ['medio', 'close', 'aberto'][i % 3], alvo: [0, 1, 0], gira: (i % 2) * 40, alto: 3, ids: [] }, zonas: [rosto('nino', emo, [400, 500, 640, 740]), rosto('fundo', 'neutro', [100, 500, 140, 550])] }));
+    const r = julgar(F); exige(r.medida.expressoes === C.length, 'contou ' + r.medida.expressoes); exige(!r.erros.some(e => e.assunto === 'expressao'), 'acusou falta de expressão'); exige(julgar(F.map(f => ({ ...f, Q: f.Q.map(q => ({ ...q, zonas: [rosto('nino', 'medo', [400, 500, 640, 740])] })) }))).medida.expressoes === 1, 'contou a mais');
+  },
   'vigia avisa quando nada quebra e quando tudo é escuro, sem reprovar': () => {
     const V = m('vigia'), F = lum => [...Array(24)].map((_, i) => plano(i + 1, { foco: { plano: ['medio', 'close', 'aberto'][i % 3], alvo: 'nino', gira: (i % 2) * 40, alto: 3, ids: ['nino'] }, cor: { ...quadro().cor, lum } }));
     tem(V.julgar(F(90), { fontes: 'K.faiscas()' }).avisos, /nada quebra/, 'sem surpresa'); tem(V.julgar(F(90), { fontes: 'x' }).avisos, /24 planos escuros seguidos/, 'escuro seguido'); exige(!V.julgar(F(140), { fontes: "K.quebra('muro')" }).avisos.length, 'avisou à toa');

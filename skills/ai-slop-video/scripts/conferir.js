@@ -18,7 +18,9 @@ const { normalizar } = require('../motor/util'),
   { abrirVideo, medidas, avisosDe, parados, coresVazadas, planosIguais } = require('../motor/medidas'),
   critica = require('../motor/critica'),
   entrega = require('../motor/entrega'),
-  { medir } = require('../motor/som');
+  { ouvir } = require('./transcrever'),
+  { comparar } = require('../motor/fidelidade'),
+  { medir, limites, noVolume, doSom } = require('../motor/som');
 
 (async () => {
   const livre = ehLivre(av[0]),
@@ -69,8 +71,8 @@ const { normalizar } = require('../motor/util'),
   else
     add(
       'volume',
-      Math.abs(m.lufs + 16) <= 1 && m.pico <= (V.blocos ? -4 : -1),
-      `${m.lufs} LUFS (alvo -16 ±1), pico real ${m.pico} dBTP (máx. ${V.blocos ? -4 : -1})`,
+      noVolume(m, limites(V)),
+      `${m.lufs} LUFS (alvo ${limites(V).alvo} ±${limites(V).folga}), pico real ${m.pico} dBTP (máx. ${limites(V).pico})`,
     );
   if (V.blocos && fs.existsSync(path.join(S, 'som.json'))) {
     const { cama } = JSON.parse(fs.readFileSync(path.join(S, 'som.json'), 'utf8'));
@@ -121,12 +123,24 @@ const { normalizar } = require('../motor/util'),
             ? 'divergências por revisar em audio/fidelidade.json'
             : `${q.palavras} palavras, ${q.divergencias.length} divergência(s) leve(s)`,
       );
+    /* a voz sozinha pode estar certa e a mistura esconder uma palavra: confere o som do vídeo pronto, por medida e por transcrição */
+    if (V.modo === 'narrado') {
+      const X = require('../motor/mascara'), sj = path.join(S, 'som.json'), { cobertas } = fs.existsSync(sj) ? JSON.parse(fs.readFileSync(sj, 'utf8')) : {}, { efeitos } = doSom(V);
+      if (cobertas) { add('som por cima da fala', cobertas.length ? null : true, cobertas.length ? cobertas.slice(0, 6).map(x => x.texto).join('; ') : 'nenhum efeito nem música cobre palavra, na faixa em que se entende a fala'); if (cobertas.length) pedeOlho.push(['palavra coberta por som', cobertas.slice(0, 6).map(x => x.texto).join('; ')]); }
+      const r = ouvir(mp4, { idioma: V.projeto.idioma }); // sem ver o roteiro
+      if (r.falta) add('mistura = roteiro', null, `NÃO VERIFICADO: ${r.falta}`);
+      else {
+        const esperado = V.words.map(w => w.text), pt = /^pt/i.test(V.projeto.idioma || 'pt'), { div } = comparar(esperado, pt ? require('./numeros').abrirNumeros(r.palavras, esperado, normalizar) : r.palavras), x = X.sumidas({ div, divVoz: (q && q.divergencias) || [], words: V.words, efeitos }), mais = div.filter(d => d.de === null);
+        add('mistura = roteiro', x.length || mais.length ? null : true, [x.map(y => y.texto).join('; '), mais.length ? `a transcrição ouviu a mais: ${mais.map(d => `"${d.ouvido}" aos ${d.em.toFixed(1)} s`).join(', ')}` : ''].filter(Boolean).join('; ') || `${esperado.length} palavras achadas no som do vídeo pronto`);
+        if (x.length) pedeOlho.push(['palavra que some na mistura', x.map(y => y.texto).join('; ') + '. Tire o efeito de cima dela, ou peça para a pessoa ouvir esse ponto']);
+      }
+    }
     /* palavra sobre o silêncio, ou com duração que nenhuma boca consegue: a legenda e a cena saem do lugar */
-    const S = voz.suspeitasDe(V.pasta), E = voz.estadoDaVoz(V.pasta);
+    const susp = voz.suspeitasDe(V.pasta), E = voz.estadoDaVoz(V.pasta);
     add(
       'tempo das palavras',
-      !S.length || (E.antigo || (q && q.aceito) ? null : false),
-      S.length ? `${S.slice(0, 6).map(s => `"${s.palavra}" em ${s.em.toFixed(2)} s ${s.motivo}`).join('; ')}${S.length > 6 ? ` e mais ${S.length - 6}` : ''}` : 'todas sobre a voz, com duração possível',
+      !susp.length || (E.antigo || (q && q.aceito) ? null : false),
+      susp.length ? `${susp.slice(0, 6).map(s => `"${s.palavra}" em ${s.em.toFixed(2)} s ${s.motivo}`).join('; ')}${susp.length > 6 ? ` e mais ${susp.length - 6}` : ''}` : 'todas sobre a voz, com duração possível',
     );
     /* três estados. O do meio entrega, com o aviso à vista. O último só sai de ouvir-voz.js, na mão de uma pessoa */
     estadoVoz = E;

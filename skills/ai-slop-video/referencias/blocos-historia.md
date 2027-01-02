@@ -55,4 +55,4 @@ Curto (10 a 20 s): 30 a 55 palavras, dois ou três sinais, uma pessoa, a ameaça
 30 a 45 s: 100 a 140 palavras (sem voz, 90 a 125), três degraus, um amigo, um vilão (no terror, três sinais e a ameaça). 2 a 3 minutos: 420 a 600 palavras, e a escada ganha uma segunda volta depois do pior momento.
 
 ## Não use
-Enredo, nome, fala ou regra de canal ou jogo que existe, nem marca ou logotipo. Diga "bonecos de bloco, no estilo dos jogos de blocos". O que se aproveita de um vídeo de referência é a estrutura, nunca o conteúdo.
+Enredo, nome, fala ou regra de canal ou jogo que existe, nem marca, logotipo ou item. "Estilo Roblox" diz só como o boneco é desenhado: personagem, jogo e item de lá não entram na história. O que se aproveita de um vídeo de referência é a estrutura, nunca o conteúdo.

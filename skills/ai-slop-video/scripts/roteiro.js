@@ -20,7 +20,9 @@ if (modo !== 'narrado' && !mudo)
   } catch (e) {
     falhou(e);
   }
-const enviado = Object.values(falas).join('\n'),
+const inteiro = Object.values(falas).join('\n'),
+  // [pausa 1.2] é recado para ritmo-voz.js: não vai para a voz e não gasta crédito
+  enviado = inteiro.replace(/[ \t]*\[\s*pausa[^\]]*\]/gi, ''),
   limpa = s => s.replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim(),
   conta = s => limpa(s).split(' ').filter(w => /[\p{L}\p{N}]/u.test(w)).length,
   fala = limpa(enviado),
@@ -28,8 +30,8 @@ const enviado = Object.values(falas).join('\n'),
   // voz ágil nas histórias em blocos, com as pausas pedidas contadas à parte
   blocos = pasta && projeto(pasta).estilo === 'blocos',
   r = +opt('--ritmo', pasta ? ritmo.doProjeto(projeto(pasta)) : ritmo.RITMO.voz),
-  silencio = blocos ? require('../motor/trama').pausas(enviado) : 0,
-  s = x => ritmo.duracao(enviado, x).toFixed(1).replace('.', ','),
+  silencio = blocos ? require('../motor/trama').pausas(inteiro) : 0,
+  s = x => ritmo.duracao(inteiro, x).toFixed(1).replace('.', ','),
   // máximo por pedido na ElevenLabs, do modelo que aceita menos (eleven_v3). Lista completa em referencias/narracao.md
   MAX_VOZ = 5000;
 if (mudo)
@@ -45,7 +47,7 @@ else {
   for (const [k, v] of Object.entries(falas)) console.log(`  ${k}: ${conta(v)} palavras, cerca de ${(conta(v) / (modo === 'sem-fala' ? 2.8 : r)).toFixed(1)} s`);
 }
 if (modo !== 'sem-fala')
-  console.log(`Caracteres enviados à voz: ${enviado.length} (com direções entre colchetes)
+  console.log(`Caracteres enviados à voz: ${enviado.length} (com direções entre colchetes, sem as marcas de [pausa])
 Gasto estimado: cerca de ${enviado.length} créditos se a voz/modelo cobrar 1 crédito por caractere. Confira o multiplicador da voz e o saldo antes de gerar.`);
 const al = [];
 if (modo !== 'sem-fala' && enviado.length > MAX_VOZ)

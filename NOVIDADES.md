@@ -1,5 +1,16 @@
 # Novidades
 
+## 3.1.0
+
+**Peça Roblox e sai sempre o mesmo visual.**
+
+- **Comando novo:** `/ai-slop-video:roblox` e a sua história. Só `/roblox` também funciona, se nenhum outro comando seu tiver esse nome.
+- **Estilo Roblox travado:** cabeça pequena, corpo em blocos retos, roupa impressa, rosto simples e luz de cinema. Vale para qualquer pedido que diga Roblox e para "bonecos de bloco". História, elenco, cabelo, roupa, cenário, cores e câmera continuam seus.
+- **O boneco de antes continua:** agora se chama "bonecos de bloco articulados". Projeto antigo sai igual.
+- **Voz de verdade nas histórias em blocos:** volume parelho entre as frases, pausas do roteiro respeitadas, palavras conferidas no som final e correções feitas à mão que não se perdem. Testado com uma história de 30 segundos, em português, no Mac.
+- **Página mais simples:** todos os modelos numa grade só, cada um com o pedido pronto para copiar.
+- **Ainda não testado:** Windows e Linux.
+
 ## 3.0.0
 
 **Histórias em blocos: comédia e terror, com elenco, virada e luz de cinema, com ou sem narração.**
@@ -20,7 +31,7 @@
 - **Sem "quase pronto":** a skill só diz que está pronto para postar quando está. Nota baixa segura a etapa, e defeito conhecido ou é consertado ou aparece na mensagem final.
 - **Voz conferida:** os trechos que soaram estranhos vêm separados, para você ouvir em segundos.
 - **Computador simples:** um trabalho pesado por vez, com fila, e gravação em pedaços que continua de onde parou e refaz só o que mudou.
-- **Ainda não testado:** bonecos de bloco com narração de voz real, Windows e Linux. E nenhuma pessoa ouviu os sons desta versão: ouça antes de postar.
+- **Não testado nessa versão:** bonecos de bloco com narração de voz real, Windows e Linux. E nenhuma pessoa ouviu os sons desta versão: ouça antes de postar.
 - **O resto continua igual:** os outros estilos, os 10 modelos e os projetos antigos funcionam como antes.
 
 ## 2.0.0

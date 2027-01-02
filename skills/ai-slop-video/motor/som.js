@@ -355,9 +355,16 @@ async function mixar({ efeitos, trilha, sons = {}, words, D, vozes = [], fala = 
   );
   return m;
 }
-/* motor livre: a trilha já vem pronta e em estéreo (Buffer WAV) do navegador; aqui só se junta a voz e acerta o volume */
-async function mixarPronta({ cama, vozes = [], D, fala = 'narrado', pasta, saida, teto = 0.78 }) {
-  const LIM = `aresample=192000,alimiter=limit=${teto}:level=false:attack=3:release=60,aresample=48000`,
+/* A regra de volume, num lugar só: quem mistura (trilha.js e render) e quem confere leem daqui. História em blocos tem picos mais baixos */
+const LIMITES = { normal: { alvo: -16, folga: 1, teto: 0.78, pico: -1 }, blocos: { alvo: -16, folga: 1, teto: 0.58, pico: -4 } };
+const limites = V => (V && V.blocos ? LIMITES.blocos : LIMITES.normal);
+/* o que a mistura precisa saber do projeto montado. Igual para os dois scripts, para um não prometer o que o outro não cumpre */
+const doSom = V => ({ blocos: !!V.blocos, words: V.modo === 'narrado' ? V.words : [], efeitos: V.blocos ? require('./trilha').instantes(require('./trilha').ler(V.pasta), V.planosBlocos || []) : [] });
+const noVolume = (m, L) => Math.abs(m.lufs - L.alvo) <= L.folga && m.pico <= L.pico;
+/* motor livre: a trilha já vem pronta e em estéreo (Buffer WAV) do navegador; aqui só se junta a voz e acerta o volume.
+   blocos: a história é em blocos? · words e efeitos ([{ som, t, em }]): para avisar quando o som de fundo cobre uma palavra */
+async function mixarPronta({ cama, vozes = [], D, fala = 'narrado', pasta, saida, blocos = false, words = [], efeitos = [] }) {
+  const R = limites({ blocos }), lim = teto => `aresample=192000,alimiter=limit=${teto}:level=false:attack=3:release=60,aresample=48000`, LIM = lim(R.teto),
     N = Math.ceil(D * SR), c = path.join(pasta, 'cama.wav'), v = path.join(pasta, 'voz.wav');
   fs.writeFileSync(c, cama || wav(Buffer.alloc(N * 2)));
   let gv = 6, gc = 0;
@@ -374,16 +381,23 @@ async function mixarPronta({ cama, vozes = [], D, fala = 'narrado', pasta, saida
     else for (let i = 0; i < 4; i++) gc += ALVO - (await medir(c, `volume=${gc}dB,${LIM},`)).lufs;
     if (!isFinite(gc)) gc = 0;
   }
-  const junta = geral => ff([...(vozes.length ? ['-i', v] : []), '-i', c, '-filter_complex',
-    (vozes.length ? `[0]aresample=48000,highpass=f=75,volume=${gv}dB,pan=stereo|c0=c0|c1=c0,apad[v];[1]volume=${gc}dB,aformat=channel_layouts=stereo[c];[v][c]amix=inputs=2:normalize=0:duration=longest,` : `[0]volume=${gc}dB,aformat=channel_layouts=stereo,`) + `volume=${geral}dB,${LIM},atrim=0:${D}[o]`,
+  const junta = (geral, teto) => ff([...(vozes.length ? ['-i', v] : []), '-i', c, '-filter_complex',
+    (vozes.length ? `[0]aresample=48000,highpass=f=75,volume=${gv}dB,pan=stereo|c0=c0|c1=c0,apad[v];[1]volume=${gc}dB,aformat=channel_layouts=stereo[c];[v][c]amix=inputs=2:normalize=0:duration=longest,` : `[0]volume=${gc}dB,aformat=channel_layouts=stereo,`) + `volume=${geral}dB,${lim(teto)},atrim=0:${D}[o]`,
     '-map', '[o]', '-c:a', 'aac', '-b:a', '256k', saida]);
-  await junta(0);
-  let m = await medir(saida);
-  if (isFinite(m.lufs) && m.lufs > -60 && Math.abs(m.lufs - ALVO) > 0.4) {
-    await junta(ALVO - m.lufs);
+  /* soma voz e cama, mede o arquivo pronto e corrige até cair no alvo. O limitador devolve menos do que se pede, então um ajuste só não basta */
+  let geral = 0, teto = R.teto, m, voltas = 0;
+  for (; ; voltas++) {
+    await junta(geral, teto);
     m = await medir(saida);
+    if (!isFinite(m.lufs) || m.lufs <= -60 || voltas >= 9) break;
+    const falta = ALVO - m.lufs, passou = m.pico - R.pico;
+    if (passou > 0) teto *= 10 ** (-(passou + 0.2) / 20); // o AAC devolve pico maior que o do limitador
+    if (Math.abs(falta) <= 0.4 && passou <= 0) break;
+    if (Math.abs(falta) > 0.4) geral += falta;
   }
+  const cobertas = cama && vozes.length && words.length ? require('./mascara').cobertas({ voz: v, cama: c, gv, gc, words, efeitos }) : [];
   console.log(`Áudio: ${m.lufs} LUFS, pico real ${m.pico} dBTP, ` + (!cama && !vozes.length ? 'SEM SOM: a cena não tem trilha nem efeitos' : vozes.length ? `trilha e efeitos ${abaixo} LU abaixo da voz` : 'só trilha e efeitos'));
-  return { ...m, cama: cama && vozes.length ? +(ALVO - abaixo).toFixed(1) : null };
+  for (const x of cobertas) console.log('Aviso: ' + x.texto);
+  return { ...m, cama: cama && vozes.length ? +(ALVO - abaixo).toFixed(1) : null, ...(words.length ? { cobertas } : {}) };
 }
-module.exports = { mixar, mixarPronta, medir, wav, ff, SONS, TRILHAS };
+module.exports = { mixar, mixarPronta, medir, wav, ff, SONS, TRILHAS, LIMITES, limites, noVolume, doSom };

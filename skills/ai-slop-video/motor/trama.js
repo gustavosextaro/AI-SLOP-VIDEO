@@ -77,8 +77,8 @@ function acharVirada(texto, trecho) {
   if (!L.length) return null; const u = i => i / T.length, longe = i => (u(i) >= 0.55 && u(i) <= 0.88 ? 0 : 1) + Math.abs(u(i) - 0.72), i = L.sort((a, b) => longe(a) - longe(b))[0];
   let n = 0, frase = 0; for (const [k, f] of frases(texto).entries()) { if (n <= i) frase = k; n += pal(f).length; } return { u: u(i), frase };
 }
-/* mesma raiz: "colei" e "cola" contam como a mesma coisa */
-const raiz = w => w.replace(/(mente|[aeiou]s|s|[aeiou])$/, '').slice(0, 5), pesa = w => w.length >= 4 && !/^(para|pela|pelo|como|mais|quando|onde|aquel|aquil|dess|dest|essa|esse|esta|este|isso|isto|tinha|estav|estou|foram|sobre|entao|ainda|todos?|todas?|minh|cada|menos|porque|depois|antes|agora|nunca|sempre|nada|tudo|mesm|seri|ser[ai]|tambem|outr|quem|qual|eles?|elas?|voce|fazer|disse|era[m]?)/.test(w);
+/* mesma raiz: "troca" e "trocou" contam como a mesma coisa */
+const raiz = w0 => { const v = w0.replace(/(ou|ei|ar|ava|avam|aram|ando|ado|ados|ada|adas)$/, ''), w = v.length >= 4 ? v : w0; return w.replace(/(mente|[aeiou]s|s|[aeiou])$/, '').slice(0, 5); }, pesa = w => w.length >= 4 && !/^(para|pela|pelo|como|mais|quando|onde|aquel|aquil|dess|dest|essa|esse|esta|este|isso|isto|tinha|estav|estou|foram|sobre|entao|ainda|todos?|todas?|minh|cada|menos|porque|depois|antes|agora|nunca|sempre|nada|tudo|mesm|seri|ser[ai]|tambem|outr|quem|qual|eles?|elas?|voce|fazer|disse|era[m]?)/.test(w);
 const pausas = bruto => [...String(bruto).matchAll(/\[pausa\s+([\d.,]+)\]/gi)].reduce((s, m) => s + Math.min(6, +m[1].replace(',', '.') || 0), 0);
 /* [estado, nome, detalhe] como em reprovacao.medir */
 function medir(pasta, texto, bruto = texto) {
@@ -133,7 +133,11 @@ function faltasLeitor(pasta, id) {
 }
 const semLeitor = pasta => { const f = path.join(pasta, 'leitor.md'); return fs.existsSync(f) && (partes(fs.readFileSync(f, 'utf8'))['Sem leitor'] || '').length >= 60; };
 /* palavras por segundo sem contar as pausas pedidas no roteiro */
-function velocidade(words, pausas = new Map()) { const pedido = [...pausas.values()].reduce((s, v) => s + v, 0), v = words.length / Math.max(0.5, words.at(-1).end - words[0].start - pedido); return `Ritmo da voz: ${v.toFixed(2)} palavras por segundo fora das pausas pedidas (o bom é 3,3 a 3,8).${v < 3.3 ? ' LENTA: aperte as pausas com ritmo-voz.js; se não bastar, peça a mesma voz com velocidade maior.' : v > 3.8 ? ' RÁPIDA DEMAIS: ninguém acompanha a piada.' : ''}`; }
+const porSegundo = (words, pausas = new Map()) => words.length / Math.max(0.5, words.at(-1).end - words[0].start - [...pausas.values()].reduce((s, v) => s + v, 0));
+function velocidade(words, pausas = new Map(), F = { min: 3.3, max: 3.8, speed: true }) {
+  const v = porSegundo(words, pausas), n = x => x.toFixed(1).replace('.', ',');
+  return `Ritmo da voz: ${v.toFixed(2)} palavras por segundo fora das pausas pedidas (o bom é ${n(F.min)} a ${n(F.max)}${F.speed ? '' : `; ${F.modelo ? `o modelo ${F.modelo} não aceita "speed"` : 'esta voz não tem ajuste de velocidade'}, então o mínimo é menor`}).${v < F.min - 0.005 ? ` LENTA: rode ritmo-voz.js, que aperta as pausas e acelera até 6%. ${F.speed ? 'Se não bastar, a saída é gerar de novo com speed entre 1,1 e 1,2 (gasta créditos: pergunte antes)' : 'Se não bastar, corte palavras do roteiro ou gere de novo com a direção de ritmo no começo do texto (gasta créditos: pergunte antes)'}.` : v > F.max ? ' RÁPIDA DEMAIS: ninguém acompanha a piada.' : ''}`;
+}
 /* a cena nasce rodando: um boneco de exemplo (comédia) ou o cômodo fechado inteiro (terror) */
-const cena = (g = 'comedia') => fs.readFileSync(path.join(__dirname, `../referencias/exemplos/blocos-${g === 'terror' ? 'comodo' : 'boneco'}.js`), 'utf8');
-module.exports = { acharVirada, velocidade, cena, CAMPOS, BATIDAS, PERGUNTAS, TERROR, de, medir, ler, pausas, preparar, faltasLeitor, semLeitor };
+const cena = (g = 'comedia', visual = 'articulado') => { const t = fs.readFileSync(path.join(__dirname, `../referencias/exemplos/blocos-${g === 'terror' ? 'comodo' : 'boneco'}.js`), 'utf8'); return visual === 'roblox' ? t.replace(/^ +corpo: '\w+',\n/gm, '').replace(/^ +olhos: '#\w+',\n/gm, '').replace(/corpo: '\w+', /g, '') : t; };
+module.exports = { acharVirada, velocidade, porSegundo, cena, CAMPOS, BATIDAS, PERGUNTAS, TERROR, de, medir, ler, pausas, preparar, faltasLeitor, semLeitor };

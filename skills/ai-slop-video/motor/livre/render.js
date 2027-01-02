@@ -7,7 +7,7 @@ const fs = require('fs'),
   { createCanvas, loadImage } = require('@napi-rs/canvas'),
   { montarLivre } = require('./livre'),
   { conferirDirecao, faltas } = require('./direcao'),
-  { mixarPronta } = require('../som'),
+  { mixarPronta, doSom } = require('../som'),
   { srt } = require('../legendas'),
   { cmd, proximo, opt, has } = require('../../scripts/comum'),
   entrega = require('../entrega'),
@@ -90,8 +90,9 @@ const instante = async (V, s) => {
 };
 module.exports = async function render(pasta) {
   // medir tempos e olhar um quadro são parte do trabalho: aí a direção incompleta só avisa
-  if (has('--info') || has('--quadros')) {
+  if (has('--info') || has('--quadros') || has('--capa')) {
     const f = faltas(pasta);
+    { const a = require('../estilo-blocos').aviso(JSON.parse(fs.readFileSync(path.join(pasta, 'projeto.json'), 'utf8'))); if (a) console.log('Aviso: ' + a); }
     if (f.length) console.log(`Aviso: a direção de arte ainda está incompleta (${f.join('; ')}). A folha e o render não saem sem ela.`);
   } else {
     const bl = require('../../scripts/comum').projeto(pasta).estilo === 'blocos';
@@ -129,6 +130,14 @@ module.exports = async function render(pasta) {
       await folha(V, ts, Math.min(ts.length, +opt('--colunas', 3)), +opt('--largura', 540), O('quadros.png'));
       await avisa();
       return proximo('olhe a imagem, corrija cena.js e veja de novo; quando o conjunto estiver forte, renderize:', cmd('video.js', V.pasta));
+    }
+    /* só a capa: o vídeo, a prévia e a aprovação ficam como estão */
+    if (has('--capa')) {
+      const { capa } = entrega.nomes(V);
+      fs.writeFileSync(capa, await V.paginas[0].quadro(await V.acharCapa(), { capa: true, tipo: 'png' }));
+      await avisa();
+      if (V.capaDe) console.log('Capa: ' + V.capaDe);
+      return proximo('abra a capa em tamanho cheio. O vídeo não foi refeito:', capa);
     }
     if (has('--estilo')) {
       const ts = [];
@@ -172,9 +181,10 @@ module.exports = async function render(pasta) {
       if (V.cues.length) fs.writeFileSync(O('legendas.srt'), srt(V.cues));
       else fs.rmSync(O('legendas.srt'), { force: true });
       const { previa, capa } = entrega.nomes(V);
-      fs.writeFileSync(capa, await V.paginas[0].quadro(V.capa, { capa: true, tipo: 'png' }));
+      fs.writeFileSync(capa, await V.paginas[0].quadro(await V.acharCapa(), { capa: true, tipo: 'png' }));
+      if (V.capaDe) console.log('Capa: ' + V.capaDe);
       const cama = await V.som(), mix = path.join(tmp, 'mix.m4a'), mudo = path.join(tmp, 'v.mp4');
-      const som = mixarPronta({ cama, vozes: V.vozes, D, fala: V.modo, pasta: tmp, saida: mix, ...(V.blocos ? { teto: 0.58 } : {}) });
+      const som = mixarPronta({ cama, vozes: V.vozes, D, fala: V.modo, pasta: tmp, saida: mix, ...doSom(V) });
       som.catch(() => {});
       if (V.blocos) {
         // pedaços retomáveis, um navegador por vez: cabe em computador de 8 GB
@@ -222,7 +232,8 @@ module.exports = async function render(pasta) {
       const [cod] = await fim;
       if (erro) throw erro;
       if (cod) throw Error(`ffmpeg saiu com código ${cod}`);
-      await som;
+      const m = await som;
+      if (m.cobertas) fs.writeFileSync(O('som.json'), JSON.stringify(m));
       await avisa();
       }
       entrega.guardarAnterior(V);

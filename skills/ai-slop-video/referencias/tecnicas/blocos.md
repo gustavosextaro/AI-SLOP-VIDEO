@@ -1,9 +1,24 @@
 # História em blocos: a imagem
 
-Bonecos de bloco no estilo dos jogos de blocos: corpo arredondado, rosto chapado que troca a cada emoção, cenário com material de verdade e luz de cinema. O motor faz luz, sombra macia, borrão, grão, corte pelo texto, legenda e enquadramento. Você decide o que acontece.
+Bonecos de bloco, cenário com material de verdade e luz de cinema. O motor faz luz, sombra macia, borrão, grão, corte pelo texto, legenda e enquadramento. Você decide o que acontece.
+
+## Qual boneco
+Quem decide é o pedido, em `novo.js`, e fica em `"visual"` de `projeto.json`. Não se troca em `cena.js`.
+
+| | `roblox` (o padrão) | `articulado` |
+|---|---|---|
+| Sai quando | dizem Roblox, usam o comando, ou pedem bonecos de bloco sem outro detalhe | dizem "articulado" |
+| Corpo | cabeça pequena e lisa; tronco, braço e perna em blocos inteiros, sem dedo nem gomo | cabeça grande; cotovelo, joelho e dedos que dobram |
+| Roupa | impressa no corpo | em volume |
+| Rosto | chapado e simples, um só para todos | olhos, traço e sardas da ficha |
+| Tamanho | todos 1,73 m. Criança ou gigante: `e: 0.7` em `K.ator` | `corpo` na ficha |
+
+**No estilo Roblox isto é travado, e a cena que tenta mudar para com a razão:** proporção, rosto, mão, roupa impressa e receita de luz. Ou seja: nada de `corpo` ou `olhos` na ficha, de `muda` em `K.lugar`, de `K.grade` além de `{ claro }`, nem de peça grudada no braço, na perna ou no rosto. Quer outra luz? Troque a hora do lugar ou acenda uma `K.lampada`. O resto é seu: história, elenco, cabelo, chapéu, estampa, cores, cenário, pose e câmera. `K.camera({ desfoque: 1 })` borra o fundo, só neste estilo (0 a 2).
+
+**O que faz um quadro Roblox bonito:** rosto grande e perto da câmera; fundo com três camadas e a hora do dia visível; um objeto enorme da história; material de verdade no cenário (madeira, tijolo, grama) contra o boneco liso. Mão sem dedo não aponta com o dedo nem pinça: o objeto fica colado na ponta do braço, e a ação é do braço inteiro.
 
 ## Ordem
-1. **Elenco** em `cena.js`. Três a cinco pessoas que se distinguem em miniatura: corpo, cabelo ou chapéu, roupa e cor. Duas parecidas demais o motor recusa.
+1. **Elenco** em `cena.js`. Três a cinco pessoas que se distinguem em miniatura: cabelo ou chapéu, roupa, estampa e cor. Duas parecidas demais o motor recusa.
 2. **Estudos**: cinco quadros prontos, em `estudos: { nome: (K, c) => {...} }`, com lugares, horas e emoções diferentes. `video.js PASTA --estilo "nome1:50%,nome2:50%,..."`. Só depois vem `planos.md`.
 3. **Planos**: `etapa.js PASTA --planos` cria a tabela com um corte a cada meia frase. Uma função por linha: `p7` desenha a linha 7.
 4. **`vigia.js`** acusa o que está vazio, cortado, parado ou repetido. Corrija até passar.
@@ -15,7 +30,6 @@ Bonecos de bloco no estilo dos jogos de blocos: corpo arredondado, rosto chapado
 ```js
 const elenco = {
   rui: {
-    corpo: 'magro',
     pele: '#c98f63',
     cabelo: { tipo: 'cacheado', cor: '#2c1a12' },
     roupa: { tipo: 'colete', cor: '#8c3f35', cor2: '#efe6d4' },
@@ -23,26 +37,34 @@ const elenco = {
     sapato: '#2b2320',
     chapeu: { tipo: 'boina', cor: '#3a4a44' },
     bigode: true,
-    olhos: '#3a2416',
     acessorios: [{ tipo: 'gravata', cor: '#d9a531' }, 'cinto'],
   },
 };
 ```
 Só `pele` e `roupa.cor` são obrigatórias. Toda cor é `#rrggbb`. Nome errado para na hora, com a lista do que existe.
 
-| Campo | Valores |
+| Campo, nos dois estilos | Valores |
 |---|---|
-| `corpo` | normal crianca forte magro baixo alto idoso largo |
 | `cabelo: { tipo, cor }` | careca curto espetado cacheado black longo rabo coque tigela moicano trancas topete calvo |
 | `roupa: { tipo, cor, cor2, estampa }` | camiseta listrada camisa casaco vestido avental macacao terno colete sueter tunica. `cor2` é a camisa de baixo, a gola ou a listra. `estampa`: bolinha xadrez listra raio estrela coracao numero |
 | `calca: { tipo, cor }` | longa curta saia |
 | `chapeu: { tipo, cor, cor2 }` | bone cartola palha capacete coroa gorro cozinheiro boina faixa quepe. O cabelo se ajeita sozinho embaixo de qualquer um |
-| `barba` · `bigode` · `oculos` | barba: cheia cavanhaque longa. Os outros: `true` ou uma cor |
+| `barba` · `bigode` · `oculos` | barba: cheia rala no Roblox, cheia cavanhaque longa no articulado. Os outros: `true` ou uma cor |
 | `acessorios` | lista de nomes ou `{ tipo, cor }`: cachecol mochila capa gravata laco brinco bolsa medalha suspensorio luvas cinto |
-| `olhos` · `sobrancelha` · `traco` · `pele` · `sapato` | cores. `traco` é o contorno do rosto |
-| `olhosTam` · `olhosLonge` · `sobrancelhaGrossa` | números: 0.7 a 1.3 · 0.7 a 1.3 · 0.4 a 2.5. O normal é 1 |
-| `sardas` · `cilios` | `true` |
+| `sobrancelha` · `pele` · `sapato` | cores |
+| `cilios` | `true` |
 | `quem` · `semente` | uma frase sobre a pessoa · um número que muda o desalinho do cabelo |
+
+| Só no Roblox | |
+|---|---|
+| `rugas` | `true`: pessoa idosa |
+
+| Só no articulado (no Roblox, corpo e rosto são um só, e o motor recusa) | |
+|---|---|
+| `corpo` | normal crianca forte magro baixo alto idoso largo |
+| `olhos` · `traco` | cores. `traco` é o contorno do rosto |
+| `olhosTam` · `olhosLonge` · `sobrancelhaGrossa` | números: 0.7 a 1.3 · 0.7 a 1.3 · 0.4 a 2.5. O normal é 1 |
+| `sardas` | `true` |
 <!-- /ficha -->
 
 ## Um plano
@@ -66,13 +88,13 @@ p7: (K, c) => {
 ## K
 | | |
 |---|---|
-| `K.lugar(nome, hora, muda)` | rua, praca, campo, sala, oficina, telhado, cais, ou um seu em `lugares`. Horas: manha, dia, tarde, noite, tempestade, dentro, dentro-noite, `escuro` (nenhuma luz além das suas lâmpadas) |
+| `K.lugar(nome, hora, muda)` | rua, praca, campo, sala, oficina, telhado, cais, horizonte (só o fundo, para compor), ou um seu em `lugares`. Horas: manha, dia, tarde, noite, tempestade, dentro, dentro-noite, `escuro` (nenhuma luz além das suas lâmpadas) |
 | `K.vulto(id, { olhos, corOlhos, ... })` | como `K.ator`, mas sem rosto: só a silhueta, com dois olhos acesos (`olhos` de 0 a 1). Veja Escuro que se lê |
 | `K.ator(id, {...})` | p, ry, pose, `cara`, `olha` ('camera', outro id, ponto), `maoE`/`maoD` levam a mão a um ponto, `segura: { D: objeto }`, `com` ajusta a pose, `e` tamanho, `ritmo`, `fala: true` mexe a boca com a narração |
-| poses | parado anda corre aponta aponta-cima segura mostra ergue comemora susto medo acena pensa bracos-cruzados cintura abraca puxa empurra senta senta-chao ajoelha caido chora derrota carrega espia entrega golpe prepara palmas cochicha voa cambaleia manivela maos_cabeca. Mistura: `['prepara', 'golpe', K.chega(c.u(.3, .5))]` |
+| poses | parado anda corre aponta aponta-cima segura mostra ergue comemora susto medo acena pensa bracos-cruzados cintura abraca puxa empurra senta senta-chao ajoelha caido chora derrota carrega espia entrega golpe prepara palmas cochicha voa cambaleia manivela maos-na-cabeca. Mistura: `['prepara', 'golpe', K.chega(c.u(.3, .5))]` |
 | caras | neutro feliz sorriso orgulho triste choro susto medo raiva serio desconfia maldade ideia alivio nojo fecha grita (olho apertado e boca aberta: espirro, grito, esforço). Mistura: `['feliz', 'susto', u]` |
 | `K.coisa(chave, L => {...}, p, r, escala)` | objeto de cena. `L.por(geometria, material, cor, posição, giro, escala)`; geometrias `K.caixa(l, a, f, canto, suave)`, `K.cilindro(r1, r2, a)`, `K.bola(r)`; peças prontas `K.PECAS.banca(L, {...})` |
-| materiais | liso reboco tijolo pedra laje azulejo telha madeira tecido grama terra asfalto folha papelao agua plastico fosco metal ouro vidro acesa (brilha), e `chao-...` para piso |
+| materiais | liso reboco tijolo pedra laje azulejo telha madeira tecido grama terra asfalto folha papelao agua plastico fosco metal ouro vidro janela (vidro de casa) acesa (brilha), e `chao-...` para piso |
 | `K.quebra(chave, { w, h, d, n, mat, cor }, { racha, s, volta, brilho }, p, r)` | objeto que racha, estoura em cacos e volta. `s`: segundos depois do estouro |
 | `K.desmonta(id, s, { volta })` | o boneco solta cabeça, braços e pernas, e junta de novo |
 | `K.multidao(chave, { n, area, olha, cara, pula, evita })` | gente de fundo, cada um diferente. Ninguém nasce dentro de barraca, mesa, poste, `K.coisa` ou outra pessoa; não coube, fica de fora. `evita: [[x, z, raio]]` guarda um vão livre |
@@ -126,8 +148,8 @@ p9: (K, c) => {
 - **Já estava azul e agora fica rosa?** Duas ondas: `K.onda({ cor: azul })` e depois `K.onda({ de, s, cor: rosa })`. Até três por plano, na ordem. Voltar ao normal: a onda "já feita" com `raio` menor a cada instante.
 - Ponha a mudança numa função do topo (`const azul = K => K.onda({ cor: '#2f7bff', exceto: ['bia'] })`) e chame em todo plano depois da virada. Assim ninguém esquece.
 
-**`muda`, em `K.lugar(nome, hora, { ... })`**, troca a LUZ do plano, não a cor das coisas: `ceu: [alto, meio, horizonte]`, `sol: [x, y, z]` (de onde vem), `cor` e `forca` do sol, `luzCeu` (claridade da sombra), `rebate` e `forcaRebate` (luz que volta do chão), `nevoa: [cor, começo, fim]` em metros, `expo` (exposição), `rosto` (luz de rosto), `pele` (0 a 1: quanto a pele resiste à cor da luz; 0,85 de dia), `noite: 1` (estrelas e lua).
-**`K.grade({ ... })`** mexe no quadro pronto: `exposicao` (1), `saturacao` (1,16; 0 é preto e branco), `contraste` (1,06), `vinheta` (0,2), `tinta: [r, g, b]` (1, 1, 1), `brilho` (0,24) e `limiar` (1,35) do clarão das luzes. Vale para tudo, sem exceção: para poupar alguém, use `K.onda`.
+**Só no articulado. `muda`, em `K.lugar(nome, hora, { ... })`**, troca a LUZ do plano, não a cor das coisas: `ceu: [alto, meio, horizonte]`, `sol: [x, y, z]` (de onde vem), `cor` e `forca` do sol, `luzCeu` (claridade da sombra), `rebate` e `forcaRebate` (luz que volta do chão), `nevoa: [cor, começo, fim]` em metros, `expo` (exposição), `rosto` (luz de rosto), `pele` (0 a 1: quanto a pele resiste à cor da luz; 0,85 de dia), `noite: 1` (estrelas e lua).
+**Só no articulado. `K.grade({ ... })`** mexe no quadro pronto: `exposicao` (1), `saturacao` (1,16; 0 é preto e branco), `contraste` (1,06), `vinheta` (0,2), `tinta: [r, g, b]` (1, 1, 1), `brilho` (0,24) e `limiar` (1,35) do clarão das luzes. Vale para tudo, sem exceção: para poupar alguém, use `K.onda`.
 
 ## Câmera
 `K.camera({ alvo, plano, gira, alto, frente, lado, avanca, giraMais, treme, tomba, folga, sobe })`. Ela acha a distância e pousa os pés na parte de baixo do quadro.
@@ -140,8 +162,15 @@ p9: (K, c) => {
 ## Altura da legenda
 Ela acha sozinha uma altura livre de rosto. Cobriu algo que importa? No topo de `palco.blocos({ ... })`, ao lado de `elenco`: `legendaY: { p7: 620, p12: 1400 }`. O número é o meio da legenda, de 0 (alto) a 1920. Vale a zona segura, cerca de **250 a 1460**: fora dela o aplicativo cobre, e o motor recusa na hora, dizendo os limites.
 
+## Capa
+Não escolheu? O programa procura um plano antes da virada com o rosto inteiro dentro do quadro, grande, com emoção e sem nada na frente, e diz qual foi. Para escolher, no topo de `palco.blocos({ ... })`: `capa: { em: 'p3:45%' }` (o plano, e em que ponto dele). Sai sem legenda.
+- **Só a capa mudou:** `video.js PASTA --capa` refaz a imagem em segundos. O vídeo, a prévia e a aprovação ficam como estão.
+- **Só o som mudou** (`trilha.json`, `musica/`): `video.js PASTA` de novo. Os pedaços de imagem prontos são reaproveitados, e só o som é refeito.
+
 ## Som
 `musica.js --criar` já sugere os climas do gênero. Comédia: curiosa alegre misteriosa tensa correria vilao triste aventura heroica calma. Terror: `tensao` (grave e corda que sobe), `silencio` (quase nada, só o lugar respirando), `susto` (pancada, e as cordas morrem), `revelacao` (coro baixo, tema lento), com `misteriosa` e `tensa`. Ponha `silencio` logo antes de `susto`.
+
+**Com voz, o efeito não entra em cima da palavra.** Ele toca antes, na pausa, ou depois. `trilha.js PASTA` mostra em segundos qual efeito cobre qual palavra; `conferir.js` transcreve o vídeo pronto e acusa a palavra que sumiu.
 
 Efeitos, em `"efeitos"` de `trilha.json`: `{ "em": "p7:40%", "som": "porta" }`. Os sons: <!-- efeitos -->acerto agua alerta apito bolhas brilho bumbo caixa chiado chimbal chocalho chute chuva coracao erro escrita estalo estatica explosao fogo grave impacto mar mola multidao palma papel passo pop porta queda sino subida tambor telefone tique tremor trovao vento vidro whoosh zumbido<!-- /efeitos -->. Outro nome é recusado na hora, com esta lista.
 
@@ -163,7 +192,7 @@ A pessoa tem um boneco que aparece em todo vídeo? `personagem.js novo NOME --qu
 
 ## Acertos que se aprendem tarde
 - **Abraço e conversa:** vire cada um só 30 a 40° para o outro (`ry: 35` e `ry: -35`), nunca 80°: de perfil, o cabelo de um tapa o rosto do outro. No abraço, leve as mãos com `maoE` e `maoD` às costas e à cintura do outro.
-- **A mão segura o cabo, não a base:** a origem do objeto fica no centro da mão. Com o cabo a 0.2 da origem, use `pos: [0, -0.2 × escala, 0]`; do contrário os dedos atravessam a peça.
+- **A mão segura o cabo, não a base:** a origem do objeto fica no centro da mão (no Roblox, na ponta do braço). Com o cabo a 0.2 da origem, use `pos: [0, -0.2 × escala, 0]`; do contrário os dedos atravessam a peça.
 - **Troca de pose no meio do plano** pode ser seca (`c.tl < 0.75 ? ... : ...`): o motor tira esse quadro de um instante só, sem cabeça fantasma.
 - **Chapéu e cabelo alto** ocupam mais do que o corpo: perto de parede, anel ou telhado, afaste a pessoa uns 0.5 m e olhe em tamanho cheio se nada atravessa.
 - **Objeto na mão:** com o braço para a frente, a base do objeto aponta para a frente: bom para bater na parede ou no peito. Para bater de cima para baixo, `segura: { D: obj, pos: [0, -0.06, -0.2], rot: [Math.PI / 2, 0, 0] }` (o `-0.2` é a altura do cabo, para a mão pegar nele, e não na base).

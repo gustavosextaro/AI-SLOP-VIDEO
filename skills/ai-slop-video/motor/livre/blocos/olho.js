@@ -15,7 +15,7 @@ export function criarOlho(r, cena, cam) {
   /* distância do que passa no filtro, em metros, de baixo para cima; Infinity onde não há nada */
   function distancias(passa) {
     const fora = []; cena.traverseVisible(m => { if (m.isMesh && (m.isInstancedMesh || m.material.transparent || m.userData.tipo === 'ceu' || m.userData.tipo === 'texto' || !passa(m))) fora.push(m); }); for (const m of fora) m.layers.disable(0);
-    const som = r.shadowMap.enabled, neb = cena.fog; r.shadowMap.enabled = false; cena.fog = null; cena.overrideMaterial = mat; r.setRenderTarget(alvo); r.setClearColor(0, 0); r.clear(); r.render(cena, cam); r.readRenderTargetPixels(alvo, 0, 0, LW, LH, b); r.setRenderTarget(null); cena.overrideMaterial = null; cena.fog = neb; r.shadowMap.enabled = som; for (const m of fora) m.layers.enable(0);
+    const ceuPintado = cena.background; cena.background = null; const som = r.shadowMap.enabled, neb = cena.fog; r.shadowMap.enabled = false; cena.fog = null; cena.overrideMaterial = mat; r.setRenderTarget(alvo); r.setClearColor(0, 0); r.clear(); r.render(cena, cam); cena.background = ceuPintado; r.readRenderTargetPixels(alvo, 0, 0, LW, LH, b); r.setRenderTarget(null); cena.overrideMaterial = null; cena.fog = neb; r.shadowMap.enabled = som; for (const m of fora) m.layers.enable(0);
     const o = new Float32Array(LW * LH); for (let i = 0; i < o.length; i++) o[i] = b[i * 4 + 3] > 0.5 ? b[i * 4] : Infinity; return o;
   }
   const px = p => { const v = p.clone().project(cam); return [((v.x + 1) / 2) * LW, ((v.y + 1) / 2) * LH, v.z]; }, ponto = (x, y, d) => V(((x + 0.5) / LW) * 2 - 1, ((y + 0.5) / LH) * 2 - 1, 0.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(d).add(cam.position);

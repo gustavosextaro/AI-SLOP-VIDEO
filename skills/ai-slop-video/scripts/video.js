@@ -5,6 +5,7 @@
                                                     vídeo longo (folha.png, folha-2.png...)
    node video.js PASTA --quadros "1.2,agua+0.3"     instantes escolhidos, ampliados (aceita marcos)
    node video.js PASTA --estilo "1.2,cena:50%,9"    quadros de estilo em tamanho cheio, para aprovar antes de animar o resto
+   node video.js PASTA --capa                      só a capa, sem refazer o vídeo (motor livre)
    node video.js PASTA [--jobs N] [--rapido]        render completo: PREVIA-nome.mp4, SRT, capa e folha. Só aprovar.js tira o PREVIA
    --rapido: 540×960, para rascunho. --jobs 1 em máquinas fracas.
    Instantes aceitam marcos, partes ("nivel50:40%") e eventos de simulação ("bolas.colisao"). */

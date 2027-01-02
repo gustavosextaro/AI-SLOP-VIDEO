@@ -2,21 +2,27 @@
    enquadra sozinha em quem importa, legenda que foge de rosto e de texto, e as medidas que a vigia cobra.
    Guia: referencias/tecnicas/blocos.md */
 import { THREE, V, sorteio, limita, mix, suave, chega, parte, passa, entre, GRAU, Lote, caixa, cilindro, bola } from './base.js';
-import { materiais } from './materiais.js';
-import { criarLuz, HORAS } from './luz.js';
-import { criarBoneco, furos } from './boneco.js';
-import { pose, POSES } from './poses.js';
-import { EXPRESSOES } from './rosto.js';
+import * as mat from './materiais.js';
+import * as luz from './luz.js';
+import * as bon from './boneco.js';
+import * as pos from './poses.js';
+import * as ros from './rosto.js';
 import { PECAS, LUGARES, CORES, texto, lugar } from './cenario.js';
 import { tocar } from './trilha.js';
 import { SAEM } from './olho.js';
 import { criarQuebra, desmonta, criarEnxame, efeitos } from './efeitos.js';
-const PLANOS = { detalhe: 0, close: 1, medio: 2, aberto: 3, geral: 4 };
+/* o desenho do boneco, da luz e dos materiais: "articulado" (este diretório) ou "roblox" (../roblox). Quem escolhe é projeto.json, nunca a cena */
+const ARTICULADO = { nome: 'articulado', materiais: mat.materiais, criarLuz: luz.criarLuz, HORAS: luz.HORAS, criarBoneco: bon.criarBoneco, furos: bon.furos, pose: pos.pose, POSES: pos.POSES, EXPRESSOES: ros.EXPRESSOES };
+export const COLAS = ['testa', 'peito', 'costas', 'cabeca'];
+export const PLANOS = { detalhe: 0, close: 1, medio: 2, aberto: 3, geral: 4 };
 export async function blocos(palco, def) {
+  const visual = palco.dados.projeto?.visual || 'articulado', rbx = visual === 'roblox'; if (!['articulado', 'roblox'].includes(visual)) throw Error(`projeto.json: visual "${visual}" não existe. Há: roblox, articulado`);
+  if (def.visual || def.estilo) throw Error('o estilo dos bonecos não se escolhe em cena.js: ele é "visual" em projeto.json (novo.js --estilo-blocos)');
+  const { materiais, criarLuz, HORAS, criarBoneco, furos, pose, POSES, EXPRESSOES, medir } = rbx ? (await import('../roblox/index.js')).default : ARTICULADO;
   const { W, H } = palco, { cortar } = await palco.comum('cortes'), { leitor } = await palco.comum('boca'), { limparPalavras } = await palco.comum('tempo'), { problemas, parecidos } = await palco.comum('ficha');
   const fixos = palco.dados.elenco || {}, fichas = { ...def.elenco };
   for (const [id, f] of Object.entries(fixos)) { if (fichas[id]) throw Error(`"${id}" é personagem fixo e aprovado: não pode ser redefinido em cena.js. Tire-o de "elenco"`); fichas[id] = f; }
-  const ruins = Object.entries(fichas).flatMap(([id, f]) => problemas(f, id)); if (ruins.length) throw Error('elenco:\n  - ' + ruins.join('\n  - '));
+  const ruins = Object.entries(fichas).flatMap(([id, f]) => problemas(f, id, visual)); if (ruins.length) throw Error('elenco:\n  - ' + ruins.join('\n  - '));
   const iguais = parecidos(fichas); if (iguais.length) throw Error('elenco:\n  - ' + iguais.join('\n  - '));
   await palco.fonte('800 92px Archivo'); await palco.fonte('900 120px Archivo'); for (const f of def.fontes || []) await palco.fonte(f);
   /* tempo */
@@ -62,8 +68,8 @@ export async function blocos(palco, def) {
     ator(id, o = {}) {
       if (!fichas[id]) throw Error(`"${id}" não está no elenco. Há: ${Object.keys(fichas).join(', ')}`);
       const b = atores.get(id) || (() => { const b = criarBoneco(M, { nome: id, ...fichas[id] }); atores.set(id, b); cena.add(b.grupo); b.fase = id.length * 1.7 + id.charCodeAt(0); return b; })();
-      const t = c.t, fx = !!fixos[id], e = o.e ?? 1; if (fx && (e < 0.5 || e > 1.6)) throw Error(`"${id}" é fixo: o tamanho vai de 0.5 a 1.6`);
-      b.grupo.visible = true; b.vulto = false; b.face.visible = b.P.E.qd.visible = b.P.D.qd.visible = true; b.partes.forEach((p, i) => { p[1].position.copy(b.casa[i]); p[1].scale.setScalar(1); }); b.quadril.rotation.set(0, 0, 0); b.grupo.position.copy(v3(o.p || [0, 0, 0])); b.grupo.rotation.set((o.rx || 0) * GRAU, (o.ry || 0) * GRAU, (o.rz || 0) * GRAU, 'YXZ'); b.grupo.scale.setScalar(e);
+      const t = c.t, fx = !!fixos[id], e = o.e ?? 1; if (rbx && typeof e !== 'number') throw Error(`"${id}": no estilo Roblox o boneco só cresce inteiro. "e" é um número`); if (fx && (e < 0.5 || e > 1.6)) throw Error(`"${id}" é fixo: o tamanho vai de 0.5 a 1.6`);
+      b.grupo.visible = true; b.vulto = false; b.face.visible = b.P.E.qd.visible = b.P.D.qd.visible = true; b.partes.forEach((p, i) => { p[1].position.copy(b.casa[i]); p[1].scale.setScalar(1); }); b.quadril.rotation.set(0, 0, 0); b.grupo.position.copy(v3(o.p || [0, 0, 0])); b.grupo.rotation.set((o.rx || 0) * GRAU, (o.ry || 0) * GRAU, (o.rz || 0) * GRAU, 'YXZ'); b.grupo.scale.setScalar(e * (b.base || 1));
       const q = pose(o.pose || 'parado', t + b.fase, o.ritmo); if (o.com) for (const k in o.com) q[k] = o.com[k]; b.pose(q); b.grupo.updateMatrixWorld(true);
       if (o.maoE) b.maoEm('E', v3(o.maoE)); if (o.maoD) b.maoEm('D', v3(o.maoD)); b.grupo.updateMatrixWorld(true);
       for (const n of ['E', 'D']) if (o.segura?.[n]) { const g = o.segura[n].grupo || o.segura[n]; b.B[n].mao.add(g); g.position.set(...(o.segura.pos || [0, -0.02, 0.1])); g.rotation.set(...(o.segura.rot || [0, 0, 0])); g.updateMatrixWorld(true); }
@@ -80,7 +86,7 @@ export async function blocos(palco, def) {
     },
     desmonta: (b, s, o) => desmonta(typeof b === 'string' ? atores.get(b) : b, s, o),
     /* gruda um objeto no corpo: K.cola(K.coisa(...), 'lia:testa'). Lugares: testa, peito, costas, cabeca (em cima). Anda junto com a pessoa */
-    cola(o, onde, { p = [0, 0, 0], r = [0, 0, 0], e = 1 } = {}) { const [id, n = 'peito'] = onde.split(':'), b = vistos.find(b => b.id === id); if (!b) throw Error(`cola: ponha "${id}" em cena antes`); const [, ta, td] = b.C.tronco, [, ch, cd] = b.C.cab, Q = { testa: [b.cabeca, [0, ch * 0.8, cd / 2 + 0.1], 0], cabeca: [b.cabeca, [0, ch + 0.06, 0], 0], peito: [b.tronco, [0, ta * 0.56, td / 2 + (/macacao|avental|colete|casaco|terno/.test(fichas[id].roupa?.tipo) ? 0.1 : 0.035)], 0], costas: [b.tronco, [0, ta * 0.56, -td / 2 - 0.035], Math.PI] }[n]; if (!Q) throw Error(`cola: "${n}" não existe. Use testa, peito, costas ou cabeca`); Q[0].add(o); o.position.set(...Q[1].map((v, i) => v + p[i])); o.rotation.set(r[0], r[1] + Q[2], r[2], 'YXZ'); o.scale.setScalar(Math.max(e, 1e-4)); o.updateMatrixWorld(true); return o; },
+    cola(o, onde, { p = [0, 0, 0], r = [0, 0, 0], e = 1 } = {}) { const [id, n = 'peito'] = onde.split(':'), b = vistos.find(b => b.id === id); if (!b) throw Error(`cola: ponha "${id}" em cena antes`); const [, ta, td] = b.C.tronco, [, ch, cd] = b.C.cab, Q = { testa: [b.cabeca, [0, ch * 0.8, cd / 2 + 0.1], 0], cabeca: [b.cabeca, [0, ch + 0.06, 0], 0], peito: [b.tronco, [0, ta * 0.56, td / 2 + (/macacao|avental|colete|casaco|terno/.test(fichas[id].roupa?.tipo) ? 0.1 : 0.035)], 0], costas: [b.tronco, [0, ta * 0.56, -td / 2 - 0.035], Math.PI] }[n]; if (!Q) throw Error(`cola: "${n}" não existe. Há: ${COLAS.join(', ')}`); Q[0].add(o); o.position.set(...Q[1].map((v, i) => v + p[i])); o.rotation.set(r[0], r[1] + Q[2], r[2], 'YXZ'); o.scale.setScalar(Math.max(e, 1e-4)); o.updateMatrixWorld(true); return o; },
     /* feixe de luz: farol, holofote, lanterna. De um ponto até outro, abrindo */
     feixe(id, de, ate, { abre = 1.2, cor = '#ffe9a8', g = 0.35 } = {}) { const a = v3(de), b = v3(ate), d = a.distanceTo(b), f = usa('fx-' + id, () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 1, 1, 40, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { cor: { value: new THREE.Color() }, g: { value: 0 } }, vertexShader: 'varying float y; varying vec3 n; varying vec3 o; void main(){ y = uv.y; vec4 q = modelViewMatrix * vec4(position, 1.); n = normalMatrix * normal; o = -q.xyz; gl_Position = projectionMatrix * q; }', fragmentShader: 'varying float y; varying vec3 n; varying vec3 o; uniform vec3 cor; uniform float g; void main(){ float b = abs(dot(normalize(n), normalize(o))); gl_FragColor = vec4(cor, g * y * y * smoothstep(0., .7, b)); }' })); m.userData.semSombra = true; m.castShadow = false; return { m }; }); f.m.material.uniforms.cor.value.set(cor); f.m.material.uniforms.g.value = g; f.m.position.copy(a).lerp(b, 0.5); f.m.quaternion.setFromUnitVectors(V(0, 1, 0), a.clone().sub(b).normalize()); f.m.scale.set(abre, d, abre); f.m.updateMatrixWorld(true); return f.m; },
     /* corda, coleira, fio: liga dois pontos */
@@ -89,7 +95,7 @@ export async function blocos(palco, def) {
     ponto(s) { const [id, n = 'rosto'] = String(s).split(':'), b = vistos.find(b => b.id === id); if (!b) throw Error(`ponto "${s}": ponha "${id}" em cena antes`); return b.ponto(n); },
     /* gente de fundo, assada numa malha só por pessoa: barata, e cada uma com roupa, cabelo e cara dela */
     multidao(id, { n = 14, evita = [], area = [[-3, -6], [3, -2]], semente = 1, olha = [0, 1, 0], pula = 0, cara = 'neutro', poses = ['parado', 'bracos-cruzados', 'aponta', 'cintura', 'pensa'], e = 1 } = {}) {
-      const X = usa(`mult-${id}-${cara}-${poses.join()}`, () => { const g = new THREE.Group(), R = sorteio(semente), rs = []; g.userData.tipo = 'cenario'; for (let i = 0; i < n; i++) { const b = criarBoneco(M, figurante(semente * 100 + i)); b.grupo.visible = true; b.pose(pose(R.um(poses), i * 1.3)); b.cara(Array.isArray(cara) ? cara[i % cara.length] : cara, {}); b.grupo.updateMatrixWorld(true); const q = assa(b.grupo); q.userData.p = [mix(area[0][0], area[1][0], limita((i + 0.5) / n + R.entre(-0.03, 0.03))), 0, R.entre(area[0][1], area[1][1])]; q.userData.r = R(); rs.push(q); g.add(q); } g.userData.L = rs; return g; });
+      const X = usa(`mult-${id}-${cara}-${poses.join()}`, () => { const g = new THREE.Group(), R = sorteio(semente), rs = []; g.userData.tipo = 'cenario'; for (let i = 0; i < n; i++) { const b = criarBoneco(M, figurante(semente * 100 + i), { fundo: true }); b.grupo.visible = true; b.pose(pose(R.um(poses), i * 1.3)); b.cara(Array.isArray(cara) ? cara[i % cara.length] : cara, {}); b.grupo.updateMatrixWorld(true); const q = assa(b.grupo); q.userData.p = [mix(area[0][0], area[1][0], limita((i + 0.5) / n + R.entre(-0.03, 0.03))), 0, R.entre(area[0][1], area[1][1])]; q.userData.r = R(); rs.push(q); g.add(q); } g.userData.L = rs; return g; });
       if (!X.userData.livre) depois.push(() => { if (!X.userData.livre) { X.userData.livre = true; espalha(X, area, semente, e, evita); poe(); } });
       const poe = () => {
       for (const q of X.userData.L) { const o = v3(olha), r = q.userData.r, pu = pula ? Math.abs(Math.sin(c.t * (6 + r * 3) + r * 6)) * pula : 0; q.position.set(q.userData.p[0], pu, q.userData.p[2]); q.rotation.set(0, Math.atan2(o.x - q.position.x, o.z - q.position.z) + Math.sin(c.t * 1.3 + r * 9) * 0.06, Math.sin(c.t * 2 + r * 7) * 0.018); q.scale.setScalar(e * (0.92 + r * 0.14)); q.visible = !q.userData.sobra; } }; poe(); return X;
@@ -97,7 +103,7 @@ export async function blocos(palco, def) {
     /* A CÂMERA. alvo: 'id', lista de ids, ponto ou 'id:maoD'. plano: detalhe, close, medio, aberto, geral. Ela acha a distância.
        gira: graus em volta do alvo (0 = de frente para +z; use "frente: 'id'" para contar a partir do rosto dele) · alto: graus acima do olho (negativo olha de baixo: poder)
        avanca: quanto entra até o fim (0.06 padrão) · anda: metros de lado · treme: 0..1 · lado: -1..1 tira o assunto do meio · folga: multiplica o quadro */
-    camera({ alvo, plano = 'medio', gira = 0, frente = null, alto = 4, avanca = 0.07, anda = 0, treme = 0, lado = 0, folga = 1, lente = plano === 'close' || plano === 'detalhe' ? 28 : 33, sobe = 0, curva = suave, giraMais = 0, tomba = 0, tira = true, dentro = null } = {}) {
+    camera({ alvo, plano = 'medio', gira = 0, frente = null, alto = 4, avanca = 0.07, anda = 0, treme = 0, lado = 0, folga = 1, lente = plano === 'close' || plano === 'detalhe' ? 28 : 33, sobe = 0, curva = suave, giraMais = 0, tomba = 0, tira = true, dentro = null, desfoque = 0 } = {}) {
       if (!(plano in PLANOS)) throw Error(`plano "${plano}" não existe. Há: ${Object.keys(PLANOS).join(', ')}`);
       const ids = (Array.isArray(alvo) && typeof alvo[0] === 'string' ? alvo : typeof alvo === 'string' ? [alvo] : []), gente = ids.filter(s => !s.includes(':')).map(s => { const b = atores.get(s); if (!b || !b.grupo.visible) throw Error(`câmera: "${s}" não está em cena neste plano`); return b; }), u = curva(c.p), entra = 1 + avanca * (0.5 - u); let centro, alt, larg = 0, pontoAlvo = null;
       const gy = ((frente ? (atores.get(frente) || (() => { throw Error(`câmera: frente "${frente}" não está em cena`); })()).grupo.rotation.y / GRAU : 0) + gira + giraMais * (u - 0.5)) * GRAU, dir = V(Math.sin(gy) * Math.cos(alto * GRAU), Math.sin(alto * GRAU), Math.cos(gy) * Math.cos(alto * GRAU)), dx = V(Math.cos(gy), 0, -Math.sin(gy));
@@ -110,7 +116,7 @@ export async function blocos(palco, def) {
       if (caixa) { const [a, b] = caixa.map(q => (Array.isArray(q) ? q : q.toArray())), C0 = centro.toArray(), D0 = dir.toArray(); for (let i = 0; i < 3; i++) { if (C0[i] < a[i] || C0[i] > b[i]) throw Error(`câmera: o alvo está fora do cômodo (${'xyz'[i]} = ${C0[i].toFixed(2)}, e o cômodo vai de ${a[i]} a ${b[i]}). Traga o alvo para dentro, ou use dentro: false`); if (Math.abs(D0[i]) > 1e-4) dist2 = Math.min(dist2, ((D0[i] > 0 ? b[i] : a[i]) - C0[i]) / D0[i]); } dist2 = Math.max(0.35, dist2 - 0.04); if (dist2 >= dist) dist2 = dist; }
       const abriu = dist2 < dist ? Math.min(74, (2 * Math.atan(altura / 2 / dist2)) / GRAU) : lente;
       cam.fov = abriu; cam.position.copy(centro).addScaledVector(dir, dist2).add(V(m.x + Math.sin(c.t * 71) * tr, m.y + Math.sin(c.t * 83 + 1) * tr, m.z)); cam.position.y = Math.max(0.12, cam.position.y); cam.up.set(Math.sin((tomba * GRAU)), Math.cos(tomba * GRAU), 0); cam.lookAt(centro); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
-      S.sombra(centro, limita(dist * 1.15, 3.2, 26)); foco = { ids: gente.map(b => b.id), plano, gira: +(gy / GRAU).toFixed(1), alto, altura, alvo: typeof alvo === 'string' ? alvo : ids.join('+') || 'ponto', centro: centro.toArray(), ponto: pontoAlvo, alt, tira, ...(dist2 < dist ? { lente: +abriu.toFixed(1), aperto: +(dist2 / dist).toFixed(2) } : {}) }; return K;
+      S.sombra(centro, limita(dist * 1.15, 3.2, 26)); if (desfoque && !rbx) throw Error('K.camera: "desfoque" é do estilo Roblox'); S.desfoca?.(desfoque * 0.02 * altura); foco = { ids: gente.map(b => b.id), plano, gira: +(gy / GRAU).toFixed(1), alto, altura, alvo: typeof alvo === 'string' ? alvo : ids.join('+') || 'ponto', centro: centro.toArray(), ponto: pontoAlvo, alt, tira, ...(dist2 < dist ? { lente: +abriu.toFixed(1), aperto: +(dist2 / dist).toFixed(2) } : {}) }; return K;
     },
     /* ONDA DE COR: o mundo muda de cor a partir de um ponto. Exemplo inteiro em referencias/tecnicas/blocos.md */
     onda({ de = [0, 1, 0], s = Infinity, vel = 9, raio = s === Infinity ? Infinity : Math.max(0, s) * vel, cor = null, gira = 0, satura = 1, forca = 0.85, exceto = [], borda = 0.7, brilho = 0.5, aro = null } = {}) {
@@ -119,7 +125,7 @@ export async function blocos(palco, def) {
       depois.push(() => { o.exceto = [].concat(exceto).map(x => { if (x && (x.isObject3D || x.grupo || x.m)) return x.grupo || x.m || x; const b = vistos.find(b => b.id === x); if (b) return b.grupo; const c = coisas.get(`${P.id}|coisa-${x}`); if (c) return c.__g; throw Error(`K.onda: "${x}" não está em cena neste plano. Em "exceto" use o nome de um ator, a chave de uma K.coisa ou o objeto`); }); S.onda.poe(o); }); return K;
     },
     /* clarão de impacto: 0..1. fade: escurece */
-    clarao(u) { c.grade.claro = limita(u); }, grade(o) { Object.assign(c.grade, o); },
+    clarao(u) { c.grade.claro = limita(u); }, grade(o) { if (rbx && Object.keys(o).some(k => k !== 'claro')) throw Error('a luz e o acabamento do estilo Roblox são fixos: K.grade só aceita { claro }. Mude a hora do lugar ou acenda uma K.lampada'); Object.assign(c.grade, o); },
   };
   const figurante = s => { const R = sorteio(s), um = R.um; return { pele: um(['#e6b088', '#d69a70', '#b97a50', '#8a5636', '#6a4029', '#edbd98']), corpo: um(['normal', 'normal', 'magro', 'baixo', 'alto', 'largo', 'idoso', 'crianca']), cabelo: { tipo: um(['curto', 'cacheado', 'longo', 'rabo', 'coque', 'topete', 'black', 'tigela', 'calvo', 'espetado']), cor: um(['#2a1a12', '#5b3620', '#8a5a2c', '#c98f3e', '#8d8a86', '#a03f24']) }, roupa: { tipo: um(['camiseta', 'listrada', 'camisa', 'casaco', 'vestido', 'sueter', 'colete']), cor: um(['#c9483d', '#3d78b8', '#e0a63a', '#4c9566', '#8d5ba5', '#e07f9b', '#4aa3a5', '#efe6d4']) }, calca: { cor: um(['#31466b', '#4b3a30', '#6b6f78', '#2c4d45']) }, chapeu: R() < 0.3 ? { tipo: um(['bone', 'palha', 'gorro', 'boina']), cor: um(['#c9483d', '#3d78b8', '#e6cf96', '#4c9566']) } : undefined, oculos: R() < 0.2 || undefined, barba: R() < 0.14 ? 'cheia' : undefined, semente: s }; };
   function assa(g) { const o = new THREE.Group(), por = new Map(); g.updateMatrixWorld(true); g.traverse(m => { if (!m.isMesh) return; const k = m.material; if (!por.has(k)) por.set(k, []); const x = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); x.applyMatrix4(m.matrixWorld); por.get(k).push(x); }); for (const [mat, L] of por) { const m = new THREE.Mesh(L.length > 1 ? junta(L) : L[0], mat); m.castShadow = !mat.userData.semSombra; m.receiveShadow = true; o.add(m); } return o; }
@@ -130,6 +136,7 @@ export async function blocos(palco, def) {
     const f = def.planos[l.id]; if (!f) { K.lugar(Object.keys(def.lugares || LUGARES)[0]); cam.position.set(0, 1.4, 7); cam.lookAt(0, 1.2, 0); return; }
     f(K, c); if (!K.onde) throw Error(`plano ${l.id}: diga o lugar com K.lugar(nome, hora)`); if (!foco) throw Error(`plano ${l.id}: falta K.camera({ alvo, plano })`);
     for (const f of depois) f();
+    if (rbx) for (const b of vistos) { const m = b.mexeram(); if (m) throw Error(`plano ${l.id}: a cena mudou ${m} de "${b.id}". No estilo Roblox, corpo, rosto, mão e roupa impressa são fixos: mude a ficha (cabelo, cores, estampa, chapéu), a pose ou o lugar`); }
   }
   const caixaNaTela = pts => { const q = [1e9, 1e9, -1e9, -1e9]; for (const p of pts) { const v = p.project(cam); if (v.z > 1) return null; const x = ((v.x + 1) / 2) * W, y = ((1 - v.y) / 2) * H; q[0] = Math.min(q[0], x); q[1] = Math.min(q[1], y); q[2] = Math.max(q[2], x); q[3] = Math.max(q[3], y); } return q; };
   /* pele quase preta é de monstro: não se cobra rosto claro dele */
@@ -137,7 +144,7 @@ export async function blocos(palco, def) {
   /* rostos e textos visíveis: caixas na tela, antes de cortar na borda */
   function zonas() {
     const o = [];
-    for (const b of vistos) { const [cw, ch, cd] = b.C.cab, e = V(0, 0, 1).transformDirection(b.cabeca.matrixWorld), p = b.ponto('rosto'), v = cam.position.clone().sub(p).normalize(); if (e.dot(v) < 0.15) { if (foco?.ids.includes(b.id)) o.push({ id: b.id, tipo: 'costas' }); continue; } const k = []; for (const x of [-1, 1]) for (const y of [0.05, 0.92]) k.push(b.cabeca.localToWorld(V((x * cw) / 2, y * ch, cd / 2))); const q = caixaNaTela(k); if (q) o.push({ id: b.id, tipo: 'rosto', q, emo: b.emo, foco: !!foco?.ids.includes(b.id), ...(b.vulto || escuroDemais(b.ficha.pele) ? { vulto: true } : { pupilas: b.rosto.pupilas().map(p => { const v = b.face.localToWorld(V(p[0] * b.face.geometry.parameters.width / 2, -p[1] * b.face.geometry.parameters.width / 2, 0.002)).project(cam); return v.z < 1 ? [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, (p[2] * (q[2] - q[0])) / 2] : null; }).filter(Boolean) }) }); }
+    for (const b of vistos) { const [cw, ch, cd] = b.C.cab, e = V(0, 0, 1).transformDirection(b.cabeca.matrixWorld), p = b.ponto('rosto'), v = cam.position.clone().sub(p).normalize(); if (e.dot(v) < 0.15) { if (foco?.ids.includes(b.id)) o.push({ id: b.id, tipo: 'costas' }); continue; } const k = []; for (const x of [-1, 1]) for (const y of [0.05, 0.92]) k.push(b.cabeca.localToWorld(V((x * cw) / 2, y * ch, cd / 2))); const q = caixaNaTela(k); if (q) o.push({ id: b.id, tipo: 'rosto', q, emo: b.emo, foco: !!foco?.ids.includes(b.id), ...(b.vulto || escuroDemais(b.ficha.pele) ? { vulto: true } : { pupilas: b.pupilas3 ? b.pupilas3().map(([p, k]) => { const v = p.project(cam); return v.z < 1 ? [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, k * (q[2] - q[0])] : null; }).filter(Boolean) : b.rosto.pupilas().map(p => { const v = b.face.localToWorld(V(p[0] * b.face.geometry.parameters.width / 2, -p[1] * b.face.geometry.parameters.width / 2, 0.002)).project(cam); return v.z < 1 ? [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, (p[2] * (q[2] - q[0])) / 2] : null; }).filter(Boolean) }) }); }
     cena.traverseVisible(m => { if (!m.isMesh || m.userData.tipo !== 'texto' || !m.userData.texto) return; const n = V(0, 0, 1).transformDirection(m.matrixWorld), p = m.getWorldPosition(V()); if (n.dot(cam.position.clone().sub(p)) < 0) return; const { width: w, height: h } = m.geometry.parameters, q = caixaNaTela([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => m.localToWorld(V((x * w) / 2, (y * h) / 2, 0)))); if (q && q[2] > 0 && q[0] < W && q[3] > 0 && q[1] < H && q[3] - q[1] > 26) o.push({ id: m.userData.texto, tipo: 'texto', q }); });
     return o;
   }
@@ -148,18 +155,32 @@ export async function blocos(palco, def) {
   const achaPlano = t => { let i = L.findIndex(l => t < l.b); if (i < 0) i = L.length - 1; return { ...L[i], i }; };
   const FOTOS = esc < 0.6 ? 5 : (def.fotos || 12);
   /* O borrão de movimento soma 4 instantes. Se a pose troca de uma vez entre eles, a soma vira duas cabeças fantasmas: aí o quadro é de um instante só */
-  const jeito = (x, l) => { monta(limita(x, l.a, l.b - 1e-4), l); cena.updateMatrixWorld(); return new Map(vistos.map(b => [b.id, { q: b.cabeca.getWorldQuaternion(new THREE.Quaternion()), p: ['rosto', 'maoE', 'maoD'].map(n => b.ponto(n).clone()) }])); };
-  const salto = (t, l) => { const a = jeito(t - 0.0056, l), b = jeito(t + 0.0056, l); if (a.size !== b.size) return true; for (const [id, x] of a) { const y = b.get(id); if (!y || x.q.angleTo(y.q) > 0.2 || x.p.some((p, i) => p.distanceTo(y.p[i]) > 0.25)) return true; } return false; };
+  const jeito = (x, l) => { monta(limita(x, l.a, l.b - 1e-4), l); cena.updateMatrixWorld(); return new Map(vistos.map(b => [b.id, { q: b.cabeca.getWorldQuaternion(new THREE.Quaternion()), p: ['rosto', 'maoE', 'maoD'].map(n => b.ponto(n).clone()), boca: b.boca }])); };
+  /* boca que troca de desenho (risco fechado, boca aberta) no meio do borrão sairia meio transparente. Só com voz: as histórias sem voz seguem iguais */
+  const comVoz = palco.dados.modo === 'narrado', trocaBoca = (a, b) => (a[0] < 0.05) !== (b[0] < 0.05) || Math.abs(a[0] - b[0]) > 0.15 || Math.abs(a[1] - b[1]) > 0.2;
+  const salto = (t, l) => { const a = jeito(t - 0.0056, l), b = jeito(t + 0.0056, l); if (a.size !== b.size) return true; for (const [id, x] of a) { const y = b.get(id); if (!y || x.q.angleTo(y.q) > 0.2 || x.p.some((p, i) => p.distanceTo(y.p[i]) > 0.25)) return true; if (comVoz && trocaBoca(x.boca, y.boca)) return true; } return false; };
   palco.saltoBlocos = t => salto(t, achaPlano(t));
   const quadro = async raiz => {
     tela = palco.tela(raiz, { w: Math.round(W * esc), h: Math.round(H * esc), opaca: true }); tela.canvas.style.cssText = 'position:absolute;inset:0;width:1080px;height:1920px';
-    return ({ t, capa }) => {
+    return async ({ t, capa }) => {
       const l = achaPlano(t); legendaDe(l); 
-      S.fotografar(tela, { t, fotos: FOTOS, tempos: capa || salto(t, l) ? 1 : 4, monta: x => { monta(limita(x, l.a, l.b - 1e-4), l); cena.updateMatrixWorld(); }, lerGrade: () => c.grade });
+      await S.fotografar(tela, { t, fotos: FOTOS, tempos: capa || salto(t, l) ? 1 : 4, monta: x => { monta(limita(x, l.a, l.b - 1e-4), l); cena.updateMatrixWorld(); }, lerGrade: () => c.grade });
       monta(t, l); cena.updateMatrixWorld(); textos = [];
       const Z = zonas(); for (const z of Z) if (z.q) palco.ocupa(z.tipo === 'rosto' ? `rosto de ${z.id}` : `texto "${z.id}"`, z.q, z.tipo === 'rosto' ? 'rosto' : 'objeto');
       palco.anota('blocos', { plano: l.id, n: l.n, dura: l.dura, lugar: K.onde, hora: S.nomeHora, foco, legendaY: alturaLeg.get(l.id), zonas: Z.map(z => ({ id: z.id, tipo: z.tipo, emo: z.emo, foco: z.foco, ...(z.vulto ? { vulto: true } : {}), ...(z.pupilas ? { pupilas: z.pupilas.map(p => p.map(v => +v.toFixed(1))) } : {}), q: z.q && z.q.map(Math.round) })) });
     };
+  };
+  /* CAPA quando ninguém escolheu: um rosto inteiro dentro do quadro, grande, sem nada na frente, com emoção e antes da virada. Devolve { em, plano } ou null */
+  palco.acharCapa = () => {
+    const FORTE = { susto: 1, grita: 1, ideia: 0.9, medo: 0.9, maldade: 0.9, feliz: 0.8, raiva: 0.7, desconfia: 0.7, orgulho: 0.7, nojo: 0.7, sorriso: 0.6, choro: 0.6, triste: 0.4, alivio: 0.4, serio: 0.3, neutro: 0 }; let bom = null;
+    for (const l of L) for (const u of [0.35, 0.6, 0.85]) {
+      const t = l.a + l.dura * u; if (t > D * 0.72 && bom) break; monta(t, { ...l, i: L.indexOf(l) }); cena.updateMatrixWorld();
+      const { rostos } = visao(), gente = rostos.filter(r => !r.costas && !(r.corte >= 1)), Z = new Map(zonas().filter(z => z.tipo === 'rosto').map(z => [z.id, z.q])), dentro = r => { const q = Z.get(r.id); return q && q[0] > 50 && q[2] < W - 50 && q[1] > 170 && q[3] < H - 200; };
+      const foco1 = gente.filter(r => r.foco), R = foco1.length ? foco1 : gente; if (!R.length || R.some(r => r.corte > 0 || r.tapado > 0.05 || !dentro(r) || (r.mao && Math.max(r.mao.olhos, r.mao.boca) > 0.05))) continue;
+      const alto = Math.max(...R.map(r => r.alto)), nota = Math.max(...R.map(r => FORTE[vistos.find(b => b.id === r.id)?.emo] ?? 0.3)) + Math.min(1, alto / 420) * 0.9 - Math.max(0, alto - 900) / 500 + (R.length > 1 ? 0.25 : 0) - gente.filter(r => !R.includes(r) && r.corte > 0).length * 0.4;
+      if (!bom || nota > bom.nota + 1e-6) bom = { em: +t.toFixed(3), plano: l.id, nota };
+    }
+    return bom;
   };
   /* medida pesada, só quando a vigia pede */
   palco.medirBlocos = () => ({ ...S.medir(), visao: visao() });
@@ -176,6 +197,7 @@ export async function blocos(palco, def) {
     for (const b of perto) { const r = rostos.find(r => r.id === b.id); if (r && !r.costas) r.mao = S.olho.rosto(b); }
     return { rostos, textos: textos3, frente: noCaminho().map(({ nome, quanto, onde }) => ({ nome, quanto, onde })), atravessa: S.olho.atravessa(vistos, dono), tirou: [...(ocultas.get(P.id) || [])].map(k => { let nome = 'peça'; for (const g of lugaresFeitos.values()) if (g.visible) for (const m of g.children) for (const r of m.userData.reg || []) if (r.peca === k) nome = r.nome; return nome; }) };
   }
+  palco.medirBonecos = () => (medir ? [...atores.values()].map(b => ({ id: b.id, ...medir(b) })) : []);
   palco.furosDoChapeu = f => furos(M, f);
   palco.textosDaTela = () => textos;
   const leg = def.legenda === false ? false : { porVez: 3, css: `font:800 ${def.legendaTam || 92}px/1.1 Archivo`, ...def.legenda, y: t => alturaLeg.get(achaPlano(t).id) || 1400, quadro(fora, q, t) {

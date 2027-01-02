@@ -27,4 +27,13 @@ function alinhamento(pasta) {
   if (!words.length) throw Error('roteiro.txt está vazio: sem narração, os tempos do vídeo saem do texto dele');
   return { words, calculado: true };
 }
-module.exports = { RITMO, RESPIRO, palavras, duracao, silencioso, corrido, doProjeto, alinhamento, silabas };
+/* FAIXA de palavras por segundo que se cobra da voz pronta, em história de blocos. Depende do que a voz consegue fazer.
+   Modelos v3 e v4 da ElevenLabs não têm "speed" (documentação oficial, 02/01/2027): neles, e em gravação de pessoa, o que existe é pedir o ritmo
+   no texto, apertar as pausas e acelerar até 6% em ritmo-voz.js. Medido: 2,7 da voz crua chega a cerca de 3,2 assim. Por isso o mínimo é 3,0 */
+const ALVO_BLOCOS = 3.3, TETO_BLOCOS = 3.8, ACELERA_MAX = 1.06;
+const aceitaSpeed = modelo => !!modelo && !/eleven_(ttv_)?v[34]/.test(modelo) && /^eleven_/.test(modelo);
+function faixa(pasta) {
+  let o = {}; try { o = JSON.parse(fs.readFileSync(path.join(pasta, 'audio/origem.json'), 'utf8')); } catch {}
+  const speed = aceitaSpeed(o.modelo); return { min: speed ? ALVO_BLOCOS : 3, max: TETO_BLOCOS, alvo: ALVO_BLOCOS, speed, modelo: o.modelo || null };
+}
+module.exports = { faixa, aceitaSpeed, ALVO_BLOCOS, ACELERA_MAX, RITMO, RESPIRO, palavras, duracao, silencioso, corrido, doProjeto, alinhamento, silabas };

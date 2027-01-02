@@ -39,8 +39,8 @@ Pedidos prontos:
 - *Quero um vídeo de papel recortado mostrando como nasce uma tempestade.*
 - *Faz um comercial bem luxuoso do meu perfume, chamado Aurora.*
 - *Cria uma história de uma cidade com uma regra maluca, em 3D com bonequinhos, e final surpreendente.*
-- *Cria uma comédia com bonecos de bloco sobre alguém cujo espirro muda tudo de cor.*
-- *Cria uma história de terror com bonecos de bloco, num elevador que para num andar que não existe.*
+- */ai-slop-video:roblox um cara que finge falar inglês numa entrevista*
+- */ai-slop-video:roblox um terror com um balanço que se mexe sozinho de noite*
 - *Cria meu personagem fixo: cabelo cacheado, casaco verde e uma mochila enorme.*
 - *Explica por que o gelo flutua, como se fosse uma maquete.*
 - *Transforme este roteiro em vídeo: (cole o texto).*
@@ -53,20 +53,13 @@ Pedidos prontos:
 
 **Personagem só seu:** descreva como ele é. A IA mostra as fotos, você pede mudanças e aprova. Depois disso ele sai sempre igual em todos os vídeos, e só você pode mudá-lo.
 
-## Dez exemplos prontos
+## Modelos
 
-Mostram o que dá para fazer. Você não precisa escolher um deles; se gostar de algum, peça pelo nome.
-
-<table>
-<tr><td align="center"><img src="../../imagens/pixel-explicativo.webp" width="240" alt="Exemplo animado do modelo Pixel explicativo"><br>Pixel explicativo</td><td align="center"><img src="../../imagens/low-poly-retro.webp" width="240" alt="Exemplo animado do modelo Low-poly retrô"><br>Low-poly retrô</td></tr>
-<tr><td align="center"><img src="../../imagens/infografico-animado.webp" width="240" alt="Exemplo animado do modelo Infográfico animado"><br>Infográfico animado</td><td align="center"><img src="../../imagens/ranking-em-faixas.webp" width="240" alt="Exemplo animado do modelo Ranking em faixas"><br>Ranking em faixas</td></tr>
-<tr><td align="center"><img src="../../imagens/mapa-que-muda.webp" width="240" alt="Exemplo animado do modelo Mapa que muda"><br>Mapa que muda</td><td align="center"><img src="../../imagens/dias-no-corpo.webp" width="240" alt="Exemplo animado do modelo Dias no corpo"><br>Dias no corpo</td></tr>
-<tr><td align="center"><img src="../../imagens/bolinhas-com-contador.webp" width="240" alt="Exemplo animado do modelo Bolinhas com contador"><br>Bolinhas com contador</td><td align="center"><img src="../../imagens/boneco-em-metafora.webp" width="240" alt="Exemplo animado do modelo Boneco em metáfora"><br>Boneco em metáfora</td></tr>
-<tr><td align="center"><img src="../../imagens/comparacao-de-escala.webp" width="240" alt="Exemplo animado do modelo Comparação de escala"><br>Comparação de escala</td><td align="center"><img src="../../imagens/teste-zero-a-cem.webp" width="240" alt="Exemplo animado do modelo Teste de zero a cem"><br>Teste de zero a cem</td></tr>
-</table>
+Escolha um, ou peça qualquer outro estilo. As imagens estão na [página do projeto](../../README.md#modelos).
 
 | Modelo | Bom para | Precisa de voz? |
 |---|---|---|
+| **Roblox**: `/ai-slop-video:roblox` e a história | História engraçada ou de medo, com bonecos no estilo Roblox, sempre com o mesmo visual. | Não. Se quiser, aceita narração. |
 | [Pixel explicativo](../ai-slop-video/formatos/pixel-explicativo/README.md) | Mostrar como algo funciona por dentro: ciência, corpo, natureza, máquinas, comida. | Sim. Também sai sem fala, como conto curto. |
 | [Low-poly retrô](../ai-slop-video/formatos/low-poly-retro/README.md) | Contar curiosidades com um mascote 3D no estilo dos videogames dos anos 90. | Sim. |
 | [Infográfico animado](../ai-slop-video/formatos/infografico-animado/README.md) | Explicar dados, dinheiro, ciência ou produto com objetos animados e números grandes. | Sim. Também sai com pouca fala ou sem fala. |
@@ -77,6 +70,9 @@ Mostram o que dá para fazer. Você não precisa escolher um deles; se gostar de
 | [Boneco em metáfora](../ai-slop-video/formatos/boneco-em-metafora/README.md) | Contar uma ideia sobre hábito, trabalho ou dinheiro só com o corpo de um boneco. | Não. Se quiser, aceita uma ou duas frases. |
 | [Comparação de escala](../ai-slop-video/formatos/comparacao-de-escala/README.md) | Comparar tamanhos, distâncias ou valores, do pequeno ao gigantesco. | Não. Se quiser, aceita duas frases curtas. |
 | [Teste de zero a cem](../ai-slop-video/formatos/teste-zero-a-cem/README.md) | Repetir a mesma experiência de 0% a 100% e ver o resultado mudar. | Não. Se quiser, aceita duas frases curtas. |
+| **Bloco articulado**: diga "bonecos de bloco articulados" | História com outro boneco: cabeça grande, braço e perna que dobram. | Não. Se quiser, aceita narração. |
+
+**Roblox:** só `/roblox` também funciona, se você não tiver outro comando com esse nome. Sem história, ele pergunta qual é. Escrever "no estilo Roblox" ou "com bonecos de bloco" num pedido comum dá no mesmo visual. Você muda história, elenco, cabelo, roupa, cenário, cores e câmera; proporção, rosto, mão e luz são sempre os mesmos. O projeto é independente e não tem ligação com a Roblox.
 
 Para uma historinha sem fala, peça *"um conto curto em pixel art"*: é uma variante do Pixel explicativo.
 

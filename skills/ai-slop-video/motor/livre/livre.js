@@ -107,6 +107,14 @@ async function montarLivre(pasta, { escala = 1, paginas = 1 } = {}) {
       navegador: await nav.versao(), padroes: lerPadroes(pasta),
       gpu: await p.avaliar(() => window.motor.gpu()),
       em: r => p.avaliar(r => window.motor.em(r), r),
+      /* a capa da história em blocos, quando cena.js não diz qual: a medida é feita uma vez */
+      async acharCapa() {
+        if (!this.blocos || this.capaPropria || this.capaVista) return this.capa;
+        const q = await p.avaliar(() => window.motor.acharCapa()); this.capaVista = true;
+        if (q) { this.capa = q.em; this.capaDe = `${q.plano}, aos ${q.em.toFixed(1)} s: rosto inteiro no quadro. Quer outra? Em cena.js: capa: { em: 'p7:60%' } e depois video.js PASTA --capa`; }
+        else this.capaDe = `aos ${this.capa.toFixed(1)} s, sem nenhum plano com rosto inteiro e livre. Escolha em cena.js: capa: { em: 'p7:60%' }`;
+        return this.capa;
+      },
       textos: async t => {
         await p.avaliar(t => window.motor.quadro(t), t);
         return p.avaliar(() => window.motor.textos());

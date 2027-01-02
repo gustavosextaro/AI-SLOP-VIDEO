@@ -1,6 +1,6 @@
 ---
 name: ai-slop-video
-description: Cria qualquer vídeo vertical (Reels, TikTok, Shorts) em qualquer estilo, a partir de um tema, roteiro ou ideia - 3D realista ou de bonecos, papel recortado, aquarela, pixel, terror, comercial de luxo, história narrada, comédia ou terror com bonecos de bloco no estilo dos jogos de blocos, explicação, tipografia, o que a pessoa imaginar. Tudo feito por código no computador dela, com direção de arte própria, trilha, efeitos, legendas sincronizadas, narração opcional (ElevenLabs ou gravação) e revisão visual antes da entrega. Use quando a pessoa pedir "faz um vídeo sobre X", "crie um trailer, comercial, história ou animação", "transforme este roteiro em vídeo", "faça variações", "crie meu personagem fixo", "quais estilos dá para fazer", "atualize a skill de vídeos", ou quiser refazer, ajustar ou conferir um vídeo feito com esta skill.
+description: Cria qualquer vídeo vertical (Reels, TikTok, Shorts) em qualquer estilo, a partir de um tema, roteiro ou ideia - 3D realista ou de bonecos, papel recortado, aquarela, pixel, terror, comercial de luxo, história narrada, comédia ou terror com bonecos no estilo Roblox, explicação, tipografia, o que a pessoa imaginar. Tudo feito por código no computador dela, com direção de arte própria, trilha, efeitos, legendas sincronizadas, narração opcional (ElevenLabs ou gravação) e revisão visual antes da entrega. Use quando a pessoa pedir "faz um vídeo sobre X", "crie um trailer, comercial, história ou animação", "transforme este roteiro em vídeo", "faça variações", "crie meu personagem fixo", "quais estilos dá para fazer", "atualize a skill de vídeos", ou quiser refazer, ajustar ou conferir um vídeo feito com esta skill.
 compatibility: Requer Node 18+, FFmpeg e um navegador Chrome, Edge ou Chromium instalado. Só vídeo com voz usa também whisper.cpp e a conta ElevenLabs da própria pessoa, ou um áudio gravado por ela.
 ---
 
@@ -40,7 +40,13 @@ O processo é fixo; o resultado, nunca. São doze etapas, cada uma com um arquiv
 **Prévia não é entrega. "Passou na conferência automática, mas não abri o visual" também não é.** Se algo impedir você de ver as imagens, diga que o vídeo não está pronto.
 
 ## História em blocos
-Comédia ou terror com bonecos de bloco, cenário com material de verdade e luz de cinema. Escolha quando a pessoa pedir bonecos de bloco, "estilo jogo de blocos", ou uma história engraçada ou de medo sem dizer o visual. É o mesmo fluxo de doze etapas, com mais coisa feita por código.
+Comédia ou terror com bonecos de bloco, cenário com material de verdade e luz de cinema. Escolha quando a pessoa pedir Roblox, bonecos de bloco, "estilo jogo de blocos", ou uma história engraçada ou de medo sem dizer o visual. É o mesmo fluxo de doze etapas, com mais coisa feita por código.
+
+**São dois bonecos, e quem decide é o pedido:**
+- **Estilo Roblox** (`--estilo-blocos roblox`), o padrão. Sai com "Roblox" em qualquer frase, com o comando `/ai-slop-video:roblox` e com "bonecos de bloco" sem outro detalhe. Proporção, rosto, mão, roupa impressa e receita de luz são travados em código: a cena que tenta mudar para com uma mensagem. Mudam história, elenco, cabelo, estampa, cenário, cor e câmera.
+- **Bonecos articulados** (`--estilo-blocos articulado`): cabeça grande, braço e perna que dobram, roupa em volume. Só quando a pessoa diz "articulado".
+
+`novo.js` responde qual usou e por quê. **Pediram Roblox e saiu outra coisa? Pare e conserte; nunca troque de estilo em silêncio.** Se Roblox for só o assunto do vídeo (a história da empresa, por exemplo), `--roblox-e-assunto`.
 
 **Leia só estes, na hora de cada um:** [blocos-historia.md](referencias/blocos-historia.md) (roteiro), [direcao-de-arte.md](referencias/direcao-de-arte.md) (direção), [blocos.md](referencias/tecnicas/blocos.md) (cena) e [critica.md](referencias/critica.md) (crítica); com voz, também [narracao.md](referencias/narracao.md). Não precisa de mecanicas, historia, roteiro, motor-livre, tecnicas nem cenario-e-atuacao.
 
@@ -66,7 +72,7 @@ Comédia ou terror com bonecos de bloco, cenário com material de verdade e luz 
 - Prefira **poucos planos ótimos** a muitos medianos. Gaste o tempo na imagem que vai ficar na cabeça.
 
 ## Modelos prontos
-Dez exemplos do que dá para fazer, com motor próprio. **Não são o cardápio.** Use um só se a pessoa pedir pelo nome ou se for mesmo a melhor ideia, com `novo.js PASTA --formato NOME`; siga o `guia.md` e o `kit.md` que ele mostrar e [cenas.md](referencias/cenas.md). A crítica e a aprovação valem igual.
+A página mostra modelos para a pessoa escolher, e ela também pode pedir qualquer outro estilo. Roblox é o primeiro: veja "História em blocos". Estes dez têm motor próprio. Use quando ela pedir pelo nome ou pelo que ele faz; se ela não disse o estilo, pense nos três caminhos e só use um deles se for mesmo a melhor ideia. Comece com `novo.js PASTA --formato NOME`; siga o `guia.md` e o `kit.md` que ele mostrar e [cenas.md](referencias/cenas.md). A crítica e a aprovação valem igual.
 
 `pixel-explicativo` · `low-poly-retro` · `infografico-animado` · `ranking-em-faixas` · `mapa-que-muda` · `dias-no-corpo` · `bolinhas-com-contador` · `boneco-em-metafora` · `comparacao-de-escala` · `teste-zero-a-cem`
 
@@ -74,7 +80,7 @@ Dez exemplos do que dá para fazer, com motor próprio. **Não são o cardápio.
 - Nunca peça, leia ou grave chave de API. O login é feito pela pessoa, no navegador.
 - Se faltar navegador, conexão ou crédito: explique como resolver e pare. **Nunca troque de motor, de voz ou de serviço em silêncio.**
 - Imagem errada é erro de fato, mesmo com o texto certo. Vídeo que explica algo real: revisão de exatidão em [conferencia.md](referencias/conferencia.md).
-- Nada de marca, personagem, avatar, imagem ou música de terceiros sem direito de uso, nem no estilo que imita um deles. Pessoa real, só com material que quem pediu tem direito de usar.
+- Nada de marca, logotipo, personagem, avatar, item, imagem ou música de terceiros sem direito de uso, nem cópia disfarçada de um deles. Estilo de desenho pode: "estilo Roblox" é um jeito de boneco, desenhado por nós, com elenco e cenário inventados. Personagem, logotipo, item, rosto ou jogo que existe lá não entra, nem se a pessoa pedir: ofereça um parecido na função, criado por você. Pessoa real, só com material que quem pediu tem direito de usar.
 - Não diga que ouviu, publicou ou verificou algo que não fez. Não publique nada.
 
 ## Outras tarefas

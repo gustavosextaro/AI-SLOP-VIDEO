@@ -2,8 +2,11 @@
 /* Cria a pasta de um vídeo. Faça isto antes de escrever o roteiro.
    node novo.js PASTA --pedido "o que a pessoa pediu" [opções]
      --fala sem-fala|pouca-fala|narrado         padrão: sem-fala (com --historia, narrado)
-     --blocos                                   comédia ou terror com bonecos de bloco, no estilo dos jogos de blocos: mapa.md, leitor de fora e planos pelo texto.
+     --blocos                                   comédia ou terror com bonecos de bloco: mapa.md, leitor de fora e planos pelo texto.
                                                 Sai sem narração (legenda, trilha e efeitos). Pediram voz? --fala narrado
+     --estilo-blocos roblox|articulado          o desenho do boneco. Padrão: roblox. Pedido que diz "Roblox" ou "bonecos de bloco" já cai nele, mesmo sem --blocos.
+                                                articulado: cabeça grande, cotovelo e joelho que dobram, roupa em volume. Só pelo nome
+     --roblox-e-assunto                         a palavra Roblox no pedido é o tema do vídeo, não o desenho
      --genero comedia|terror                    com --blocos. Sem dizer, sai do pedido ("história de terror" já vira terror)
      --personagem NOME                          com --blocos: põe um personagem fixo já aprovado (personagem.js)
      --historia                                 ficção: premissas.md, historia.md e a lista de reprovação completa
@@ -26,7 +29,7 @@ if (has('--formatos')) {
 }
 if (!av[0] || av[0].startsWith('--')) ajuda(__filename);
 const livre = !opt('--formato'),
-  blocos = has('--blocos'),
+  { blocos, visual, porque } = (() => { try { return require('../motor/estilo-blocos').escolher(opt('--pedido', ''), { estilo: opt('--estilo-blocos'), blocos: has('--blocos'), assunto: has('--roblox-e-assunto'), outroCaminho: !livre ? `--formato ${opt('--formato')}` : has('--explicativo') ? '--explicativo' : null }); } catch (e) { return morre(e.message); } })(),
   ficcao = blocos || has('--historia'),
   espinha = blocos ? 'mapa.md' : has('--historia') ? 'historia.md' : 'explicacao.md';
 let f = { nome: 'livre', falas: ['sem-fala', 'pouca-fala', 'narrado'] };
@@ -63,7 +66,7 @@ if (opt('--roteiro') && !fs.existsSync(opt('--roteiro'))) morre(`não achei ${op
 fs.mkdirSync(P('audio'), { recursive: true });
 fs.writeFileSync(
   P('projeto.json'),
-  JSON.stringify({ nome, pedido: opt('--pedido', ''), ...(livre ? { motor: 'livre', tipo, ...(blocos ? { estilo: 'blocos', genero } : {}) } : { formato: f.nome }), fala, idioma: opt('--idioma', 'pt-BR'), zona, ...(pronto ? { roteiroPronto: true } : {}), etapas: 1 }, null, 2) + '\n',
+  JSON.stringify({ nome, pedido: opt('--pedido', ''), ...(livre ? { motor: 'livre', tipo, ...(blocos ? { estilo: 'blocos', visual, genero } : {}) } : { formato: f.nome }), fala, idioma: opt('--idioma', 'pt-BR'), zona, ...(has('--roblox-e-assunto') ? { robloxEAssunto: true } : {}), ...(pronto ? { roteiroPronto: true } : {}), etapas: 1 }, null, 2) + '\n',
 );
 // os valores padrão de hoje ficam com o projeto: ele sai igual mesmo depois de atualizar a skill
 copiar(path.join(RAIZ, 'motor', 'padroes.json'), P('padroes.json'));
@@ -82,7 +85,7 @@ if (livre) {
     fs.writeFileSync(P('premissas.md'), require('../motor/etapas').modeloPremissas(tipo));
     fs.writeFileSync(P(espinha), require('../motor/historia').modelo(blocos ? (genero === 'terror' ? 'terror' : 'blocos') : tipo));
   }
-  if (blocos) fs.writeFileSync(P('cena.js'), require('../motor/trama').cena(genero));
+  if (blocos) fs.writeFileSync(P('cena.js'), require('../motor/trama').cena(genero, visual));
   else fs.writeFileSync(P('cena.js'), `// Motor livre: Three.js, shaders, Canvas, SVG e HTML/CSS. Funções em referencias/motor-livre.md.
 // Desenhe só depois de direcao.md pronto. O quadro depende só de c.t.
 // O que a legenda não pode cobrir: palco.ocupa(nome, [x0, y0, x1, y1]) em cada quadro, ou data-ocupa="nome".
@@ -122,7 +125,7 @@ const como = {
 const ref = x => path.join(RAIZ, 'referencias', x);
 if (livre) {
   console.log(`Projeto criado em ${d}  (${fala}${blocos ? `, ${genero}` : ''})
-${tipo !== 'livre' && !pronto ? `  premissas.md   cinco ${tipo === 'historia' ? 'premissas' : 'ângulos'}, e a escolhida: comece por aqui\n  ${espinha.padEnd(14)} a espinha, do fim para o começo: preencha ANTES do roteiro\n` : ''}  direcao.md   direção de arte: preencha ANTES de desenhar
+${blocos ? `Bonecos: ${require('../motor/estilo-blocos').ESTILOS[visual]} (${porque})\n` : ''}${tipo !== 'livre' && !pronto ? `  premissas.md   cinco ${tipo === 'historia' ? 'premissas' : 'ângulos'}, e a escolhida: comece por aqui\n  ${espinha.padEnd(14)} a espinha, do fim para o começo: preencha ANTES do roteiro\n` : ''}  direcao.md   direção de arte: preencha ANTES de desenhar
   roteiro.txt  ${como}${fala === 'sem-fala' ? '' : '. O rascunho também mora aqui'}
   fontes.md    fatos com link e revisão de exatidão das imagens
   cena.js      ${blocos ? `um exemplo que já roda (${genero === 'terror' ? 'cômodo fechado, corredor, porta e vulto' : 'um boneco e um lugar'}): veja com video.js --estilo e troque pelo seu` : 'vazio de propósito: a imagem nasce da direção'}
